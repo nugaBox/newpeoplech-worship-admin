@@ -96,6 +96,15 @@ class BulletinFields(BaseModel):
         return {k: (v if v is not None else "") for k, v in data.items()}
 
 
+class SectionFileChoice(BaseModel):
+    """후보 파일이 여럿이라 사용자가 골라야 하는 PPT 구역."""
+
+    field: str
+    marker: str
+    message: str
+    candidates: list[str] = Field(default_factory=list)
+
+
 class GenerationResult(BaseModel):
     success: bool
     message: str
@@ -103,6 +112,7 @@ class GenerationResult(BaseModel):
     download_url: str = ""
     empty_fields: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
+    choices: list[SectionFileChoice] = Field(default_factory=list)
 
 
 class FieldMeta(BaseModel):

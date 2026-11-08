@@ -6,10 +6,13 @@ import logging
 import re
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 from app.engines.local_runner import open_path
-from app.engines.ppt_com import acquire_powerpoint, release_powerpoint
+from app.engines.ppt_com import POWERPOINT_LOCK, acquire_powerpoint, com_call, release_powerpoint
 from app.engines.scripture import ScriptureSlide
+from app.path_settings import get_resolved_path
+
 logger = logging.getLogger(__name__)
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
@@ -82,8 +85,21 @@ def _fill_slide_title_body(slide, reference: str, body: str) -> None:
 
 
 def get_scripture_template_path() -> Path:
-    """성경 PPT용 고정 템플릿 경로."""
-    return SCRIPTURE_TEMPLATE_PATH
+    """설정의 성경 PPT 템플릿 경로. 설정이 없으면 docs/성경구절-템플릿.pptx."""
+    try:
+        configured = get_resolved_path("scripture_ppt_template")
+    except Exception:
+        logger.warning("성경 PPT 템플릿 설정 조회 실패 — 기본 템플릿 사용", exc_info=True)
+        return SCRIPTURE_TEMPLATE_PATH
+    if not str(configured).strip() or str(configured) == ".":
+        return SCRIPTURE_TEMPLATE_PATH
+    if not configured.is_file() and SCRIPTURE_TEMPLATE_PATH.is_file():
+        # 설정 경로가 잘못돼도 예배 중 성경 PPT는 계속 나오게 기본 템플릿으로 대신한다
+        logger.warning(
+            "설정된 성경 PPT 템플릿이 없어 기본 템플릿을 사용합니다: %s", configured
+        )
+        return SCRIPTURE_TEMPLATE_PATH
+    return configured
 
 
 def _sanitize_filename(reference: str) -> str:
@@ -92,33 +108,22 @@ def _sanitize_filename(reference: str) -> str:
     return cleaned[:80] or "scripture"
 
 
-def generate_scripture_ppt(
+def save_scripture_slides(
+    app: Any,
     slides: list[ScriptureSlide],
+    template: Path,
     output_path: Path,
-    template_path: Path | None = None,
 ) -> Path:
-    """성경 슬라이드를 고정 템플릿 PPT로 저장한다."""
+    """이미 잡은 PowerPoint 세션에서 템플릿을 열어 성경 슬라이드를 채워 저장한다.
+    연 프레젠테이션만 닫고 세션(PowerPoint)은 그대로 둔다."""
     if not slides:
         raise ValueError("생성할 슬라이드가 없습니다.")
-
-    template = template_path or get_scripture_template_path()
     if not template.is_file():
-        raise FileNotFoundError(
-            f"성경 슬라이드 템플릿을 찾을 수 없습니다: {template}"
-        )
+        raise FileNotFoundError(f"성경 슬라이드 템플릿을 찾을 수 없습니다: {template}")
 
-    session = None
     presentation = None
-
     try:
-        session = acquire_powerpoint()
-        ppt = session.app
-        if not session.was_running:
-            try:
-                ppt.Visible = False
-            except Exception:
-                logger.debug("PowerPoint 창 숨김 실패", exc_info=True)
-        presentation = ppt.Presentations.Open(str(template.resolve()), WithWindow=False)
+        presentation = app.Presentations.Open(str(template.resolve()), WithWindow=False)
         if presentation.Slides.Count < 1:
             raise RuntimeError(f"성경 PPT 템플릿에 슬라이드가 없습니다: {template}")
 
@@ -130,15 +135,58 @@ def generate_scripture_ppt(
                 presentation.Slides(master_index).Duplicate()
                 slide = presentation.Slides(presentation.Slides.Count)
             _fill_slide_title_body(slide, chunk.reference_label, chunk.body)
+        slide = None
 
         output_path.parent.mkdir(parents=True, exist_ok=True)
         presentation.SaveAs(str(output_path.resolve()))
         if not output_path.is_file():
             raise RuntimeError(f"PPT 파일 저장에 실패했습니다: {output_path}")
-        presentation.Saved = True
         return output_path
     finally:
-        release_powerpoint(session, presentation)
+        if presentation is not None:
+            try:
+                presentation.Saved = True
+                presentation.Close()
+            except Exception:
+                logger.debug("성경 프레젠테이션 Close 실패", exc_info=True)
+
+
+def _generate_scripture_ppt(
+    slides: list[ScriptureSlide],
+    output_path: Path,
+    template: Path,
+) -> Path:
+    session = None
+    try:
+        session = acquire_powerpoint()
+        if not session.was_running:
+            try:
+                session.app.Visible = False
+            except Exception:
+                logger.debug("PowerPoint 창 숨김 실패", exc_info=True)
+        return save_scripture_slides(session.app, slides, template, output_path)
+    finally:
+        release_powerpoint(session, None)
+        session = None
+
+
+def generate_scripture_ppt(
+    slides: list[ScriptureSlide],
+    output_path: Path,
+    template_path: Path | None = None,
+) -> Path:
+    """성경 슬라이드를 템플릿 PPT로 저장한다. 스레드 풀에서 불러도 된다(COM 초기화 포함)."""
+    if not slides:
+        raise ValueError("생성할 슬라이드가 없습니다.")
+
+    template = template_path or get_scripture_template_path()
+    if not template.is_file():
+        raise FileNotFoundError(
+            f"성경 슬라이드 템플릿을 찾을 수 없습니다: {template}"
+        )
+
+    with POWERPOINT_LOCK:
+        return com_call(_generate_scripture_ppt, slides, output_path, template)
 
 
 def build_output_path(output_dir: Path, reference: str) -> Path:

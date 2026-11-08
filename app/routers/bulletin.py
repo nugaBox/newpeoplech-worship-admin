@@ -11,9 +11,18 @@ from pathlib import Path
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
+from starlette.concurrency import run_in_threadpool
 
 from app.config import settings
-from app.models import BulletinFields, FieldMeta, FieldsResponse, GenerationResult, group_for_field
+from app.models import (
+    BulletinFields,
+    FieldMeta,
+    FieldsResponse,
+    GenerationResult,
+    SectionFileChoice,
+    group_for_field,
+)
+from app.path_settings import get_resolved_path
 
 router = APIRouter(prefix="/api/bulletin", tags=["bulletin"])
 
@@ -36,6 +45,19 @@ def _parse_fields_json(fields_json: str) -> dict[str, str]:
     if not isinstance(data, dict):
         raise HTTPException(status_code=400, detail="fields는 JSON 객체여야 합니다.")
     return {str(k): str(v) if v is not None else "" for k, v in data.items()}
+
+
+def _parse_overrides_json(overrides_json: str) -> dict[str, str]:
+    """후보 선택 결과 {구역 필드: 파일명}."""
+    if not overrides_json.strip():
+        return {}
+    try:
+        data = json.loads(overrides_json)
+    except json.JSONDecodeError as exc:
+        raise HTTPException(status_code=400, detail=f"overrides JSON 파싱 오류: {exc}") from exc
+    if not isinstance(data, dict):
+        raise HTTPException(status_code=400, detail="overrides는 JSON 객체여야 합니다.")
+    return {str(k): str(v) for k, v in data.items() if v}
 
 
 def _output_filename(prefix: str, ext: str, date_str: str) -> str:
@@ -87,8 +109,12 @@ async def create_hwp(fields_json: str = Form(...)) -> GenerationResult:
 
     try:
         from app.engines.hwp_engine import generate_bulletin_hwp
+        from app.engines.ppt_com import com_call
 
-        empty = generate_bulletin_hwp(settings.hwp_template_path, output_path, merge)
+        # COM 작업이 이벤트 루프를 막지 않게 워커 스레드에서 실행
+        empty = await run_in_threadpool(
+            com_call, generate_bulletin_hwp, settings.hwp_template_path, output_path, merge
+        )
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"주보 생성 실패: {exc}") from exc
 
@@ -108,9 +134,11 @@ async def create_day_ppt(
     sermon_file: UploadFile | None = File(None),
     ad_file: UploadFile | None = File(None),
     prayer_file: UploadFile | None = File(None),
+    overrides: str = Form(""),
 ) -> GenerationResult:
     _require_windows_com()
     fields = _parse_fields_json(fields_json)
+    chosen_files = _parse_overrides_json(overrides)
     bulletin = BulletinFields(**fields)
     merge = bulletin.to_merge_dict()
 
@@ -135,25 +163,39 @@ async def create_day_ppt(
     output_path = out_dir / filename
 
     try:
-        from app.engines.ppt_engine import generate_day_ppt
+        from app.engines.ppt_engine import SectionChoice, generate_day_ppt
 
-        warnings = generate_day_ppt(
+        choices: list[SectionChoice] = []
+        warnings = await run_in_threadpool(
+            generate_day_ppt,
             template_path=settings.day_ppt_template_path,
             output_path=output_path,
             fields=merge,
             hymn_dir=settings.hymn_ppt_dir,
             responsive_dir=settings.responsive_ppt_dir,
             upload_paths=upload_paths,
+            overrides=chosen_files,
+            choices=choices,
+            bible_csv_path=get_resolved_path("bible_nkrv_csv"),
         )
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"낮예배 PPT 생성 실패: {exc}") from exc
 
+    message = "주일낮예배 PPT 생성이 완료되었습니다."
+    if choices:
+        message += f" 파일을 골라야 하는 구역이 {len(choices)}개 있습니다."
     return GenerationResult(
         success=True,
-        message="주일낮예배 PPT 생성이 완료되었습니다.",
+        message=message,
         filename=filename,
         download_url=f"/api/bulletin/download/{filename}",
         warnings=warnings,
+        choices=[
+            SectionFileChoice(
+                field=c.field, marker=c.marker, message=c.message, candidates=c.candidates
+            )
+            for c in choices
+        ],
     )
 
 

@@ -5,15 +5,35 @@ from __future__ import annotations
 import json
 import logging
 import re
+import tempfile
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from app.engines.file_matcher import FileMatchError, find_hymn_file, find_responsive_file
-from app.engines.ppt_com import acquire_powerpoint, release_powerpoint
+from app.engines.file_matcher import (
+    FileMatchError,
+    find_hymn_file,
+    find_responsive_file,
+    resolve_chosen_file,
+)
+from app.engines.ppt_com import POWERPOINT_LOCK, acquire_powerpoint, com_call, release_powerpoint
+import app.engines.scripture as scripture_engine
+from app.engines.scripture import ScriptureError, ScriptureSlide, build_slides, load_bible_index
+from app.engines.scripture_ppt import get_scripture_template_path, save_scripture_slides
 
 logger = logging.getLogger(__name__)
 
 SECTION_CONFIG_PATH = Path(__file__).resolve().parent.parent / "section_config" / "sunday_day.json"
+
+
+@dataclass
+class SectionChoice:
+    """같은 번호 후보가 여럿이라 사용자가 골라야 하는 구역."""
+
+    field: str
+    marker: str
+    message: str
+    candidates: list[str] = field(default_factory=list)
 
 
 def load_section_config() -> dict[str, Any]:
@@ -69,13 +89,19 @@ def _resolve_section_source(
     upload_paths: dict[str, Path],
     hymn_dir: Path,
     responsive_dir: Path,
+    overrides: dict[str, str],
 ) -> Path | None:
     section_type = section["type"]
     field_key = section["field"]
+    chosen = overrides.get(field_key, "").strip()
 
     if section_type == "hymn_lib":
+        if chosen:
+            return resolve_chosen_file(hymn_dir, chosen, label="찬송가 PPT")
         return find_hymn_file(hymn_dir, fields.get(field_key, ""))
     if section_type == "responsive_lib":
+        if chosen:
+            return resolve_chosen_file(responsive_dir, chosen, label="교독문 PPT")
         return find_responsive_file(responsive_dir, fields.get(field_key, ""))
     if section_type == "upload":
         return upload_paths.get(field_key)
@@ -84,23 +110,58 @@ def _resolve_section_source(
     raise ValueError(f"알 수 없는 구역 타입: {section_type}")
 
 
-def generate_day_ppt(
+def _build_scripture_slides(reference: str, bible_csv_path: Path | None) -> list[ScriptureSlide]:
+    if not reference.strip():
+        raise ScriptureError("성경 본문 값이 비어 있습니다.")
+    if bible_csv_path is not None:
+        if not bible_csv_path.is_file():
+            raise ScriptureError(f"성경 데이터 파일을 찾을 수 없습니다: {bible_csv_path}")
+        # 서버 시작 때 로드에 실패했으면 설정된 CSV로 다시 로드 (기본 경로로 로드되지 않게)
+        if scripture_engine._bible_index is None:
+            load_bible_index(bible_csv_path)
+    return build_slides(reference)
+
+
+def _insert_scripture_section(
+    ppt: Any,
+    presentation: Any,
+    marker_index: int,
+    reference: str,
+    bible_csv_path: Path | None,
+    scripture_template_path: Path,
+) -> None:
+    """성경 슬라이드를 임시 pptx로 만들어 마커 위치에 넣고 임시 파일은 바로 지운다.
+    본문은 결과 PPT에만 남고 따로 저장하지 않는다 (AGENTS §3)."""
+    slides = _build_scripture_slides(reference, bible_csv_path)
+    with tempfile.TemporaryDirectory(prefix="worship_scripture_", ignore_cleanup_errors=True) as tmp:
+        temp_path = Path(tmp) / "scripture.pptx"
+        try:
+            save_scripture_slides(ppt, slides, scripture_template_path, temp_path)
+            _insert_slides_from_file(presentation, marker_index, temp_path)
+        finally:
+            try:
+                temp_path.unlink(missing_ok=True)
+            except OSError:
+                logger.warning("성경 임시 PPT 삭제 실패: %s", temp_path)
+
+
+def _generate_day_ppt(
     template_path: Path,
     output_path: Path,
     fields: dict[str, str],
     hymn_dir: Path,
     responsive_dir: Path,
-    upload_paths: dict[str, Path] | None = None,
+    uploads: dict[str, Path],
+    overrides: dict[str, str],
+    choices: list[SectionChoice],
+    bible_csv_path: Path | None,
+    scripture_template_path: Path,
 ) -> list[str]:
-    """
-    주일낮예배 PPT를 생성한다.
-    경고/안내 메시지 목록을 반환한다.
-    """
     warnings: list[str] = []
     config = load_section_config()
-    uploads = upload_paths or {}
     session = None
     presentation = None
+    ppt = None
 
     try:
         session = acquire_powerpoint()
@@ -127,17 +188,49 @@ def generate_day_ppt(
                 continue
 
             if section_type == "scripture":
-                _delete_slide(presentation, marker_index)
+                reference = fields.get(field_key, "")
+                try:
+                    _insert_scripture_section(
+                        ppt,
+                        presentation,
+                        marker_index,
+                        reference,
+                        bible_csv_path,
+                        scripture_template_path,
+                    )
+                except (ScriptureError, FileNotFoundError, ValueError) as exc:
+                    warnings.append(
+                        f"성경봉독 구역을 만들지 못했습니다 ({field_key}: '{reference}'). {exc} "
+                        f"마커 슬라이드만 지웠습니다."
+                    )
+                except Exception as exc:
+                    logger.exception("성경봉독 구역 삽입 실패")
+                    warnings.append(
+                        f"성경봉독 슬라이드를 넣는 중 PowerPoint 오류가 났습니다: {exc} "
+                        f"마커 슬라이드만 지웠습니다."
+                    )
+                new_marker_index = _find_marker_slide_index(presentation, marker)
+                if new_marker_index is not None:
+                    _delete_slide(presentation, new_marker_index)
                 continue
 
             try:
                 source = _resolve_section_source(
-                    section, fields, uploads, hymn_dir, responsive_dir
+                    section, fields, uploads, hymn_dir, responsive_dir, overrides
                 )
             except FileMatchError as exc:
-                warnings.append(str(exc))
-                if exc.candidates:
-                    warnings.append("후보: " + ", ".join(exc.candidates))
+                if len(exc.candidates) > 1:
+                    choices.append(
+                        SectionChoice(
+                            field=field_key,
+                            marker=marker,
+                            message=str(exc),
+                            candidates=list(exc.candidates),
+                        )
+                    )
+                    warnings.append(f"{exc} ('{marker}' 구역은 파일을 고른 뒤 다시 생성하세요)")
+                else:
+                    warnings.append(str(exc))
                 continue
 
             if source is None or not source.is_file():
@@ -158,8 +251,44 @@ def generate_day_ppt(
             raise RuntimeError(f"PPT 파일 저장에 실패했습니다: {output_path}")
     finally:
         release_powerpoint(session, presentation)
+        session = presentation = ppt = None
 
     return warnings
+
+
+def generate_day_ppt(
+    template_path: Path,
+    output_path: Path,
+    fields: dict[str, str],
+    hymn_dir: Path,
+    responsive_dir: Path,
+    upload_paths: dict[str, Path] | None = None,
+    *,
+    overrides: dict[str, str] | None = None,
+    choices: list[SectionChoice] | None = None,
+    bible_csv_path: Path | None = None,
+    scripture_template_path: Path | None = None,
+) -> list[str]:
+    """
+    주일낮예배 PPT를 생성한다. 경고/안내 메시지 목록을 반환한다.
+    overrides: {구역 필드: 파일명} — 후보가 여럿일 때 사용자가 고른 파일.
+    choices: 넘기면 사용자가 골라야 할 구역을 여기에 채운다.
+    스레드 풀에서 불러도 된다 (COM 초기화 포함).
+    """
+    with POWERPOINT_LOCK:
+        return com_call(
+            _generate_day_ppt,
+            template_path,
+            output_path,
+            fields,
+            hymn_dir,
+            responsive_dir,
+            upload_paths or {},
+            overrides or {},
+            choices if choices is not None else [],
+            bible_csv_path,
+            scripture_template_path or get_scripture_template_path(),
+        )
 
 
 def extract_number_from_field(value: str) -> str | None:

@@ -10,11 +10,18 @@ from __future__ import annotations
 import logging
 import subprocess
 import sys
+import threading
 import time
+import traceback
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Callable, TypeVar
 
 logger = logging.getLogger(__name__)
+
+T = TypeVar("T")
+
+# 낮예배 생성과 성경 PPT가 동시에 같은 PowerPoint를 잡고 Quit 판단이 꼬이지 않도록 직렬화
+POWERPOINT_LOCK = threading.RLock()
 
 
 @dataclass
@@ -87,3 +94,19 @@ def release_powerpoint(session: PowerPointSession | None, presentation: Any) -> 
         logger.debug("ppt.Quit 실패", exc_info=True)
         return
     _wait_powerpoint_exit()
+
+
+def com_call(func: Callable[..., T], *args: Any, **kwargs: Any) -> T:
+    """스레드 풀 워커에서 COM 작업을 실행한다. CoInitialize/CoUninitialize 짝을 맞춘다."""
+    import pythoncom
+
+    pythoncom.CoInitialize()
+    try:
+        return func(*args, **kwargs)
+    except BaseException as exc:
+        # 트레이스백 프레임이 COM 객체를 붙잡은 채 CoUninitialize되지 않게 지역 변수를 비운다
+        if exc.__traceback__ is not None:
+            traceback.clear_frames(exc.__traceback__.tb_next)
+        raise
+    finally:
+        pythoncom.CoUninitialize()

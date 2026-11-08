@@ -40,6 +40,8 @@ def hymn_file_prefix(hymn_input: str | int) -> str:
 
 
 SHOW_EXTENSIONS = (".ppsx", ".pps", ".pptx", ".ppt")
+# PPT 생성(InsertFromFile)용 — 편집 형식 우선
+EDIT_EXTENSIONS = (".pptx", ".ppt", ".ppsx", ".pps")
 
 
 def _pick_by_extension(
@@ -65,6 +67,26 @@ def _pick_by_extension(
     )
 
 
+def _pick_for_insert(candidates: list[Path], *, label: str) -> Path:
+    """확장자만 다른 같은 파일은 pptx > ppt > ppsx > pps 순으로 고르고,
+    제목이 다른 파일이 여럿이면 후보(제목별 대표 파일)를 담아 실패시킨다."""
+    by_stem: dict[str, list[Path]] = {}
+    for path in candidates:
+        by_stem.setdefault(path.stem, []).append(path)
+
+    picked: list[Path] = []
+    for group in by_stem.values():
+        group.sort(key=lambda p: EDIT_EXTENSIONS.index(p.suffix.lower()))
+        picked.append(group[0])
+
+    if len(picked) == 1:
+        return picked[0]
+    raise FileMatchError(
+        f"{label} 파일이 {len(picked)}개 있습니다. 하나를 선택해 주세요.",
+        sorted(p.name for p in picked),
+    )
+
+
 def find_hymn_file(directory: Path, hymn_input: str) -> Path:
     """찬송가 PPT 폴더에서 '찬{3자리}_' 접두로 파일 검색."""
     if not directory.is_dir():
@@ -72,19 +94,18 @@ def find_hymn_file(directory: Path, hymn_input: str) -> Path:
 
     prefix = hymn_file_prefix(hymn_input)
     candidates = sorted(
-        p for p in directory.iterdir() if p.is_file() and p.name.startswith(prefix)
+        p
+        for p in directory.iterdir()
+        if p.is_file()
+        and p.name.startswith(prefix)
+        and p.suffix.lower() in EDIT_EXTENSIONS
     )
     if not candidates:
         raise FileMatchError(
-            f"찬송가 PPT 폴더에 '{prefix}'로 시작하는 파일이 없습니다.",
+            f"찬송가 PPT 폴더에 '{prefix}'로 시작하는 PPT 파일(pptx/ppt/ppsx/pps)이 없습니다.",
             [],
         )
-    if len(candidates) > 1:
-        raise FileMatchError(
-            f"'{prefix}'로 시작하는 찬송가 파일이 {len(candidates)}개 있습니다. 하나를 선택해 주세요.",
-            [c.name for c in candidates],
-        )
-    return candidates[0]
+    return _pick_for_insert(candidates, label=f"'{prefix}'로 시작하는 찬송가")
 
 
 def find_hymn_slideshow_file(directory: Path, hymn_input: str) -> Path:
@@ -145,23 +166,28 @@ def find_responsive_file(directory: Path, number_input: str) -> Path:
         f"교{number}_",
         f"교독{number}_",
     ]
-    candidates: list[Path] = []
-    for path in sorted(directory.iterdir()):
-        if not path.is_file():
-            continue
-        name = path.name
-        if any(name.startswith(p) for p in prefixes):
-            candidates.append(path)
-
+    candidates = sorted(
+        p
+        for p in directory.iterdir()
+        if p.is_file()
+        and p.suffix.lower() in EDIT_EXTENSIONS
+        and any(p.name.startswith(prefix) for prefix in prefixes)
+    )
     if not candidates:
         raise FileMatchError(
-            f"교독문 PPT 폴더에서 '{number_input}'(번호 {number})에 해당하는 파일을 찾을 수 없습니다. "
+            f"교독문 PPT 폴더에서 '{number_input}'(번호 {number})에 해당하는 PPT 파일을 찾을 수 없습니다. "
             f"(예: '교독문{number}_'로 시작)",
             [],
         )
-    if len(candidates) > 1:
-        raise FileMatchError(
-            f"교독문 번호 '{number_input}'에 해당하는 파일이 {len(candidates)}개 있습니다.",
-            [c.name for c in candidates],
-        )
-    return candidates[0]
+    return _pick_for_insert(candidates, label=f"교독문 번호 '{number_input}'에 해당하는")
+
+
+def resolve_chosen_file(directory: Path, filename: str, *, label: str) -> Path:
+    """사용자가 후보 중에서 고른 파일명을 폴더 안의 실제 경로로 바꾼다."""
+    name = Path(filename).name  # 폴더 밖 경로 차단
+    path = directory / name
+    if not name or not path.is_file():
+        raise FileMatchError(f"{label} 폴더에서 선택한 파일을 찾을 수 없습니다: {name}", [])
+    if path.suffix.lower() not in EDIT_EXTENSIONS:
+        raise FileMatchError(f"선택한 파일이 PPT 형식이 아닙니다: {name}", [])
+    return path

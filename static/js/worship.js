@@ -1,6 +1,20 @@
 /** 예배 관리 — 목차 선택 + 생성 */
 
 let selectedOutline = null;
+// 후보가 여럿인 구역에서 고른 파일 {구역 필드: 파일명}
+let chosenFiles = {};
+
+const DAY_PPT_FILES = {
+  prayer_file: "prayer-file",
+  sermon_file: "sermon-file",
+  ad_file: "ad-file",
+};
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
 
 function setResult(html) {
   document.getElementById("worship-result").innerHTML = html;
@@ -39,6 +53,7 @@ async function loadOutlines() {
 }
 
 async function selectOutline(id) {
+  chosenFiles = {};
   if (!id) {
     selectedOutline = null;
     enableActions(false);
@@ -54,7 +69,25 @@ async function selectOutline(id) {
   notify(`목차 선택: ${selectedOutline.title}`, { type: "info" });
 }
 
-async function submitGeneration(endpoint, label, extraFiles = {}) {
+function renderChoices(choices) {
+  if (!choices?.length) return "";
+  const rows = choices.map((c, i) => `
+    <div class="col-md-6">
+      <label class="form-label small" for="choice-${i}">${escapeHtml(c.marker)} — ${escapeHtml(c.message)}</label>
+      <select class="form-select form-select-sm" id="choice-${i}" data-choice-field="${escapeHtml(c.field)}">
+        <option value="">— 파일을 고르세요 —</option>
+        ${c.candidates.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("")}
+      </select>
+    </div>`).join("");
+  return `
+    <div class="mt-3" id="worship-choices">
+      <p class="mb-2 text-body">같은 번호 파일이 여러 개라 아래 구역은 비워 두었습니다. 사용할 파일을 고른 뒤 다시 생성하세요.</p>
+      <div class="row g-2">${rows}</div>
+      <button type="button" class="btn-dark-pill mt-3" id="btn-ppt-day-rechoose">선택한 파일로 다시 생성</button>
+    </div>`;
+}
+
+async function submitGeneration(endpoint, label, extraFiles = {}, overrides = null) {
   if (!selectedOutline) return;
   notify(`${label} 생성 중...`, { type: "info" });
   const formData = new FormData();
@@ -63,18 +96,41 @@ async function submitGeneration(endpoint, label, extraFiles = {}) {
     const input = document.getElementById(inputId);
     if (input?.files?.[0]) formData.append(key, input.files[0]);
   }
+  if (overrides && Object.keys(overrides).length) {
+    formData.append("overrides", JSON.stringify(overrides));
+  }
   const res = await fetch(endpoint, { method: "POST", body: formData });
   const data = await res.json();
   if (!res.ok) throw new Error(data.detail || "생성 실패");
-  let html = `<p class="mb-2">${data.message}</p>`;
+  let html = `<p class="mb-2">${escapeHtml(data.message)}</p>`;
   if (data.download_url) {
-    html += `<a class="download-link" href="${data.download_url}" download><i class="fa-solid fa-download me-1"></i>${data.filename}</a>`;
+    html += `<a class="download-link" href="${data.download_url}" download><i class="fa-solid fa-download me-1"></i>${escapeHtml(data.filename)}</a>`;
   }
   if (data.warnings?.length) {
-    html += `<ul class="mt-2 mb-0">${data.warnings.map((w) => `<li>${w}</li>`).join("")}</ul>`;
+    html += `<ul class="mt-2 mb-0">${data.warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join("")}</ul>`;
   }
+  html += renderChoices(data.choices);
   setResult(html);
-  notify(`${label} 완료`, { type: "success" });
+  document.getElementById("btn-ppt-day-rechoose")?.addEventListener("click", () => {
+    resubmitWithChoices().catch((e) => notify(e.message, { type: "danger" }));
+  });
+  notify(`${label} 완료`, { type: data.choices?.length ? "warning" : "success" });
+}
+
+function submitDayPpt() {
+  return submitGeneration("/api/bulletin/ppt/day", "낮예배 PPT", DAY_PPT_FILES, chosenFiles);
+}
+
+async function resubmitWithChoices() {
+  const selects = document.querySelectorAll("#worship-choices [data-choice-field]");
+  for (const sel of selects) {
+    if (!sel.value) {
+      sel.focus();
+      throw new Error("모든 구역의 파일을 골라 주세요.");
+    }
+    chosenFiles[sel.dataset.choiceField] = sel.value;
+  }
+  await submitDayPpt();
 }
 
 document.getElementById("worship-outline-select")?.addEventListener("change", (e) => {
@@ -90,11 +146,7 @@ document.getElementById("btn-hwp")?.addEventListener("click", () => {
 });
 
 document.getElementById("btn-ppt-day")?.addEventListener("click", () => {
-  submitGeneration("/api/bulletin/ppt/day", "낮예배 PPT", {
-    prayer_file: "prayer-file",
-    sermon_file: "sermon-file",
-    ad_file: "ad-file",
-  }).catch((e) => notify(e.message, { type: "danger" }));
+  submitDayPpt().catch((e) => notify(e.message, { type: "danger" }));
 });
 
 loadOutlines().catch((e) => notify(e.message, { type: "danger" }));
