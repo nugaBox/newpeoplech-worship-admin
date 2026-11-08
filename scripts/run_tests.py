@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -14,7 +16,13 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from app.config import settings  # noqa: E402
-from app.engines.file_matcher import find_hymn_file, find_responsive_file  # noqa: E402
+from app.engines.file_matcher import (  # noqa: E402
+    FileMatchError,
+    find_hymn_file,
+    find_hymn_slideshow_file,
+    find_responsive_file,
+    resolve_chosen_file,
+)
 from app.engines.scripture import (  # noqa: E402
     build_slides,
     get_loaded_verse_count,
@@ -85,6 +93,67 @@ def test_file_matcher(report: TestReport) -> None:
         report.add("교독문 매칭 (35번)", False, str(exc))
 
 
+def test_file_matcher_priority(report: TestReport) -> None:
+    """임시 폴더로 PPT 생성용 확장자 우선순위·다중 후보 확인."""
+    with tempfile.TemporaryDirectory() as tmp:
+        d = Path(tmp)
+        for name in (
+            "찬001_만복의근원.ppsx",
+            "찬001_만복의근원.pptx",
+            "찬001_만복의근원.ppt",
+            "찬002_찬양성부.pps",
+            "찬002_찬양성부.ppsx",
+            "찬003_다른제목A.pptx",
+            "찬003_다른제목B.pptx",
+            "찬003_다른제목B.ppsx",
+            "찬004_문서.pdf",
+            "교독문005_시편.ppsx",
+            "교독문005_시편.pptx",
+            "교독문006_가.pptx",
+            "교006_나.pptx",
+        ):
+            (d / name).write_bytes(b"")
+
+        hymn = find_hymn_file(d, "1장")
+        report.add("매칭 우선순위: pptx > ppt > ppsx", hymn.name == "찬001_만복의근원.pptx", hymn.name)
+
+        hymn2 = find_hymn_file(d, "2")
+        report.add("매칭 우선순위: ppsx > pps", hymn2.name == "찬002_찬양성부.ppsx", hymn2.name)
+
+        try:
+            find_hymn_file(d, "3")
+            report.add("매칭: 제목이 다르면 후보 반환", False, "예외가 나지 않음")
+        except FileMatchError as exc:
+            ok = exc.candidates == ["찬003_다른제목A.pptx", "찬003_다른제목B.pptx"]
+            report.add("매칭: 제목이 다르면 후보 반환", ok, ", ".join(exc.candidates))
+
+        try:
+            find_hymn_file(d, "4")
+            report.add("매칭: PPT가 아닌 파일 제외", False, "예외가 나지 않음")
+        except FileMatchError as exc:
+            report.add("매칭: PPT가 아닌 파일 제외", not exc.candidates, str(exc))
+
+        resp = find_responsive_file(d, "5번")
+        report.add("교독문 매칭 우선순위 pptx", resp.name == "교독문005_시편.pptx", resp.name)
+
+        try:
+            find_responsive_file(d, "6")
+            report.add("교독문 매칭: 다른 파일 후보 반환", False, "예외가 나지 않음")
+        except FileMatchError as exc:
+            report.add("교독문 매칭: 다른 파일 후보 반환", len(exc.candidates) == 2, ", ".join(exc.candidates))
+
+        show = find_hymn_slideshow_file(d, "1")
+        report.add("슬라이드쇼 매칭은 ppsx 우선 유지", show.suffix == ".ppsx", show.name)
+
+        chosen = resolve_chosen_file(d, "찬003_다른제목B.pptx", label="찬송가 PPT")
+        report.add("후보 선택 파일 확인", chosen.name == "찬003_다른제목B.pptx", chosen.name)
+        try:
+            resolve_chosen_file(d, "..\\run_tests.py", label="찬송가 PPT")
+            report.add("후보 선택: 폴더 밖 경로 차단", False, "예외가 나지 않음")
+        except FileMatchError as exc:
+            report.add("후보 선택: 폴더 밖 경로 차단", True, str(exc))
+
+
 def test_mail_merge_fields(report: TestReport) -> None:
     path = ROOT / "app" / "data" / "mail_merge_fields.json"
     if not path.is_file():
@@ -135,7 +204,24 @@ def test_scripture(report: TestReport) -> None:
     except Exception as exc:
         report.add("성경 슬라이드 분할", False, str(exc))
 
+    try:
+        slides = build_slides("마태복음 6장 9~13절")
+        ok = len(slides) == 1 and len(slides[0].verses) == 5
+        report.add("성경 목차 형식 '마태복음 6장 9~13절'", ok, slides[0].reference_label)
+    except Exception as exc:
+        report.add("성경 목차 형식 '마태복음 6장 9~13절'", False, str(exc))
+
     report.add("성경 로드 상태", get_loaded_verse_count() > 0, f"{get_loaded_verse_count()}절")
+
+    try:
+        from app.engines.scripture_ppt import get_scripture_template_path
+
+        configured = get_resolved_path("scripture_ppt_template")
+        template = get_scripture_template_path()
+        expected = configured if configured.is_file() else ROOT / "docs" / "성경구절-템플릿.pptx"
+        report.add("성경 PPT 템플릿 설정 사용", template == expected and template.is_file(), str(template))
+    except Exception as exc:
+        report.add("성경 PPT 템플릿 설정 사용", False, str(exc))
 
 
 def test_api(base_url: str, report: TestReport) -> None:
@@ -165,6 +251,8 @@ def test_api(base_url: str, report: TestReport) -> None:
     try:
         status, body = get("/api/settings/paths")
         paths = body.get("paths", []) if isinstance(body, dict) else []
+        # 기본값 없는 선택 항목(Snaz 등)이 미설정이면 존재 검사에서 제외
+        paths = [p for p in paths if not (p.get("optional") and not p.get("path"))]
         all_ok = all(p.get("exists") for p in paths)
         report.add("API /api/settings/paths", status == 200 and all_ok, f"{sum(p.get('exists') for p in paths)}/{len(paths)} OK")
     except Exception as exc:
@@ -243,23 +331,31 @@ def test_com(report: TestReport) -> None:
         report.add("PowerPoint COM", False, str(exc))
 
     try:
+        # Quit하지 않는다 — 사용자가 열어 둔 한글 문서까지 닫힐 수 있다
         hwp = win32.gencache.EnsureDispatch("HWPFrame.HwpObject")
-        hwp.Quit()
+        del hwp
         report.add("한글 COM", True, "")
     except Exception as exc:
         report.add("한글 COM", False, str(exc))
 
 
 def main() -> int:
-    base_url = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000"
+    # --skip-com: 예배 중처럼 PowerPoint·한글을 건드리면 안 될 때 COM 테스트 생략
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    skip_com = "--skip-com" in sys.argv or os.environ.get("WORSHIP_TEST_SKIP_COM") == "1"
+    base_url = args[0] if args else "http://127.0.0.1:8000"
     report = TestReport()
     test_paths(report)
     test_file_matcher(report)
+    test_file_matcher_priority(report)
     test_mail_merge_fields(report)
     test_section_config(report)
     test_scripture(report)
     test_hwp_install(report)
-    test_com(report)
+    if skip_com:
+        report.add("COM 테스트", True, "--skip-com: 생략")
+    else:
+        test_com(report)
     test_api(base_url, report)
 
     out_path = ROOT / "app" / "data" / "test_report.json"

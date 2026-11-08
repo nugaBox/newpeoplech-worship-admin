@@ -75,10 +75,11 @@ async function loadModalPaths() {
   const data = await res.json();
   const el = document.getElementById("modal-paths-list");
 
-  const groupOrder = ["document", "quick_start", "photo"];
+  const groupOrder = ["document", "quick_start", "broadcast", "photo"];
   const groupTitles = {
     document: "문서·생성",
     quick_start: "빠른 시작",
+    broadcast: "방송 (OBS·Snaz)",
     photo: "교회 사진",
   };
 
@@ -105,7 +106,7 @@ function renderPathRow(p) {
     ? `<p class="path-setting-hint small text-muted mb-2">${p.hint}</p>`
     : "";
   return `
-    <div class="path-setting-row" data-key="${p.key}">
+    <div class="path-setting-row" data-key="${p.key}"${p.optional ? ' data-optional="1"' : ""}>
       <div class="path-setting-meta">
         <h6><span class="path-status ${p.exists ? "ok" : "bad"}">${p.exists ? "✓" : "✗"}</span> ${p.label}</h6>
         ${hint}
@@ -157,7 +158,8 @@ async function savePath(key) {
   const input = row?.querySelector(".path-input");
   if (!input) return;
   const path = input.value.trim();
-  if (!path) return setModalStatus("modal-paths-status", "경로를 입력하세요.", true);
+  // 선택 항목(Snaz 등)은 비워서 저장하면 미설정으로 되돌린다
+  if (!path && !row.dataset.optional) return setModalStatus("modal-paths-status", "경로를 입력하세요.", true);
 
   setModalStatus("modal-paths-status", "저장 중...");
   try {
@@ -169,7 +171,7 @@ async function savePath(key) {
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || "저장 실패");
     updatePathRow(row, data);
-    setModalStatus("modal-paths-status", `저장됨: ${data.path}`);
+    setModalStatus("modal-paths-status", data.path ? `저장됨: ${data.path}` : "미설정으로 되돌렸습니다.");
   } catch (err) {
     setModalStatus("modal-paths-status", err.message, true);
   }

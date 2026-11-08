@@ -7,6 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from app.engines.file_matcher import FileMatchError, find_hymn_slideshow_file, find_responsive_slideshow_file
@@ -29,10 +30,12 @@ NOT_FOUND_MESSAGE = "해당 파일이 없습니다."
 
 class HymnRunRequest(BaseModel):
     number: int = Field(ge=1, le=645, description="찬송가 장 번호 (1~645)")
+    filename: str | None = Field(default=None, max_length=255, description="후보 중 선택한 파일명")
 
 
 class NumberRunRequest(BaseModel):
     number: int = Field(ge=1, le=999, description="장 번호")
+    filename: str | None = Field(default=None, max_length=255, description="후보 중 선택한 파일명")
 
 
 class ScriptureRunRequest(BaseModel):
@@ -43,15 +46,19 @@ class ActionResult(BaseModel):
     success: bool
     message: str
     file_name: str = ""
+    # 매칭 파일이 여러 개면 success=False + 후보 파일명 목록 (사용자가 골라 filename으로 다시 요청)
+    candidates: list[str] = Field(default_factory=list)
 
 
-def _raise_match_error(exc: FileMatchError) -> None:
-    if not exc.candidates:
-        raise HTTPException(status_code=404, detail=NOT_FOUND_MESSAGE) from exc
-    detail = str(exc)
-    if exc.candidates:
-        detail += " 후보: " + ", ".join(exc.candidates)
-    raise HTTPException(status_code=400, detail=detail) from exc
+def _resolve_chosen_file(directory: Path, filename: str, allowed: list[str]) -> Path:
+    """선택한 파일명이 후보 목록에 있고 폴더 바로 아래 파일인지 확인 (경로 조작 차단)."""
+    name = filename.strip()
+    if not name or Path(name).name != name or name not in allowed:
+        raise HTTPException(status_code=400, detail=f"선택한 파일이 후보 목록에 없습니다: {filename}")
+    target = (directory / name).resolve()
+    if target.parent != directory.resolve() or not target.is_file():
+        raise HTTPException(status_code=400, detail=f"선택한 파일을 폴더에서 찾을 수 없습니다: {filename}")
+    return target
 
 
 def _run_slideshow(
@@ -60,6 +67,7 @@ def _run_slideshow(
     number: int,
     find_file: Callable[[Path, str], Path],
     success_label: str,
+    filename: str | None = None,
 ) -> ActionResult:
     if not directory.is_dir():
         raise HTTPException(
@@ -68,9 +76,18 @@ def _run_slideshow(
         )
     try:
         target = find_file(directory, str(number))
-        open_path(target)
+        candidates = [target.name]
     except FileMatchError as exc:
-        _raise_match_error(exc)
+        if not exc.candidates:
+            raise HTTPException(status_code=404, detail=str(exc) or NOT_FOUND_MESSAGE) from exc
+        if not filename:
+            return ActionResult(success=False, message=str(exc), candidates=exc.candidates)
+        candidates = exc.candidates
+    if filename:
+        target = _resolve_chosen_file(directory, filename, candidates)
+
+    try:
+        open_path(target)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=NOT_FOUND_MESSAGE) from exc
     except OSError as exc:
@@ -90,6 +107,7 @@ async def run_hymn_slideshow(body: HymnRunRequest) -> ActionResult:
         number=body.number,
         find_file=find_hymn_slideshow_file,
         success_label="슬라이드쇼",
+        filename=body.filename,
     )
 
 
@@ -100,6 +118,7 @@ async def run_responsive_slideshow(body: NumberRunRequest) -> ActionResult:
         number=body.number,
         find_file=find_responsive_slideshow_file,
         success_label="교독문 슬라이드쇼",
+        filename=body.filename,
     )
 
 
@@ -132,7 +151,8 @@ async def run_scripture_slideshow(body: ScriptureRunRequest) -> ActionResult:
         )
 
     try:
-        generate_scripture_ppt(slides, output_path, template_path=template_path)
+        # COM 호출은 이벤트 루프를 막지 않게 스레드풀에서
+        await run_in_threadpool(generate_scripture_ppt, slides, output_path, template_path=template_path)
         open_scripture_ppt(output_path)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc

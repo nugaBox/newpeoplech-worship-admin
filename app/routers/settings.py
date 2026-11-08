@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
@@ -13,6 +14,8 @@ from app.path_settings import (
     PATH_DEFINITIONS,
     PATH_GROUP_LABELS,
     get_resolved_path,
+    is_path_optional,
+    is_path_set,
     list_path_checks,
     path_exists,
     set_path,
@@ -36,6 +39,7 @@ class PathCheck(BaseModel):
     group: str = "document"
     group_label: str = ""
     hint: str = ""
+    optional: bool = False
 
 
 class PathsResponse(BaseModel):
@@ -72,10 +76,17 @@ def _to_path_check(row: dict[str, str | bool]) -> PathCheck:
         group=str(row.get("group", "document")),
         group_label=str(row.get("group_label", "")),
         hint=str(row.get("hint", "")),
+        optional=bool(row.get("optional", False)),
     )
 
 
 def _initial_dir_for_key(key: str) -> str | None:
+    if not is_path_set(key):
+        # 미설정이면 '.'(서버 작업 폴더) 대신 Program Files / 홈 폴더에서 시작
+        program_files = os.environ.get("ProgramFiles", "")
+        if program_files and Path(program_files).is_dir():
+            return program_files
+        return str(Path.home())
     current = get_resolved_path(key)
     kind = PATH_DEFINITIONS[key]["kind"]
     if kind == "file":
@@ -99,15 +110,17 @@ async def check_paths() -> PathsResponse:
 def _path_check_from_key(key: str, path: Path) -> PathCheck:
     defn = PATH_DEFINITIONS[key]
     group = defn["group"]
+    is_set = is_path_set(key)
     return PathCheck(
         key=key,
         label=defn["label"],
-        path=str(path),
-        exists=path_exists(key, path),
+        path=str(path) if is_set else "",
+        exists=is_set and path_exists(key, path),
         kind=defn["kind"],
         group=group,
         group_label=PATH_GROUP_LABELS[group],
         hint=defn.get("hint", ""),
+        optional=is_path_optional(key),
     )
 
 

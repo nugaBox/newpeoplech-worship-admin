@@ -13,11 +13,12 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 DB_FILE = DATA_DIR / "worship.db"
 
 PathKind = Literal["file", "dir"]
-PathGroup = Literal["document", "quick_start", "photo"]
+PathGroup = Literal["document", "quick_start", "broadcast", "photo"]
 
 PATH_GROUP_LABELS: dict[PathGroup, str] = {
     "document": "문서·생성",
     "quick_start": "빠른 시작",
+    "broadcast": "방송 (OBS·Snaz)",
     "photo": "교회 사진",
 }
 
@@ -104,6 +105,23 @@ PATH_DEFINITIONS: dict[str, PathDefinition] = {
         "group": "quick_start",
         "hint": "고정 · docs/성경구절-템플릿.pptx ({{참조}}/{{본문}})",
     },
+    "obs_exe": {
+        "label": "OBS 실행 파일",
+        "kind": "file",
+        "default": r"C:\Program Files\obs-studio\bin\64bit\obs64.exe",
+        "env_key": "OBS_EXE_PATH",
+        "group": "broadcast",
+        "hint": "홈 OBS+Snaz 켜기 · obs64.exe",
+    },
+    "snaz_exe": {
+        "label": "Snaz 실행 파일",
+        "kind": "file",
+        # 설치 위치가 PC마다 달라 기본값 없음 — 설정에서 직접 지정
+        "default": "",
+        "env_key": "SNAZ_EXE_PATH",
+        "group": "broadcast",
+        "hint": "홈 OBS+Snaz 켜기 · Snaz.exe 위치를 지정하세요",
+    },
     "photo_library_dir": {
         "label": "사진 라이브러리 폴더",
         "kind": "dir",
@@ -183,12 +201,28 @@ def get_resolved_path(key: str) -> Path:
     return Path(_seed_value(key))
 
 
+def is_path_set(key: str) -> bool:
+    """저장값·환경변수·기본값 중 하나라도 경로가 있으면 True (Snaz처럼 기본값 없는 키용)."""
+    return bool((get_stored_path(key) or _seed_value(key)).strip())
+
+
+def is_path_optional(key: str) -> bool:
+    """기본값이 없는 키(Snaz 등) — 비워 두어도 되는 선택 항목."""
+    return not PATH_DEFINITIONS[key]["default"].strip()
+
+
 def set_path(key: str, path: str) -> None:
     if key not in PATH_DEFINITIONS:
         raise KeyError(f"알 수 없는 경로 키입니다: {key}")
     cleaned = path.strip()
     if not cleaned:
-        raise ValueError("경로가 비어 있습니다.")
+        if not is_path_optional(key):
+            raise ValueError("경로가 비어 있습니다.")
+        # 선택 항목은 빈 값 저장 = 미설정으로 되돌리기
+        with _connect() as conn:
+            conn.execute("DELETE FROM path_settings WHERE key = ?", (key,))
+            conn.commit()
+        return
     with _connect() as conn:
         conn.execute(
             """
@@ -213,16 +247,18 @@ def list_path_checks() -> list[dict[str, str | bool]]:
     for key, defn in PATH_DEFINITIONS.items():
         path = get_resolved_path(key)
         group = defn["group"]
+        is_set = is_path_set(key)
         rows.append(
             {
                 "key": key,
                 "label": defn["label"],
-                "path": str(path),
-                "exists": path_exists(key, path),
+                "path": str(path) if is_set else "",
+                "exists": is_set and path_exists(key, path),
                 "kind": defn["kind"],
                 "group": group,
                 "group_label": PATH_GROUP_LABELS[group],
                 "hint": defn.get("hint", ""),
+                "optional": is_path_optional(key),
             }
         )
     return rows
