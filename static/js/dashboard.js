@@ -178,12 +178,24 @@
     orderEl.querySelector(`[data-key="${CSS.escape(key)}"]`)?.classList.add("is-done");
   }
 
-  /** "382장, 397장" → [382, 397] / "35번" → [35]. 장·번이 붙은 숫자가 있으면 그것만 쓴다. */
+  /**
+   * 목차 값에서 실행할 번호 뽑기.
+   * - "382장, 397장" → [382, 397] / "35번" → [35]
+   * - 괄호 안은 무시: "382장(통 436장)" → [382]
+   * - 장·번이 붙은 숫자가 있으면 그것만, 없으면 1~3자리 단독 숫자만 (4자리 "1294" 는 쪼개지 않고 버림)
+   * - "35-1번" 같은 가지 번호는 앞 번호(35)로 실행한다. 실행 API가 정수 번호만 받기 때문 —
+   *   화면에는 원래 표기("35-1번")를 그대로 보여 주고 툴팁에 "35번으로 찾습니다"를 적는다.
+   * 반환: [{ number, text }] (text = 화면 표기)
+   */
   function extractNumbers(value, suffix) {
-    const text = String(value || "");
-    const withSuffix = [...text.matchAll(new RegExp(`(\\d{1,3})\\s*${suffix}`, "g"))].map((m) => Number(m[1]));
-    const nums = withSuffix.length ? withSuffix : [...text.matchAll(/\d{1,3}/g)].map((m) => Number(m[0]));
-    return nums.filter((n) => n > 0);
+    const text = String(value || "").replace(/[(\[（［][^)\]）］]*[)\]）］]/g, " ");
+    const withSuffix = [...text.matchAll(new RegExp(`(?<!\\d)(\\d{1,3})(\\s*-\\s*\\d+)?\\s*${suffix}`, "g"))]
+      .map((m) => ({ number: Number(m[1]), text: `${m[1]}${m[2] ? m[2].replace(/\s+/g, "") : ""}${suffix}` }));
+    const items = withSuffix.length
+      ? withSuffix
+      : [...text.matchAll(/(?<![\d-])(\d{1,3})(\s*-\s*\d+)?(?![\d])/g)]
+        .map((m) => ({ number: Number(m[1]), text: `${m[1]}${m[2] ? m[2].replace(/\s+/g, "") : ""}${suffix}` }));
+    return items.filter((item) => item.number > 0);
   }
 
   /** "마태복음 6장 9~13절" → "마태복음 6:9-13" (표시용) */
@@ -211,12 +223,14 @@
       let numbers = extractNumbers(value, suffix);
       if (kind === "responsive") numbers = numbers.slice(0, 1);
       numbers.forEach((n, i) => {
+        const branch = n.text !== `${n.number}${suffix}`;
         buttons.push({
           key: `${group.key}:${item.field}:${i}`,
           type: kind,
           label: item.label,
-          number: n,
-          display: `${n}${suffix}`,
+          number: n.number,
+          display: n.text,
+          note: `${value}${branch ? ` — ${n.number}${suffix}으로 찾습니다` : ""}`,
         });
       });
     });
@@ -237,7 +251,7 @@
         ${buttons.map((b) => `
           <button type="button" class="dash-step${done.has(b.key) ? " is-done" : ""}" data-key="${QS.escapeHtml(b.key)}"
             data-type="${b.type}" data-number="${b.number || ""}" data-value="${QS.escapeHtml(b.value || "")}"
-            title="${QS.escapeHtml(`${group.label} ${b.label}: ${b.value || b.display}`)}">
+            title="${QS.escapeHtml(`${group.label} ${b.label}: ${b.note || b.value || b.display}`)}">
             <span class="dash-step-label">${QS.escapeHtml(b.label)}<i class="fa-solid fa-check dash-step-done"></i></span>
             <span class="dash-step-value">${QS.escapeHtml(b.display)}</span>
           </button>`).join("")}

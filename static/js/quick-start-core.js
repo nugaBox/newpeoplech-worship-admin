@@ -64,9 +64,17 @@
     try {
       const list = JSON.parse(localStorage.getItem(KINDS[kind].storageKey) || "[]");
       if (!Array.isArray(list)) return [];
+      // 옛 항목은 번호가 문자열("35")로 저장된 경우가 있어, 숫자로 맞춘 뒤 같은 번호·파일은 하나로 합친다
+      const seen = new Set();
       return list
         .map((item) => ({ number: normalizeNumber(item?.number), file_name: String(item?.file_name || "") }))
-        .filter((item) => item.number > 0);
+        .filter((item) => {
+          if (item.number <= 0) return false;
+          const key = `${item.number}|${item.file_name}`;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
     } catch {
       return [];
     }

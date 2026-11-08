@@ -151,12 +151,9 @@ async def photos_page(request: Request) -> HTMLResponse:
 SECTION_CONFIG_DIR = ROOT_DIR / "app" / "section_config"
 # 대시보드 "이번 주 순서"에서 바로 켤 수 있는 구역 타입
 DASHBOARD_RUNNABLE_TYPES = {"hymn_lib", "responsive_lib", "scripture"}
-# 주일찬양예배는 구역 설정(JSON)이 아직 없어(PROJECT §10 미확정) 목차 필드만 쓴다.
-# app/section_config/sunday_praise.json 이 생기면 그쪽을 우선한다.
-DASHBOARD_PRAISE_FALLBACK = [
-    {"field": "R_B_찬송", "type": "hymn_lib", "label": "찬송"},
-    {"field": "R_B_본문", "type": "scripture", "label": "본문"},
-]
+# 주일찬양예배는 구역 순서가 미확정(PROJECT §10)이라 sunday_praise.json 이 생기기 전까지
+# 대시보드 전용 임시 설정(sunday_praise_dashboard.json)을 쓴다.
+DASHBOARD_PRAISE_CONFIGS = ("sunday_praise.json", "sunday_praise_dashboard.json")
 
 
 def _dashboard_items_from_config(name: str) -> list[dict[str, str]] | None:
@@ -172,8 +169,10 @@ def _dashboard_items_from_config(name: str) -> list[dict[str, str]] | None:
     for section in data.get("sections", []):
         if section.get("type") not in DASHBOARD_RUNNABLE_TYPES or not section.get("field"):
             continue
-        # "[[찬송2]]" → "찬송" (템플릿 자리 번호는 화면에서 뺀다)
-        label = str(section.get("marker", "")).strip("[]").rstrip("0123456789") or section["field"]
+        # label 이 있으면 그대로, 없으면 "[[찬송2]]" → "찬송" (템플릿 자리 번호는 화면에서 뺀다)
+        label = str(section.get("label") or "").strip() or (
+            str(section.get("marker", "")).strip("[]").rstrip("0123456789") or section["field"]
+        )
         items.append({"field": section["field"], "type": section["type"], "label": label})
     return items
 
@@ -181,13 +180,15 @@ def _dashboard_items_from_config(name: str) -> list[dict[str, str]] | None:
 @app.get("/dashboard", response_class=HTMLResponse)
 async def dashboard_page(request: Request) -> HTMLResponse:
     """예배 중 실행용 작은 대시보드 (사이드바 없는 단독 화면, 843×330 기준)."""
+    praise_items: list[dict[str, str]] = []
+    for name in DASHBOARD_PRAISE_CONFIGS:
+        items = _dashboard_items_from_config(name)
+        if items:
+            praise_items = items
+            break
     groups = [
         {"key": "day", "label": "낮 예배", "items": _dashboard_items_from_config("sunday_day.json") or []},
-        {
-            "key": "praise",
-            "label": "찬양 예배",
-            "items": _dashboard_items_from_config("sunday_praise.json") or DASHBOARD_PRAISE_FALLBACK,
-        },
+        {"key": "praise", "label": "찬양 예배", "items": praise_items},
     ]
     return templates.TemplateResponse(
         request=request,

@@ -45,8 +45,8 @@ body.dash-body {
 .dash-runs {
   display: flex;
   flex-direction: column;
-  gap: var(--dash-gap);
-  padding: 6px 8px;
+  gap: 5px;
+  padding: 4px 8px;
   min-width: 0;
 }
 
@@ -169,20 +169,32 @@ body.dash-body {
   min-width: 0;
 }
 
+/* 메시지 칸은 줄 수만큼만 높이를 잡아 마지막 줄이 반만 보이지 않게 한다.
+   OBS 상태 2줄이 보이면 남는 높이가 줄어 2줄까지만. */
 .dash-msg {
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+  max-height: calc(3 * 1.4em + 8px);
   font-size: 12.5px;
   line-height: 1.4;
   color: var(--muted);
-  padding: 4px 6px;
+  /* 위아래 여백은 padding 대신 투명 테두리로 - overflow 는 padding 까지 보여서
+     잘린 다음 줄 윗부분이 비쳐 보이기 때문 */
+  padding: 0 6px;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
   border-radius: var(--radius-sm);
   background: var(--surface-2);
   word-break: keep-all;
+}
+
+.dash-side:has(.dash-broadcast-status:not([hidden])) .dash-msg {
+  -webkit-line-clamp: 2;
+  max-height: calc(2 * 1.4em + 8px);
 }
 
 .dash-msg.is-success {
@@ -211,7 +223,7 @@ body.dash-body {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 6px 8px;
+  padding: 5px 8px;
 }
 
 .dash-order-head {
@@ -229,15 +241,15 @@ body.dash-body {
 
 .dash-outline.form-select {
   width: 190px;
-  height: 28px;
+  height: 36px;
   padding: 2px 28px 2px 8px;
   font-size: 13px;
   border-radius: var(--radius-sm);
 }
 
 .dash-icon-btn {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   display: inline-grid;
   place-items: center;
   border: 1px solid var(--border-strong);
@@ -271,7 +283,7 @@ body.dash-body {
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
-  gap: 6px 12px;
+  gap: 6px 10px;
   overflow-y: auto;
 }
 
@@ -294,10 +306,10 @@ body.dash-body {
 }
 
 .dash-step {
-  min-width: 74px;
+  min-width: 70px;
   max-width: 190px;
   height: 44px;
-  padding: 2px 10px;
+  padding: 2px 8px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -393,17 +405,42 @@ body.dash-body {
 }
 
 .dash-candidates .quick-start-candidates-msg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 13px;
 }
 
+/* 후보 닫기(x) - 터치 영역 32px 이상 */
+.dash-candidates .quick-start-candidates-close {
+  float: none;
+  order: 2;
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+}
+
+.dash-candidates .quick-start-candidates-close:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
 /* 토스트(경고/오류만) - 우측 하단 작게 */
+/* 순서 버튼을 가리지 않도록 오른쪽 OBS 패널(버튼 아래 상태·메시지 칸) 위에 띄운다 */
 .dash-body .app-toast-container {
-  top: auto;
-  bottom: 10px;
+  top: 58px;
+  bottom: auto;
   left: auto;
-  right: 10px;
+  right: 8px;
   transform: none;
-  width: min(92vw, 360px);
+  width: 260px;
+  /* 긴 경고가 아래 '이번 주 순서' 버튼을 덮지 않게 높이 제한 */
+  max-height: 112px;
+  overflow: hidden;
 }
 
 .dash-body .app-toast {
@@ -428,6 +465,12 @@ body.dash-body {
 
   .dash-candidates {
     right: 362px;
+  }
+
+  .dash-body .app-toast-container {
+    top: 78px;
+    right: 14px;
+    width: 340px;
   }
 
   .dash-order {

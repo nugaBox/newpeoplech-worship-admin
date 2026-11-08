@@ -34,7 +34,9 @@ class Settings(BaseSettings):
     # 예배 대시보드 창 (/dashboard) — Chrome --app 창 위치·크기
     # 모니터: "1280x1024"(해상도 일치) / "primary" / "1"·"DISPLAY1"(장치 번호)
     dashboard_monitor: str = "1280x1024"
-    # 창 바깥 크기(제목 표시줄 포함, 물리 px) — 2026-11-08 실측값
+    # "눈에 보이는" 창 크기(제목 표시줄 포함, 물리 px) — 2026-11-08 원본 해상도 캡처 실측값.
+    # Windows의 보이지 않는 테두리(보통 좌·우·아래 7px)는 포함하지 않는다. 실행기가 창을 띄운 뒤
+    # DWM으로 테두리를 재서 바깥 크기(SetWindowPos 값)를 자동 보정한다.
     dashboard_width: int = 843
     dashboard_height: int = 357
     # bottom-left / bottom-right / top-left / top-right — 작업 영역(작업표시줄 제외) 기준

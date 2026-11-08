@@ -1,0 +1,16 @@
+{
+  "name": "주일찬양예배 (대시보드 임시)",
+  "note": "임시 — 순서 미확정, sunday_praise.json이 생기면 그쪽 우선. 예배 대시보드 '이번 주 순서' 버튼에만 쓴다 (PROJECT §10 찬양예배 구역 순서 미확정).",
+  "sections": [
+    {
+      "label": "찬송",
+      "type": "hymn_lib",
+      "field": "R_B_찬송"
+    },
+    {
+      "label": "본문",
+      "type": "scripture",
+      "field": "R_B_본문"
+    }
+  ]
+}
