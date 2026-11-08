@@ -1283,3 +1283,12 @@ html[data-theme="dark"] .log-viewer {
   gap: 6px;
   white-space: nowrap;
 }
+
+.outline-intake-status .lv-tag {
+  display: inline-block;
+  min-width: 34px;
+  margin-right: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}

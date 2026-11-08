@@ -11,13 +11,54 @@ import uuid
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException, Query
+from typing import Any, Callable, Coroutine
+
+from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.routing import APIRoute
 from pydantic import BaseModel, Field
 
 from app.engines import bulletin_intake as BI
 from app.engines.jubo import fields as F
 
-router = APIRouter(prefix="/api/outlines", tags=["outlines"])
+class KoreanValidationRoute(APIRoute):
+    """요청 형식 오류(422)를 한국어 메시지로 돌려준다 (이 라우터 범위에서만)."""
+
+    def get_route_handler(self) -> Callable[[Request], Coroutine[Any, Any, Response]]:
+        handler = super().get_route_handler()
+
+        async def wrapped(request: Request) -> Response:
+            try:
+                return await handler(request)
+            except RequestValidationError as exc:
+                parts = []
+                for err in exc.errors():
+                    loc = ".".join(str(x) for x in err.get("loc", ()) if x not in ("body", "query"))
+                    kind = err.get("type", "")
+                    if kind == "json_invalid":
+                        parts.append("본문이 올바른 JSON이 아닙니다")
+                        continue
+                    if kind == "missing":
+                        msg = "값이 필요합니다"
+                    elif kind.startswith(("string", "dict", "bool", "int", "json")):
+                        msg = "값의 형식이 맞지 않습니다"
+                    else:
+                        msg = "요청 값이 올바르지 않습니다"
+                    parts.append(f"{loc or '요청 본문'}: {msg}")
+                return JSONResponse(status_code=422,
+                                    content={"detail": "요청 형식이 올바르지 않습니다 — " + "; ".join(parts),
+                                             "errors": jsonable_errors(exc)})
+
+        return wrapped
+
+
+def jsonable_errors(exc: RequestValidationError) -> list[dict[str, str]]:
+    return [{"loc": ".".join(str(x) for x in e.get("loc", ())), "type": str(e.get("type", ""))}
+            for e in exc.errors()]
+
+
+router = APIRouter(prefix="/api/outlines", tags=["outlines"], route_class=KoreanValidationRoute)
 
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "outlines.json"
 FIELDS_FILE = Path(__file__).resolve().parent.parent / "data" / "mail_merge_fields.json"
@@ -39,6 +80,7 @@ GROUP_LABELS: dict[str, str] = {
 #   완성본: <■ 새백성교회보>/<연도>/YYYYMMDD-<호수>.hwpx
 #   1분 묵상: <03 주보>/1분 묵상/콰이어트툰/말씀.txt
 FIELDS_XLSX_NAME = "주보_메일머지필드.xlsx"
+ALLOWED_META_KEYS: tuple[str, ...] = ("meditation_image",)
 MEDITATION_SUBDIR = ("1분 묵상", "콰이어트툰")
 
 
@@ -147,6 +189,34 @@ def _outline_sunday(date_text: str | None) -> date | None:
     return BI.parse_korean_date(date_text or "")
 
 
+def _require_date(date_text: str | None, optional: bool = False) -> date | None:
+    """날짜 쿼리 검사. 형식이 틀리거나 없는 날짜(2월 30일 등)면 400."""
+    if optional and not (date_text or "").strip():
+        return None
+    d = _outline_sunday(date_text)
+    if not d:
+        raise HTTPException(status_code=400,
+                            detail=f"날짜를 'YYYY년 M월 D일' 형식의 실제 날짜로 입력해 주세요 (현재: {date_text!r}).")
+    return d
+
+
+def _check_save_body(body: "OutlineSaveRequest") -> None:
+    unknown = [k for k in body.fields if k not in F.BY_NAME]
+    if unknown:
+        raise HTTPException(status_code=400,
+                            detail=f"정의에 없는 필드는 저장할 수 없습니다: {', '.join(unknown)}")
+    if body.meta:
+        bad = [k for k in body.meta if k not in ALLOWED_META_KEYS]
+        if bad:
+            raise HTTPException(status_code=400, detail=f"알 수 없는 부가 정보 키입니다: {', '.join(bad)}")
+        img = (body.meta.get("meditation_image") or "").strip()
+        if img:
+            try:
+                BI.check_meditation_image(img, _intake_paths().meditation_dir)
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 # ──────────────────────────────────────────────────────────────
 # 스키마
 # ──────────────────────────────────────────────────────────────
@@ -185,33 +255,26 @@ def prefill_previous(
     date_text: str | None = Query(None, alias="date",
                                   description="이번 목차 날짜 (예: 2026년 11월 15일). 이 날짜 이전 주보를 찾는다."),
 ) -> BI.PrefillResult:
+    before = _require_date(date_text, optional=True)
     paths = _intake_paths()
     if not paths.issues_root.is_dir():
         raise HTTPException(status_code=404,
                             detail=f"주보 완성본 폴더가 없습니다: {paths.issues_root}")
-    before = _outline_sunday(date_text)
-    found = BI.find_latest_bulletin(paths.issues_root, before=before)
-    if not found:
+    prev = BI.load_previous(paths.issues_root, before=before)
+    if not prev:
         cond = f" ({before} 이전)" if before else ""
         raise HTTPException(
             status_code=404,
-            detail=f"'{paths.issues_root}\\<연도>' 폴더에 YYYYMMDD-호수.hwpx 형식의 주보가 없습니다{cond}.",
+            detail=f"'{paths.issues_root / '<연도>'}' 폴더에 읽을 수 있는 YYYYMMDD-호수.hwpx/pdf 주보가 없습니다{cond}.",
         )
-    try:
-        return BI.prefill_from_previous(found)
-    except Exception as exc:  # 손상된 hwpx 등
-        raise HTTPException(status_code=500,
-                            detail=f"지난주 주보를 읽지 못했습니다 ({found.path}): {exc}") from exc
+    return BI.prefill_from_previous(prev)
 
 
 @router.get("/prefill/meditation", response_model=BI.MeditationResult)
 def prefill_meditation(
     date_text: str = Query(..., alias="date", description="목차 날짜 (예: 2026년 11월 15일)"),
 ) -> BI.MeditationResult:
-    sunday = _outline_sunday(date_text)
-    if not sunday:
-        raise HTTPException(status_code=400,
-                            detail=f"F_날짜를 'YYYY년 M월 D일' 형식으로 먼저 입력해 주세요 (현재: {date_text!r}).")
+    sunday = _require_date(date_text)
     paths = _intake_paths()
     try:
         return BI.load_meditation(paths.meditation_dir, sunday)
@@ -233,22 +296,26 @@ def prefill_xlsx() -> BI.XlsxImportResult:
 
 @router.post("/validate", response_model=BI.ValidationResult)
 def validate_outline(body: ValidateRequest) -> BI.ValidationResult:
-    prev_file: BI.BulletinFile | None = None
+    prev: BI.PreviousBulletin | None = None
     notes: list[BI.ValidationIssue] = []
     try:
         paths = _intake_paths()
         sunday = _outline_sunday(body.fields.get("F_날짜"))
         if paths.issues_root.is_dir():
-            prev_file = BI.find_latest_bulletin(paths.issues_root, before=sunday)
-        if not prev_file:
+            prev = BI.load_previous(paths.issues_root, before=sunday)
+        if not prev:
             notes.append(BI.ValidationIssue(level="info", field="지난주",
-                                            message="비교할 지난주 주보를 찾지 못해 연속성 검사는 건너뜁니다."))
+                                            message="읽을 수 있는 지난주 주보가 없어 연속성 검사는 건너뜁니다."))
+        elif prev.skipped:
+            notes.append(BI.ValidationIssue(level="info", field="지난주",
+                                            message="읽지 못해 건너뛴 파일: " + "; ".join(prev.skipped)))
     except HTTPException as exc:
         notes.append(BI.ValidationIssue(level="info", field="지난주", message=str(exc.detail)))
-    try:
-        result = BI.validate_values(body.fields, prev_file, birthday=body.birthday)
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"검증 중 오류가 났습니다: {exc}") from exc
+    except Exception as exc:  # 폴더 접근 오류 등 — 연속성 검사만 건너뛴다
+        prev = None
+        notes.append(BI.ValidationIssue(level="info", field="지난주",
+                                        message=f"지난주 주보를 읽지 못해 연속성 검사는 건너뜁니다: {exc}"))
+    result = BI.validate_values(body.fields, prev, birthday=body.birthday)
     result.issues.extend(notes)
     return result
 
@@ -278,6 +345,7 @@ async def get_outline(outline_id: str) -> OutlineRecord:
 
 @router.post("", response_model=OutlineRecord)
 async def save_outline(body: OutlineSaveRequest) -> OutlineRecord:
+    _check_save_body(body)  # 파일을 건드리기 전에 검사한다
     data = _load()
     outlines = data.setdefault("outlines", [])
     now = datetime.now(timezone.utc).isoformat()

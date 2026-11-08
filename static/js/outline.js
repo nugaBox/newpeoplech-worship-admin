@@ -6,6 +6,7 @@ let currentMeta = {};
 const openGroups = new Set();
 
 const LEVEL_LABEL = { error: "오류", warn: "확인 필요", info: "참고" };
+const PASTOR = "장 실 목사";
 
 function esc(text) {
   return String(text ?? "")
@@ -83,6 +84,21 @@ function renderFields() {
       if (badge) badge.textContent = groupCount(g);
     });
   });
+  // SKILL §2: 기도자 칸에 '목양기도' → '장 실 목사', 기도 구분 맞추기
+  ["R_A_기도자", "R_A_차주기도"].forEach((name) => {
+    acc.querySelector(`[data-field="${name}"]`)?.addEventListener("change", (e) => {
+      const el = e.target;
+      const ns = el.value.replace(/\s+/g, "");
+      if (ns === "목양기도" || ns === "장실목사") {
+        el.value = currentFields[name] = PASTOR;
+      }
+      if (name === "R_A_기도자" && el.value.trim()) {
+        currentFields.R_A_기도구분 = el.value.replace(/\s+/g, "") === "장실목사" ? "목양기도" : "대표기도";
+        const kindEl = acc.querySelector('[data-field="R_A_기도구분"]');
+        if (kindEl) kindEl.value = currentFields.R_A_기도구분;
+      }
+    });
+  });
 }
 
 function setStatus(html, type = "info") {
@@ -144,14 +160,17 @@ async function prefillPrevious() {
   const q = currentFields.F_날짜 ? `?date=${encodeURIComponent(currentFields.F_날짜)}` : "";
   const data = await getJson(`/api/outlines/prefill/previous${q}`);
   const r = applyValues(data.fields, "지난주 불러오기");
-  const missing = data.empty_fields.filter((n) => fieldSpec(n)?.required);
+  const unrestoredCarry = data.unrestored.filter((n) => fieldSpec(n)?.required && !data.fields[n]
+    && !data.cleared.includes(n));
   setStatus(`
-    <strong>지난주 불러오기</strong> — <span class="path">${esc(data.source)}</span><br>
-    값 ${data.restored_count}개 복원, 제안값(날짜·주차·호수·성경문제 호수 +1, 기도자 승계) 반영. ${applySummary(r)}
-    ${data.notes.map((n) => `<div>${esc(n)}</div>`).join("")}
-    ${missing.length ? `<div class="mt-1">지난주 파일에서 복원되지 않은 필수 칸: ${labels(missing)}</div>` : ""}
-    <div class="mt-1 text-muted">매주 바뀌는 값(설교·성경문제·인용글·1분 묵상·광고)은 원고로 꼭 다시 확인하세요.</div>`,
-  missing.length ? "warn" : "info");
+    <strong>지난주 불러오기</strong> — <span class="path">${esc(data.source)}</span>${data.source_kind === "pdf" ? " (PDF)" : ""}<br>
+    ${applySummary(r)}
+    <div class="mt-1"><span class="lv-tag">승계</span> 원고에 안 적히는 값만 지난주 그대로 넣었습니다: ${data.carried.length ? labels(data.carried) : "없음"}</div>
+    <div class="mt-1"><span class="lv-tag">계산</span> 날짜·주차·호수·성경문제 호수 +1, 인용글 번호 +1, 지난주 차주기도자 → 이번 주 기도자: ${data.suggested.length ? labels(data.suggested) : "없음"}</div>
+    <div class="mt-1"><span class="lv-tag">비움</span> 매주 바뀌는 값은 원고로 새로 넣도록 비웠습니다: ${data.cleared.length ? labels(data.cleared) : "없음"}</div>
+    ${unrestoredCarry.length ? `<div class="mt-1">지난주 파일에서 값이 안 나온 칸: ${labels(unrestoredCarry)}</div>` : ""}
+    ${data.notes.map((n) => `<div class="mt-1">${esc(n)}</div>`).join("")}`,
+  data.skipped.length || data.source_kind === "pdf" ? "warn" : "info");
 }
 
 /* ── 1분 묵상 불러오기 ───────────────────────────────── */
@@ -178,7 +197,7 @@ async function prefillMeditation() {
       applied = applyValues(data.fields, "1분 묵상");
     }
   }
-  const type = data.status === "ok" ? "info" : data.status === "mismatch" ? "danger" : "warn";
+  const type = data.status === "ok" ? "info" : (data.status === "mismatch" || data.status === "empty") ? "danger" : "warn";
   setStatus(`
     <strong>1분 묵상</strong> — <span class="path">${esc(data.file)}</span><br>
     ${esc(data.message)} ${applied ? applySummary(applied) : "<em>목차에 넣지 않았습니다.</em>"}
@@ -244,7 +263,10 @@ async function validateOutline() {
   box.querySelector(".btn-close").addEventListener("click", () => { box.hidden = true; clearIssues(); });
   box.querySelectorAll("[data-goto]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); focusField(a.dataset.goto); }));
   data.issues.forEach((i) => {
-    const names = i.field === "R_문제*" ? [...Array(10)].map((_, n) => `R_문제${n + 1}`) : [i.field];
+    // 'R_문제*' 오류는 비어 있는 문제 칸만 표시한다
+    const names = i.field === "R_문제*"
+      ? [...Array(10)].map((_, n) => `R_문제${n + 1}`).filter((n) => !(currentFields[n] || "").trim())
+      : [i.field];
     names.forEach((n) => {
       const wrap = document.querySelector(`[data-wrap="${CSS.escape(n)}"]`);
       if (!wrap || i.level === "info") return;
@@ -288,8 +310,14 @@ async function loadOutlineList() {
     btn.addEventListener("click", async (e) => {
       e.stopPropagation();
       if (!confirm("이 목차를 삭제할까요?")) return;
-      await fetch(`/api/outlines/${btn.dataset.del}`, { method: "DELETE" });
+      try {
+        await getJson(`/api/outlines/${btn.dataset.del}`, { method: "DELETE" });
+      } catch (err) {
+        notify(`삭제하지 못했습니다: ${err.message}`, { type: "danger" });
+        return;
+      }
       if (document.getElementById("outline-id").value === btn.dataset.del) newOutline();
+      notify("삭제되었습니다.", { type: "success" });
       loadOutlineList();
     });
   });
