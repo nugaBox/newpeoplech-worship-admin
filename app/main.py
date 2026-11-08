@@ -92,9 +92,8 @@ def _page(request: Request, name: str, title: str, nav: str) -> HTMLResponse:
 @app.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request) -> HTMLResponse:
     password_configured = is_password_configured()
-    if getattr(request.state, "user", None) and (
-        password_configured or getattr(request.state, "auto_login", False)
-    ):
+    # 비밀번호가 없으면 자동 로그인 상태라도 설정 화면을 보여준다 (외부 접속용 비밀번호 설정 경로)
+    if getattr(request.state, "user", None) and password_configured:
         next_url = request.query_params.get("next", "/")
         return RedirectResponse(url=next_url, status_code=302)
     return templates.TemplateResponse(
