@@ -1,0 +1,464 @@
+/* 예배 대시보드 (/dashboard) - 1번 모니터 좌측 하단 843x330(내용 영역) 기준.
+   색/간격은 admin.css 변수만 사용. 버튼은 44px 이상 (PROJECT 5.3 큰 터치 타깃). */
+
+html,
+body.dash-body {
+  height: 100%;
+  margin: 0;
+}
+
+body.dash-body {
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.dash {
+  --dash-h: 44px;
+  --dash-gap: 6px;
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px;
+  box-sizing: border-box;
+  min-height: 0;
+}
+
+/* 위: 번호 실행 + OBS */
+.dash-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dash-runs,
+.dash-side,
+.dash-order {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.dash-runs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dash-gap);
+  padding: 6px 8px;
+  min-width: 0;
+}
+
+.dash-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+
+.dash-label {
+  width: 46px;
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.dash-row .form-control {
+  height: var(--dash-h);
+  border-radius: var(--radius-sm);
+  font-size: 18px;
+  font-weight: 700;
+  padding: 4px 8px;
+}
+
+.dash-num {
+  width: 76px;
+  flex-shrink: 0;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+
+.dash-num::-webkit-outer-spin-button,
+.dash-num::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.dash-num::placeholder,
+.dash-ref::placeholder {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--muted-2);
+}
+
+.dash-row .form-control.dash-ref {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+}
+
+.dash-row .btn-dark-pill.dash-run {
+  height: var(--dash-h);
+  min-width: 78px;
+  padding: 0 12px;
+  font-size: 15px;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* 최근 칩 - 대시보드에서는 44px 높이 */
+/* 칸에 다 안 들어가는 칩은 반쯤 잘리지 않고 통째로 숨긴다 (다음 줄로 넘겨 가림) */
+.dash-recent {
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+  height: var(--dash-h);
+  overflow: hidden;
+  gap: 4px;
+}
+
+.dash-recent .quick-start-chip {
+  height: var(--dash-h);
+  min-width: 44px;
+  padding: 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.dash-recent .quick-start-chip-sub {
+  max-width: 5em;
+}
+
+/* 오른쪽: OBS + 상태 + 메시지 */
+.dash-side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.dash-side .btn-dark-pill.dash-broadcast {
+  height: var(--dash-h);
+  width: 100%;
+  font-size: 15px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dash-broadcast-status {
+  font-size: 12px;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+.dash-broadcast-status li {
+  min-width: 0;
+}
+
+.dash-broadcast-status li > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.dash-msg {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  word-break: keep-all;
+}
+
+.dash-msg.is-success {
+  color: var(--success);
+  background: var(--success-soft);
+}
+
+.dash-msg.is-danger {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.dash-msg.is-warning {
+  color: var(--ink-2);
+  background: var(--warn-soft);
+}
+
+.dash-msg.is-info {
+  color: var(--ink-2);
+}
+
+/* 아래: 이번 주 순서 */
+.dash-order {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px;
+}
+
+.dash-order-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dash-order-title {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dash-outline.form-select {
+  width: 190px;
+  height: 28px;
+  padding: 2px 28px 2px 8px;
+  font-size: 13px;
+  border-radius: var(--radius-sm);
+}
+
+.dash-icon-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.dash-icon-btn:hover {
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.dash-admin-link {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.dash-admin-link:hover {
+  color: var(--ink);
+}
+
+.dash-order-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px 12px;
+  overflow-y: auto;
+}
+
+.dash-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.dash-group-label {
+  width: 30px;
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.dash-step {
+  min-width: 74px;
+  max-width: 190px;
+  height: 44px;
+  padding: 2px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transition: background .12s ease, border-color .12s ease;
+}
+
+.dash-step:hover,
+.dash-step:focus-visible {
+  background: var(--surface);
+  border-color: var(--ink-2);
+}
+
+.dash-step-label {
+  font-size: 11px;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.dash-step-value {
+  font-size: 15px;
+  font-weight: 700;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash-step-done {
+  display: none;
+  color: var(--success);
+  font-size: 10px;
+}
+
+.dash-step.is-done {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.dash-step.is-done .dash-step-value {
+  color: var(--muted);
+}
+
+.dash-step.is-done .dash-step-done {
+  display: inline;
+}
+
+.dash-order-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.dash-order-empty.is-error {
+  color: var(--danger);
+}
+
+/* 후보 선택 (매칭 파일 여러 개) - 화면 위에 띄운다 */
+.dash-candidates {
+  position: absolute;
+  left: 8px;
+  right: 276px;
+  top: 8px;
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+  z-index: 20;
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.dash-candidates[hidden] {
+  display: none;
+}
+
+.dash-candidates .quick-btn {
+  min-height: var(--dash-h);
+  font-size: 14px;
+}
+
+.dash-candidates .quick-start-candidates-msg {
+  font-size: 13px;
+}
+
+/* 토스트(경고/오류만) - 우측 하단 작게 */
+.dash-body .app-toast-container {
+  top: auto;
+  bottom: 10px;
+  left: auto;
+  right: 10px;
+  transform: none;
+  width: min(92vw, 360px);
+}
+
+.dash-body .app-toast {
+  padding: 9px 12px;
+}
+
+.dash-body .app-toast-body {
+  font-size: 13px;
+}
+
+/* 큰 창에서는 여유 있게 */
+@media (min-width: 1100px) and (min-height: 500px) {
+  .dash {
+    --dash-h: 52px;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .dash-controls {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+
+  .dash-candidates {
+    right: 362px;
+  }
+
+  .dash-order {
+    flex: 0 1 auto;
+  }
+
+  .dash-step {
+    height: 56px;
+    min-width: 96px;
+  }
+
+  .dash-step-value {
+    font-size: 17px;
+  }
+}
+
+/* 아주 좁은 창 - 세로로 쌓고 스크롤 허용 */
+@media (max-width: 640px) {
+  body.dash-body {
+    overflow: auto;
+  }
+
+  .dash {
+    height: auto;
+  }
+
+  .dash-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .dash-candidates {
+    right: 8px;
+  }
+}

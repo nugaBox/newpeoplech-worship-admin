@@ -20,3 +20,4 @@ app/data/profile/
 # 개역개정 본문 — 저작권: 공개 저장소에 올리지 않음 (AGENTS.md §3)
 docs/bible_nkrv.csv
 docs/bible_nkrv.xlsx
+app/data/dashboard-browser/

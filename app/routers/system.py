@@ -4,17 +4,27 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import queue
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+from app.engines.dashboard_window import (
+  DashboardWindowError,
+  DashboardWindowPlan,
+  DashboardWindowResult,
+  build_plan,
+  open_dashboard_window,
+)
 from app.logging_setup import get_recent_logs, subscribe_log_queue, unsubscribe_log_queue
 from app.shortcut_service import create_bat_shortcut, list_bat_scripts
 
 router = APIRouter(prefix="/api/system", tags=["system"])
+logger = logging.getLogger(__name__)
 
 
 class BatShortcutResponse(BaseModel):
@@ -76,3 +86,27 @@ async def make_bat_shortcut(script_id: str) -> BatShortcutResponse:
     path=path,
     message=f"바탕화면에 바로가기를 만들었습니다.\n{path}",
   )
+
+
+@router.get("/dashboard-window", response_model=DashboardWindowPlan)
+async def dashboard_window_plan() -> DashboardWindowPlan:
+  """대시보드 창을 띄울 위치 계산만 (창은 건드리지 않음)."""
+  try:
+    return await run_in_threadpool(build_plan)
+  except DashboardWindowError as exc:
+    raise HTTPException(status_code=400, detail=str(exc)) from exc
+  except Exception as exc:  # noqa: BLE001
+    logger.exception("대시보드 창 위치 계산 실패")
+    raise HTTPException(status_code=500, detail=f"대시보드 창 위치 계산 실패: {exc}") from exc
+
+
+@router.post("/dashboard-window", response_model=DashboardWindowResult)
+async def dashboard_window_open() -> DashboardWindowResult:
+  """예배 대시보드 창을 열거나, 이미 열려 있으면 정해진 자리로 옮긴다."""
+  try:
+    return await run_in_threadpool(open_dashboard_window)
+  except DashboardWindowError as exc:
+    raise HTTPException(status_code=400, detail=str(exc)) from exc
+  except Exception as exc:  # noqa: BLE001 — 창 제어 실패가 서버를 멈추지 않게
+    logger.exception("대시보드 창 열기 실패")
+    raise HTTPException(status_code=500, detail=f"대시보드 창 열기 실패: {exc}") from exc

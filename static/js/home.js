@@ -125,37 +125,49 @@ function onScriptureChapterChange() {
   fillSelectOptions(verseSelect, "절", verses);
 }
 
-async function runQuickStart(endpoint, inputId, emptyMessage) {
-  const input = document.getElementById(inputId);
+const QS = window.QuickStartCore;
+
+const QUICK_START_INPUTS = {
+  hymn: "quick-hymn-num",
+  responsive: "quick-responsive-num",
+};
+
+function renderRecent(kind) {
+  QS.renderRecentChips(document.getElementById(`quick-${kind}-recent`), kind, (number, file) => {
+    const input = document.getElementById(QUICK_START_INPUTS[kind]);
+    if (input) input.value = number;
+    runQuickStart(kind, { filename: file, fromRecent: true });
+  });
+}
+
+function hideCandidates(kind) {
+  QS.hideCandidates(document.getElementById(`quick-${kind}-candidates`));
+}
+
+async function runQuickStart(kind, { filename = null, fromRecent = false } = {}) {
+  const input = document.getElementById(QUICK_START_INPUTS[kind]);
   const number = Number(input?.value);
   if (!number || number < 1) {
-    notify(emptyMessage, { type: "warning" });
+    notify(QS.KINDS[kind].emptyMessage, { type: "warning" });
     input?.focus();
     return;
   }
 
-  notify(`${number}장 화면출력 중...`, { type: "info" });
-  try {
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ number }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      if (res.status === 404) {
-        notify("해당 파일이 없습니다.", { type: "danger" });
-        return;
-      }
-      notify(data.detail || "실행 실패", { type: "danger" });
-      return;
-    }
-    notify(`${data.message} (${data.file_name})`, { type: "success" });
-    input?.select();
-  } catch {
-    notify("실행 중 오류가 발생했습니다.", { type: "danger" });
+  hideCandidates(kind);
+  const result = await QS.runNumber(kind, number, { filename, fromRecent });
+  if (result.status === "candidates") {
+    QS.showCandidates(
+      document.getElementById(`quick-${kind}-candidates`),
+      result.message,
+      result.candidates,
+      (file) => runQuickStart(kind, { filename: file }),
+    );
+    return;
   }
+  if (result.status === "success") input?.select();
 }
+
+window.addEventListener("quickstart:recent", (e) => renderRecent(e.detail.kind));
 
 function buildScriptureReference() {
   const book = document.getElementById("quick-scripture-book");
@@ -188,34 +200,19 @@ async function runScriptureQuickStart() {
   const reference = buildScriptureReference();
   if (!reference) return;
 
-  notify(`${reference} 성경 PPT 생성 중...`, { type: "info" });
-  try {
-    const res = await fetch("/api/quick-start/scripture", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reference }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      notify(data.detail || "실행 실패", { type: "danger" });
-      return;
-    }
-    notify(`${data.message} (${data.file_name})`, { type: "success" });
-    document.getElementById("quick-scripture-verse")?.focus();
-  } catch {
-    notify("실행 중 오류가 발생했습니다.", { type: "danger" });
-  }
+  const result = await QS.runScripture(reference);
+  if (result.status === "success") document.getElementById("quick-scripture-verse")?.focus();
 }
 
 function setupQuickStart() {
   document.getElementById("quick-hymn-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
-    runQuickStart("/api/quick-start/hymn", "quick-hymn-num", "찬송가 장 번호를 입력하세요.");
+    runQuickStart("hymn");
   });
 
   document.getElementById("quick-responsive-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
-    runQuickStart("/api/quick-start/responsive", "quick-responsive-num", "교독문 장 번호를 입력하세요.");
+    runQuickStart("responsive");
   });
 
   document.getElementById("quick-scripture-form")?.addEventListener("submit", (e) => {
@@ -225,10 +222,12 @@ function setupQuickStart() {
 
   document.getElementById("quick-hymn-reset")?.addEventListener("click", () => {
     resetQuickInput("quick-hymn-num");
+    hideCandidates("hymn");
   });
 
   document.getElementById("quick-responsive-reset")?.addEventListener("click", () => {
     resetQuickInput("quick-responsive-num");
+    hideCandidates("responsive");
   });
 
   document.getElementById("quick-scripture-reset")?.addEventListener("click", () => {
@@ -242,6 +241,50 @@ function setupQuickStart() {
   document.getElementById("quick-scripture-chapter")?.addEventListener("change", () => {
     onScriptureChapterChange();
   });
+
+  document.getElementById("quick-broadcast-run")?.addEventListener("click", () => {
+    runBroadcast();
+  });
+
+  document.getElementById("quick-dashboard-window")?.addEventListener("click", () => {
+    openDashboardWindow();
+  });
+
+  renderRecent("hymn");
+  renderRecent("responsive");
+}
+
+async function runBroadcast() {
+  const btn = document.getElementById("quick-broadcast-run");
+  if (btn) btn.disabled = true;
+  try {
+    const result = await QS.runBroadcast();
+    if (result.programs.length) {
+      QS.renderBroadcastStatus(document.getElementById("quick-broadcast-status"), result.programs);
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function openDashboardWindow() {
+  const btn = document.getElementById("quick-dashboard-window");
+  if (btn) btn.disabled = true;
+  notify("대시보드 창을 여는 중...", { type: "info" });
+  try {
+    const res = await fetch("/api/system/dashboard-window", { method: "POST" });
+    let data = {};
+    try { data = await res.json(); } catch { /* 무시 */ }
+    if (!res.ok) {
+      notify(QS.apiError(data, "대시보드 창을 열지 못했습니다."), { type: "danger" });
+      return;
+    }
+    notify(data.message, { type: data.ok ? "success" : "warning" });
+  } catch {
+    notify("대시보드 창을 여는 중 오류가 발생했습니다.", { type: "danger" });
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 async function openItem(id) {
@@ -253,7 +296,7 @@ async function openItem(id) {
       body: JSON.stringify({ id }),
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "열기 실패");
+    if (!res.ok) throw new Error(QS.apiError(data, "열기 실패"));
     notify(data.message, { type: "success" });
   } catch (err) {
     notify(err.message, { type: "danger" });

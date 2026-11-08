@@ -16,6 +16,7 @@ BAT_LABELS: dict[str, str] = {
     "status": "서버 상태",
     "admin-check": "관리자 비밀번호 확인",
     "admin-reset": "관리자 비밀번호 초기화",
+    "dashboard": "예배 대시보드 창",
 }
 
 BAT_DESCRIPTIONS: dict[str, str] = {
@@ -25,6 +26,7 @@ BAT_DESCRIPTIONS: dict[str, str] = {
     "status": "서버 실행 상태를 확인합니다.",
     "admin-check": "관리자 비밀번호 설정 여부를 확인합니다.",
     "admin-reset": "관리자 비밀번호와 로그인 세션을 초기화합니다.",
+    "dashboard": "예배 대시보드를 1번 모니터 좌측 하단 작은 창으로 엽니다 (열려 있으면 제자리로 옮김).",
 }
 
 

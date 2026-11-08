@@ -15,7 +15,7 @@ from app.auth_middleware import AuthMiddleware
 from app.auth_service import ensure_db, get_profile_image_url, is_password_configured
 from app.config import settings as app_settings
 from app.logging_setup import setup_logging
-from app.routers import auth, bulletin, favorites, outlines, photos, quick_start, scripture, server, settings, system
+from app.routers import auth, broadcast, bulletin, favorites, outlines, photos, quick_start, scripture, server, settings, system
 from app.server_control import mark_server_started
 from app.bible_metadata import ensure_bible_metadata_ready, get_all_structure, sync_bible_metadata_from_csv
 from app.engines.scripture import ScriptureError, load_bible_index
@@ -63,6 +63,7 @@ app.include_router(settings.router)
 app.include_router(server.router)
 app.include_router(favorites.router)
 app.include_router(quick_start.router)
+app.include_router(broadcast.router)
 app.include_router(scripture.router)
 app.include_router(outlines.router)
 app.include_router(system.router)
@@ -145,6 +146,57 @@ async def outline_page(request: Request) -> HTMLResponse:
 @app.get("/photos", response_class=HTMLResponse)
 async def photos_page(request: Request) -> HTMLResponse:
     return _page(request, "photos.html", "교회 사진 관리", "photos")
+
+
+SECTION_CONFIG_DIR = ROOT_DIR / "app" / "section_config"
+# 대시보드 "이번 주 순서"에서 바로 켤 수 있는 구역 타입
+DASHBOARD_RUNNABLE_TYPES = {"hymn_lib", "responsive_lib", "scripture"}
+# 주일찬양예배는 구역 설정(JSON)이 아직 없어(PROJECT §10 미확정) 목차 필드만 쓴다.
+# app/section_config/sunday_praise.json 이 생기면 그쪽을 우선한다.
+DASHBOARD_PRAISE_FALLBACK = [
+    {"field": "R_B_찬송", "type": "hymn_lib", "label": "찬송"},
+    {"field": "R_B_본문", "type": "scripture", "label": "본문"},
+]
+
+
+def _dashboard_items_from_config(name: str) -> list[dict[str, str]] | None:
+    path = SECTION_CONFIG_DIR / name
+    if not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        logging.getLogger(__name__).warning("구역 설정 읽기 실패 %s: %s", path, exc)
+        return None
+    items: list[dict[str, str]] = []
+    for section in data.get("sections", []):
+        if section.get("type") not in DASHBOARD_RUNNABLE_TYPES or not section.get("field"):
+            continue
+        # "[[찬송2]]" → "찬송" (템플릿 자리 번호는 화면에서 뺀다)
+        label = str(section.get("marker", "")).strip("[]").rstrip("0123456789") or section["field"]
+        items.append({"field": section["field"], "type": section["type"], "label": label})
+    return items
+
+
+@app.get("/dashboard", response_class=HTMLResponse)
+async def dashboard_page(request: Request) -> HTMLResponse:
+    """예배 중 실행용 작은 대시보드 (사이드바 없는 단독 화면, 843×330 기준)."""
+    groups = [
+        {"key": "day", "label": "낮 예배", "items": _dashboard_items_from_config("sunday_day.json") or []},
+        {
+            "key": "praise",
+            "label": "찬양 예배",
+            "items": _dashboard_items_from_config("sunday_praise.json") or DASHBOARD_PRAISE_FALLBACK,
+        },
+    ]
+    return templates.TemplateResponse(
+        request=request,
+        name="dashboard.html",
+        context={
+            "page_title": "예배 대시보드",
+            "order_groups_json": json.dumps(groups, ensure_ascii=False),
+        },
+    )
 
 
 @app.get("/settings")

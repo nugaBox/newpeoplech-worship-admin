@@ -31,6 +31,18 @@ class Settings(BaseSettings):
     siiru_api_base: str = "https://www.newpeoplech.com"
     siiru_api_key: str = ""
 
+    # 예배 대시보드 창 (/dashboard) — Chrome --app 창 위치·크기
+    # 모니터: "1280x1024"(해상도 일치) / "primary" / "1"·"DISPLAY1"(장치 번호)
+    dashboard_monitor: str = "1280x1024"
+    # 창 바깥 크기(제목 표시줄 포함, 물리 px) — 2026-11-08 실측값
+    dashboard_width: int = 843
+    dashboard_height: int = 357
+    # bottom-left / bottom-right / top-left / top-right — 작업 영역(작업표시줄 제외) 기준
+    dashboard_anchor: str = "bottom-left"
+    dashboard_always_on_top: bool = False
+    # 비워 두면 Chrome → Edge 순으로 자동 탐색
+    dashboard_browser: str = ""
+
     @property
     def hwp_template_path(self) -> Path:
         return get_resolved_path("hwp_template")

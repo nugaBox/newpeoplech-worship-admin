@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10A37F">
+  <!-- 제목은 app/engines/dashboard_window.py DASHBOARD_TITLE 과 같아야 창을 찾을 수 있다 -->
+  <title>예배 대시보드 · 예배 준비실</title>
+  <link rel="icon" href="/static/images/favicon/favicon.ico" sizes="any">
+  <link rel="icon" href="/static/images/favicon/favicon.svg" type="image/svg+xml">
+  <script>
+    try { const t = localStorage.getItem("admin-theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="/static/admin/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/static/admin/css/admin.css">
+  <link rel="stylesheet" href="/static/css/worship-admin.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <script id="dash-order-groups" type="application/json">{{ order_groups_json | safe }}</script>
+</head>
+<body class="dash-body">
+<div class="dash">
+  <section class="dash-controls">
+    <div class="dash-runs">
+      <form class="dash-row" id="dash-hymn-form" autocomplete="off">
+        <label class="dash-label" for="dash-hymn-num">찬송가</label>
+        <input type="number" class="form-control dash-num" id="dash-hymn-num" min="1" max="645" inputmode="numeric" placeholder="장">
+        <button type="submit" class="btn-dark-pill dash-run"><i class="fa-solid fa-display"></i>켜기</button>
+        <div class="quick-start-recent dash-recent" id="dash-hymn-recent"></div>
+      </form>
+      <form class="dash-row" id="dash-responsive-form" autocomplete="off">
+        <label class="dash-label" for="dash-responsive-num">교독문</label>
+        <input type="number" class="form-control dash-num" id="dash-responsive-num" min="1" max="999" inputmode="numeric" placeholder="번">
+        <button type="submit" class="btn-dark-pill dash-run"><i class="fa-solid fa-display"></i>켜기</button>
+        <div class="quick-start-recent dash-recent" id="dash-responsive-recent"></div>
+      </form>
+      <form class="dash-row" id="dash-scripture-form" autocomplete="off">
+        <label class="dash-label" for="dash-scripture-ref">성경</label>
+        <input type="text" class="form-control dash-ref" id="dash-scripture-ref" maxlength="120" placeholder="예: 요 3:16-18 · 마태복음 6장 9~13절">
+        <button type="submit" class="btn-dark-pill dash-run"><i class="fa-solid fa-book-bible"></i>켜기</button>
+      </form>
+    </div>
+
+    <aside class="dash-side">
+      <button type="button" class="btn-dark-pill dash-broadcast" id="dash-broadcast-run">
+        <i class="fa-solid fa-tower-broadcast"></i>OBS+Snaz 켜기
+      </button>
+      <ul class="quick-broadcast-status dash-broadcast-status" id="dash-broadcast-status" hidden></ul>
+      <div class="dash-msg" id="dash-msg" role="status" aria-live="polite">번호를 넣고 Enter 를 누르면 바로 켜집니다.</div>
+    </aside>
+  </section>
+
+  <section class="dash-order">
+    <div class="dash-order-head">
+      <span class="dash-order-title">이번 주 순서</span>
+      <select class="form-select dash-outline" id="dash-outline" aria-label="목차 선택">
+        <option value="">목차 불러오는 중...</option>
+      </select>
+      <button type="button" class="dash-icon-btn" id="dash-outline-reload" title="목차 다시 불러오기" aria-label="목차 다시 불러오기">
+        <i class="fa-solid fa-rotate-right"></i>
+      </button>
+      <a class="dash-admin-link" href="/" target="_blank" rel="noopener" title="전체 관리자 화면 열기">
+        관리자 화면 <i class="fa-solid fa-arrow-up-right-from-square"></i>
+      </a>
+    </div>
+    <div class="dash-order-body" id="dash-order"></div>
+  </section>
+
+  <div class="dash-candidates" id="dash-candidates" hidden></div>
+</div>
+
+<script src="/static/js/toast.js"></script>
+<script src="/static/js/quick-start-core.js"></script>
+<script src="/static/js/dashboard.js"></script>
+</body>
+</html>
