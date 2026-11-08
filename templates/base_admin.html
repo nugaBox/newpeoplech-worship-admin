@@ -46,20 +46,35 @@
         <span class="ic"><i class="fa-solid fa-list-check"></i></span>
         목차 관리
       </a>
+      <a class="nav-item {% if active_nav == 'photos' %}active{% endif %}" href="/photos">
+        <span class="ic"><i class="fa-solid fa-images"></i></span>
+        교회 사진 관리
+      </a>
     </nav>
 
     <div class="nav-bottom">
       <div class="b-item" data-open-modal="settings">설정</div>
+      <div class="b-item" data-open-modal="system">시스템</div>
     </div>
 
     <div class="side-footer">
-      <div class="avatar-square"><i class="fa-solid fa-user"></i></div>
-      <div class="who flex-grow-1">
-        <div class="name text-truncate" id="side-user-name">{{ current_user or "관리자" }}</div>
-      </div>
+      <button type="button" class="side-profile-btn" data-open-modal="settings" data-ms="profile" title="사용자 설정">
+        <div class="avatar-square" id="side-user-avatar">
+          {% if profile_url %}
+          <img src="{{ profile_url }}" alt="" class="avatar-img">
+          {% else %}
+          <i class="fa-solid fa-user" id="side-user-icon"></i>
+          {% endif %}
+        </div>
+        <div class="who flex-grow-1">
+          <div class="name text-truncate" id="side-user-name">{{ current_user or "관리자" }}</div>
+        </div>
+      </button>
+      {% if not request.state.auto_login|default(false) %}
       <button type="button" class="icon-btn" id="btn-logout" title="로그아웃">
         <i class="fa-solid fa-right-from-bracket"></i>
       </button>
+      {% endif %}
     </div>
   </aside>
 
@@ -75,7 +90,10 @@
           <span class="cur" id="crumb">{{ page_title }}</span>
         </div>
         <div class="actions">
-          <button class="icon-btn" id="themeToggle" title="다크/라이트 전환">
+          <button type="button" class="icon-btn" id="btnRefresh" title="새로고침">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+          <button type="button" class="icon-btn" id="themeToggle" title="다크/라이트 전환">
             <i class="fa-solid fa-moon" id="themeIcon"></i>
           </button>
         </div>
@@ -89,12 +107,15 @@
 </div>
 
 {% include "partials/settings_modal.html" %}
+{% include "partials/system_modal.html" %}
 
 <script src="/static/admin/js/bootstrap.bundle.min.js"></script>
+<script src="/static/js/toast.js"></script>
 <script src="/static/js/worship-admin.js"></script>
 <script src="/static/js/server-controls.js"></script>
 <script src="/static/js/auth.js"></script>
 <script src="/static/js/settings-modal.js"></script>
+<script src="/static/js/system-modal.js"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

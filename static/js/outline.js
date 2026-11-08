@@ -4,13 +4,6 @@ let schema = null;
 let currentFields = {};
 let activeTab = "basic";
 
-function setStatus(msg, isError = false) {
-  const el = document.getElementById("outline-status");
-  if (!el) return;
-  el.textContent = msg;
-  el.style.color = isError ? "var(--danger)" : "var(--muted)";
-}
-
 function fieldsForTab(tab) {
   if (!schema) return [];
   const groupMap = { basic: "기본 정보", day: "주일낮예배", praise: "주일찬양예배" };
@@ -92,7 +85,7 @@ async function loadOutline(id) {
   document.querySelectorAll(".outline-list-item").forEach((el) => {
     el.classList.toggle("active", el.dataset.id === id);
   });
-  setStatus(`"${data.title}" 불러옴`);
+  notify(`"${data.title}" 불러옴`, { type: "info" });
 }
 
 function newOutline() {
@@ -123,7 +116,7 @@ async function saveOutline() {
   if (!res.ok) throw new Error(data.detail || "저장 실패");
   document.getElementById("outline-id").value = data.id;
   document.getElementById("outline-form-title").textContent = data.title;
-  setStatus(`저장됨: ${data.title}`);
+  notify(`저장됨: ${data.title}`, { type: "success" });
   loadOutlineList();
 }
 
@@ -138,14 +131,14 @@ document.querySelectorAll("#outline-tabs .nav-link").forEach((tab) => {
 });
 
 document.getElementById("outline-btn-new")?.addEventListener("click", newOutline);
-document.getElementById("outline-btn-save")?.addEventListener("click", () => saveOutline().catch((e) => setStatus(e.message, true)));
+document.getElementById("outline-btn-save")?.addEventListener("click", () => saveOutline().catch((e) => notify(e.message, { type: "danger" })));
 document.getElementById("outline-btn-load-sample")?.addEventListener("click", () => {
   if (!schema) return;
   schema.fields.forEach((f) => {
     if (f.sample) currentFields[f.field] = f.sample;
   });
   renderFields();
-  setStatus("샘플 값을 불러왔습니다.");
-});
+  notify("샘플 값을 불러왔습니다.", { type: "info" });
+};
 
-Promise.all([loadSchema(), loadOutlineList()]).catch((e) => setStatus(e.message, true));
+Promise.all([loadSchema(), loadOutlineList()]).catch((e) => notify(e.message, { type: "danger" }));

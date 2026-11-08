@@ -1,36 +1,11 @@
-/** 설정 모달 */
+/** 설정 모달 — 사용자·경로·즐겨찾기 */
 
 let favoritesDraft = [];
 
 function setModalStatus(id, msg, isError = false) {
   const el = document.getElementById(id);
-  if (!el) return;
-  el.textContent = msg;
-  el.style.color = isError ? "var(--danger)" : "var(--muted)";
-}
-
-async function loadSettingsModal() {
-  await Promise.all([
-    loadModalServer(),
-    loadModalPaths(),
-    loadModalRuntime(),
-    loadModalAdmin(),
-    loadModalFavorites(),
-  ]);
-}
-
-async function loadModalAdmin() {
-  try {
-    const data = await fetch("/api/auth/me").then((r) => r.json());
-    const el = document.getElementById("modal-admin-username");
-    if (el) el.textContent = data.username;
-  } catch {
-    const el = document.getElementById("modal-admin-username");
-    if (el) el.textContent = "—";
-  }
-  const form = document.getElementById("modal-admin-password-form");
-  form?.reset();
-  setModalStatus("modal-admin-status", "");
+  if (msg) notify(msg, { type: isError ? "danger" : "success" });
+  if (el) el.textContent = "";
 }
 
 function apiErrorMessage(data, fallback) {
@@ -40,36 +15,59 @@ function apiErrorMessage(data, fallback) {
   return data.detail || fallback;
 }
 
-async function loadModalServer() {
-  const statusEl = document.getElementById("modal-server-status");
-  const dotEl = document.getElementById("modal-server-dot");
-  const modeEl = document.getElementById("modal-server-mode");
-  try {
-    const data = await fetch("/api/server/status").then((r) => r.json());
-    const uptime = formatModalUptime(data.uptime_seconds);
-    statusEl.innerHTML = `
-      <strong>${data.mode_label}</strong> · ${data.url}<br>
-      가동 ${uptime} · PID ${data.pid}`;
-    if (dotEl) {
-      dotEl.className = "server-dot online";
-      dotEl.title = `실행 중 (${data.mode_label})`;
-    }
-    if (modeEl) modeEl.textContent = data.mode_label;
-  } catch {
-    statusEl.textContent = "서버에 연결할 수 없습니다.";
-    if (dotEl) {
-      dotEl.className = "server-dot offline";
-      dotEl.title = "연결 끊김";
-    }
-    if (modeEl) modeEl.textContent = "연결 끊김";
+function updateSidebarProfile(data) {
+  const nameEl = document.getElementById("side-user-name");
+  if (nameEl && data.display_name) nameEl.textContent = data.display_name;
+
+  const avatarEl = document.getElementById("side-user-avatar");
+  if (!avatarEl) return;
+  if (data.profile_url) {
+    avatarEl.innerHTML = `<img src="${data.profile_url}" alt="" class="avatar-img">`;
+  } else {
+    avatarEl.innerHTML = '<i class="fa-solid fa-user" id="side-user-icon"></i>';
   }
 }
 
-function formatModalUptime(seconds) {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  if (m > 0) return `${m}분 ${s}초`;
-  return `${s}초`;
+function renderProfilePreview(profileUrl) {
+  const preview = document.getElementById("settings-profile-preview");
+  const removeBtn = document.getElementById("settings-btn-remove-profile");
+  if (!preview) return;
+  if (profileUrl) {
+    preview.innerHTML = `<img src="${profileUrl}" alt="" class="profile-avatar-img">`;
+    if (removeBtn) removeBtn.style.display = "";
+  } else {
+    preview.innerHTML = '<i class="fa-solid fa-user"></i>';
+    if (removeBtn) removeBtn.style.display = "none";
+  }
+}
+
+async function loadModalProfile() {
+  try {
+    const res = await fetch("/api/auth/me");
+    const data = await res.json();
+    if (!res.ok) throw new Error(apiErrorMessage(data, "프로필을 불러오지 못했습니다."));
+
+    const usernameEl = document.getElementById("settings-profile-username");
+    const nameInput = document.getElementById("settings-profile-display-name");
+    if (usernameEl) usernameEl.textContent = data.username;
+    if (nameInput) nameInput.value = data.display_name || "";
+
+    renderProfilePreview(data.profile_url);
+    setModalStatus("settings-profile-name-status", "");
+    setModalStatus("settings-profile-image-status", "");
+    setModalStatus("settings-profile-password-status", "");
+    document.getElementById("settings-profile-password-form")?.reset();
+  } catch (err) {
+    setModalStatus("settings-profile-name-status", err.message, true);
+  }
+}
+
+async function loadSettingsModal(profileOnly = false) {
+  const tasks = [loadModalProfile()];
+  if (!profileOnly) {
+    tasks.push(loadModalPaths(), loadModalFavorites());
+  }
+  await Promise.all(tasks);
 }
 
 async function loadModalPaths() {
@@ -77,10 +75,11 @@ async function loadModalPaths() {
   const data = await res.json();
   const el = document.getElementById("modal-paths-list");
 
-  const groupOrder = ["document", "quick_start"];
+  const groupOrder = ["document", "quick_start", "photo"];
   const groupTitles = {
     document: "문서·생성",
     quick_start: "빠른 시작",
+    photo: "교회 사진",
   };
 
   el.innerHTML = groupOrder.map((groupId) => {
@@ -176,14 +175,6 @@ async function savePath(key) {
   }
 }
 
-async function loadModalRuntime() {
-  const res = await fetch("/api/settings/runtime");
-  const data = await res.json();
-  document.getElementById("modal-run-mode").value = data.run_mode;
-  document.getElementById("modal-host").value = data.host;
-  document.getElementById("modal-port").value = data.port;
-}
-
 function renderFavoritesEditor() {
   const el = document.getElementById("modal-favorites-editor");
   el.innerHTML = favoritesDraft.map((item, idx) => {
@@ -251,78 +242,9 @@ function addFavorite(type, category = "folder") {
   renderFavoritesEditor();
 }
 
-document.getElementById("modal-btn-refresh-server")?.addEventListener("click", () => {
-  loadModalServer().then(() => setModalStatus("modal-server-action", "새로고침했습니다."));
-});
-
-document.getElementById("modal-btn-restart-server")?.addEventListener("click", () => {
-  restartServer({
-    saveRuntimeFromModal: true,
-    onStatus: (msg, isError) => setModalStatus("modal-server-action", msg, isError),
-  });
-});
-
-document.getElementById("modal-btn-stop-server")?.addEventListener("click", () => {
-  stopServer({
-    onStatus: (msg, isError) => setModalStatus("modal-server-action", msg, isError),
-  });
-});
-
-document.getElementById("modal-btn-save-runtime")?.addEventListener("click", async () => {
-  const body = {
-    run_mode: document.getElementById("modal-run-mode").value,
-    host: document.getElementById("modal-host").value,
-    port: Number(document.getElementById("modal-port").value),
-    open_browser: false,
-  };
-  const res = await fetch("/api/settings/runtime", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const data = await res.json();
-  if (!res.ok) return setModalStatus("modal-runtime-status", data.detail || "저장 실패", true);
-  setModalStatus("modal-runtime-status", `저장됨: ${data.mode_label} (포트 변경은 재시작 후 적용)`);
-});
-
 document.getElementById("modal-btn-add-folder")?.addEventListener("click", () => addFavorite("folder", "folder"));
 document.getElementById("modal-btn-add-file")?.addEventListener("click", () => addFavorite("file", "file"));
 document.getElementById("modal-btn-add-heading")?.addEventListener("click", () => addFavorite("heading", "folder"));
-
-document.getElementById("modal-admin-password-form")?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const btn = document.getElementById("modal-btn-change-password");
-  const current_password = document.getElementById("modal-admin-current-pw").value;
-  const new_password = document.getElementById("modal-admin-new-pw").value;
-  const new_password_confirm = document.getElementById("modal-admin-new-pw-confirm").value;
-
-  if (new_password.length < 4) {
-    return setModalStatus("modal-admin-status", "새 비밀번호는 4자 이상이어야 합니다.", true);
-  }
-  if (new_password !== new_password_confirm) {
-    return setModalStatus("modal-admin-status", "새 비밀번호 확인이 일치하지 않습니다.", true);
-  }
-
-  btn.disabled = true;
-  setModalStatus("modal-admin-status", "변경 중...");
-  try {
-    const res = await fetch("/api/auth/password", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ current_password, new_password, new_password_confirm }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      return setModalStatus("modal-admin-status", apiErrorMessage(data, "비밀번호 변경에 실패했습니다."), true);
-    }
-    document.getElementById("modal-admin-password-form")?.reset();
-    setModalStatus("modal-admin-status", data.message || "비밀번호가 변경되었습니다.");
-  } catch {
-    setModalStatus("modal-admin-status", "서버에 연결할 수 없습니다.", true);
-  } finally {
-    btn.disabled = false;
-  }
-});
 
 document.getElementById("modal-btn-save-favorites")?.addEventListener("click", async () => {
   const res = await fetch("/api/favorites", {
@@ -334,4 +256,112 @@ document.getElementById("modal-btn-save-favorites")?.addEventListener("click", a
   setModalStatus("modal-favorites-status", "저장되었습니다. 홈 화면을 새로고침하면 반영됩니다.");
 });
 
+document.getElementById("settings-profile-name-form")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("settings-btn-save-name");
+  const display_name = document.getElementById("settings-profile-display-name")?.value.trim();
+  if (!display_name) {
+    return setModalStatus("settings-profile-name-status", "관리자명을 입력해 주세요.", true);
+  }
+
+  btn.disabled = true;
+  setModalStatus("settings-profile-name-status", "저장 중...");
+  try {
+    const res = await fetch("/api/auth/profile", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ display_name }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      return setModalStatus("settings-profile-name-status", apiErrorMessage(data, "저장에 실패했습니다."), true);
+    }
+    updateSidebarProfile(data);
+    setModalStatus("settings-profile-name-status", "관리자명이 저장되었습니다.");
+  } catch {
+    setModalStatus("settings-profile-name-status", "서버에 연결할 수 없습니다.", true);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+document.getElementById("settings-btn-pick-profile")?.addEventListener("click", () => {
+  document.getElementById("settings-profile-file")?.click();
+});
+
+document.getElementById("settings-profile-file")?.addEventListener("change", async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = "";
+  if (!file) return;
+
+  setModalStatus("settings-profile-image-status", "업로드 중...");
+  const formData = new FormData();
+  formData.append("file", file);
+  try {
+    const res = await fetch("/api/auth/profile/image", { method: "POST", body: formData });
+    const data = await res.json();
+    if (!res.ok) {
+      return setModalStatus("settings-profile-image-status", apiErrorMessage(data, "업로드에 실패했습니다."), true);
+    }
+    renderProfilePreview(data.profile_url);
+    updateSidebarProfile(data);
+    setModalStatus("settings-profile-image-status", "프로필 사진이 저장되었습니다.");
+  } catch {
+    setModalStatus("settings-profile-image-status", "서버에 연결할 수 없습니다.", true);
+  }
+});
+
+document.getElementById("settings-btn-remove-profile")?.addEventListener("click", async () => {
+  if (!confirm("프로필 사진을 제거하시겠습니까?")) return;
+  setModalStatus("settings-profile-image-status", "제거 중...");
+  try {
+    const res = await fetch("/api/auth/profile/image", { method: "DELETE" });
+    const data = await res.json();
+    if (!res.ok) {
+      return setModalStatus("settings-profile-image-status", apiErrorMessage(data, "제거에 실패했습니다."), true);
+    }
+    renderProfilePreview(null);
+    updateSidebarProfile(data);
+    setModalStatus("settings-profile-image-status", "프로필 사진이 제거되었습니다.");
+  } catch {
+    setModalStatus("settings-profile-image-status", "서버에 연결할 수 없습니다.", true);
+  }
+});
+
+document.getElementById("settings-profile-password-form")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("settings-btn-change-password");
+  const current_password = document.getElementById("settings-profile-current-pw").value;
+  const new_password = document.getElementById("settings-profile-new-pw").value;
+  const new_password_confirm = document.getElementById("settings-profile-new-pw-confirm").value;
+
+  if (new_password.length < 4) {
+    return setModalStatus("settings-profile-password-status", "새 비밀번호는 4자 이상이어야 합니다.", true);
+  }
+  if (new_password !== new_password_confirm) {
+    return setModalStatus("settings-profile-password-status", "새 비밀번호 확인이 일치하지 않습니다.", true);
+  }
+
+  btn.disabled = true;
+  setModalStatus("settings-profile-password-status", "변경 중...");
+  try {
+    const res = await fetch("/api/auth/password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ current_password, new_password, new_password_confirm }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      return setModalStatus("settings-profile-password-status", apiErrorMessage(data, "비밀번호 변경에 실패했습니다."), true);
+    }
+    document.getElementById("settings-profile-password-form")?.reset();
+    setModalStatus("settings-profile-password-status", data.message || "비밀번호가 변경되었습니다.");
+  } catch {
+    setModalStatus("settings-profile-password-status", "서버에 연결할 수 없습니다.", true);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 window.loadSettingsModal = loadSettingsModal;
+window.loadModalProfile = loadModalProfile;

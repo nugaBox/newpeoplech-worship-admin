@@ -14,6 +14,10 @@ themeBtn?.addEventListener("click", () => {
   const cur = document.documentElement.getAttribute("data-theme") || "light";
   setTheme(cur === "dark" ? "light" : "dark");
 });
+
+document.getElementById("btnRefresh")?.addEventListener("click", () => {
+  location.reload();
+});
 try {
   const saved = localStorage.getItem("admin-theme");
   if (saved) setTheme(saved);
@@ -45,17 +49,42 @@ sc?.addEventListener("click", () => {
   });
 })();
 
-function openModal(id) {
+function switchSettingsPane(modalRoot, paneId) {
+  if (!modalRoot || !paneId) return;
+  modalRoot.querySelectorAll(".ms-item").forEach((i) => {
+    i.classList.toggle("active", i.dataset.ms === paneId);
+  });
+  modalRoot.querySelectorAll(".ms-pane").forEach((p) => {
+    p.style.display = p.dataset.pane === paneId ? "" : "none";
+  });
+  if (paneId === "profile" && typeof loadModalProfile === "function") {
+    loadModalProfile();
+  }
+  if (paneId === "logs" && typeof startLogStream === "function") {
+    startLogStream();
+  }
+}
+
+function openModal(id, pane) {
   const el = document.getElementById("modal-" + id);
   if (el) {
     el.classList.add("show");
     document.body.style.overflow = "hidden";
+    if (pane && id === "settings") {
+      switchSettingsPane(el.querySelector(".modal-settings"), pane);
+    }
     if (id === "settings" && typeof loadSettingsModal === "function") {
-      loadSettingsModal();
+      loadSettingsModal(pane === "profile");
+    }
+    if (id === "system" && typeof loadSystemModal === "function") {
+      loadSystemModal();
     }
   }
 }
 function closeModal(el) {
+  if (el.id === "modal-system" && typeof stopSystemLogStream === "function") {
+    stopSystemLogStream();
+  }
   el.classList.remove("show");
   if (!document.querySelector(".modal-bd.show")) document.body.style.overflow = "";
 }
@@ -63,7 +92,7 @@ function closeModal(el) {
 document.addEventListener("click", (e) => {
   const trigger = e.target.closest("[data-open-modal]");
   if (trigger) {
-    openModal(trigger.dataset.openModal);
+    openModal(trigger.dataset.openModal, trigger.dataset.ms || null);
     e.preventDefault();
     return;
   }
@@ -81,11 +110,8 @@ document.addEventListener("keydown", (e) => {
 
 document.querySelectorAll(".modal-settings .ms-item").forEach((item) => {
   item.addEventListener("click", () => {
-    document.querySelectorAll(".modal-settings .ms-item").forEach((i) => i.classList.remove("active"));
-    item.classList.add("active");
-    const target = item.dataset.ms;
-    document.querySelectorAll(".modal-settings .ms-pane").forEach((p) => {
-      p.style.display = p.dataset.pane === target ? "" : "none";
-    });
+    const modalRoot = item.closest(".modal-settings");
+    if (!modalRoot) return;
+    switchSettingsPane(modalRoot, item.dataset.ms);
   });
 });

@@ -2,13 +2,6 @@
 
 let selectedOutline = null;
 
-function setStatus(msg, isError = false) {
-  const el = document.getElementById("worship-status");
-  if (!el) return;
-  el.textContent = msg;
-  el.style.color = isError ? "var(--danger)" : "var(--muted)";
-}
-
 function setResult(html) {
   document.getElementById("worship-result").innerHTML = html;
 }
@@ -58,12 +51,12 @@ async function selectOutline(id) {
   selectedOutline = await res.json();
   enableActions(true);
   showSummary(selectedOutline);
-  setStatus(`목차 선택: ${selectedOutline.title}`);
+  notify(`목차 선택: ${selectedOutline.title}`, { type: "info" });
 }
 
 async function submitGeneration(endpoint, label, extraFiles = {}) {
   if (!selectedOutline) return;
-  setStatus(`${label} 생성 중...`);
+  notify(`${label} 생성 중...`, { type: "info" });
   const formData = new FormData();
   formData.append("fields_json", JSON.stringify(selectedOutline.fields));
   for (const [key, inputId] of Object.entries(extraFiles)) {
@@ -81,19 +74,19 @@ async function submitGeneration(endpoint, label, extraFiles = {}) {
     html += `<ul class="mt-2 mb-0">${data.warnings.map((w) => `<li>${w}</li>`).join("")}</ul>`;
   }
   setResult(html);
-  setStatus(`${label} 완료`);
+  notify(`${label} 완료`, { type: "success" });
 }
 
 document.getElementById("worship-outline-select")?.addEventListener("change", (e) => {
-  selectOutline(e.target.value).catch((err) => setStatus(err.message, true));
+  selectOutline(e.target.value).catch((err) => notify(err.message, { type: "danger" }));
 });
 
 document.getElementById("worship-reload-outlines")?.addEventListener("click", () => {
-  loadOutlines().catch((err) => setStatus(err.message, true));
+  loadOutlines().catch((err) => notify(err.message, { type: "danger" }));
 });
 
 document.getElementById("btn-hwp")?.addEventListener("click", () => {
-  submitGeneration("/api/bulletin/hwp", "주보").catch((e) => setStatus(e.message, true));
+  submitGeneration("/api/bulletin/hwp", "주보").catch((e) => notify(e.message, { type: "danger" }));
 });
 
 document.getElementById("btn-ppt-day")?.addEventListener("click", () => {
@@ -101,7 +94,7 @@ document.getElementById("btn-ppt-day")?.addEventListener("click", () => {
     prayer_file: "prayer-file",
     sermon_file: "sermon-file",
     ad_file: "ad-file",
-  }).catch((e) => setStatus(e.message, true));
+  }).catch((e) => notify(e.message, { type: "danger" }));
 });
 
-loadOutlines().catch((e) => setStatus(e.message, true));
+loadOutlines().catch((e) => notify(e.message, { type: "danger" }));

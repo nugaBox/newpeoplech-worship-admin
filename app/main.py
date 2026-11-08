@@ -1,5 +1,7 @@
 """FastAPI 엔트리포인트."""
 
+import json
+import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -10,10 +12,14 @@ from fastapi.templating import Jinja2Templates
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from app.auth_middleware import AuthMiddleware
-from app.auth_service import ensure_db, is_password_configured
+from app.auth_service import ensure_db, get_profile_image_url, is_password_configured
 from app.config import settings as app_settings
-from app.routers import auth, bulletin, favorites, outlines, quick_start, server, settings
+from app.logging_setup import setup_logging
+from app.routers import auth, bulletin, favorites, outlines, photos, quick_start, scripture, server, settings, system
 from app.server_control import mark_server_started
+from app.bible_metadata import ensure_bible_metadata_ready, get_all_structure, sync_bible_metadata_from_csv
+from app.engines.scripture import ScriptureError, load_bible_index
+from app.path_settings import get_resolved_path, init_path_db
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 FAVICON_DIR = ROOT_DIR / "static" / "images" / "favicon"
@@ -22,7 +28,16 @@ FAVICON_ICO = FAVICON_DIR / "favicon.ico"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    setup_logging()
     ensure_db()
+    init_path_db()
+    try:
+        csv_path = get_resolved_path("bible_nkrv_csv")
+        load_bible_index(csv_path)
+        row_count = sync_bible_metadata_from_csv(csv_path)
+        logging.getLogger(__name__).info("성경 장·절 메타 %s행 동기화", row_count)
+    except ScriptureError as exc:
+        logging.getLogger(__name__).warning("성경 데이터 로드 실패: %s", exc)
     mark_server_started()
     yield
 
@@ -48,7 +63,10 @@ app.include_router(settings.router)
 app.include_router(server.router)
 app.include_router(favorites.router)
 app.include_router(quick_start.router)
+app.include_router(scripture.router)
 app.include_router(outlines.router)
+app.include_router(system.router)
+app.include_router(photos.router)
 
 static_dir = ROOT_DIR / "static"
 templates_dir = ROOT_DIR / "templates"
@@ -58,13 +76,15 @@ templates = Jinja2Templates(directory=str(templates_dir))
 
 
 def _page(request: Request, name: str, title: str, nav: str) -> HTMLResponse:
+    username = getattr(request.state, "user", None)
     return templates.TemplateResponse(
         request=request,
         name=name,
         context={
             "page_title": title,
             "active_nav": nav,
-            "current_user": getattr(request.state, "user", None),
+            "current_user": getattr(request.state, "display_name", None),
+            "profile_url": get_profile_image_url(username) if username else None,
         },
     )
 
@@ -72,7 +92,9 @@ def _page(request: Request, name: str, title: str, nav: str) -> HTMLResponse:
 @app.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request) -> HTMLResponse:
     password_configured = is_password_configured()
-    if getattr(request.state, "user", None) and password_configured:
+    if getattr(request.state, "user", None) and (
+        password_configured or getattr(request.state, "auto_login", False)
+    ):
         next_url = request.query_params.get("next", "/")
         return RedirectResponse(url=next_url, status_code=302)
     return templates.TemplateResponse(
@@ -87,7 +109,28 @@ async def login_page(request: Request) -> HTMLResponse:
 
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request) -> HTMLResponse:
-    return _page(request, "home.html", "홈", "home")
+    scripture_structure_json = "{}"
+    try:
+        csv_path = get_resolved_path("bible_nkrv_csv")
+        ensure_bible_metadata_ready(csv_path)
+        scripture_structure_json = json.dumps(
+            get_all_structure(), ensure_ascii=False, separators=(",", ":")
+        )
+    except ScriptureError as exc:
+        logging.getLogger(__name__).warning("홈 성경 구조 로드 실패: %s", exc)
+
+    username = getattr(request.state, "user", None)
+    return templates.TemplateResponse(
+        request=request,
+        name="home.html",
+        context={
+            "page_title": "홈",
+            "active_nav": "home",
+            "current_user": getattr(request.state, "display_name", None),
+            "profile_url": get_profile_image_url(username) if username else None,
+            "scripture_structure_json": scripture_structure_json,
+        },
+    )
 
 
 @app.get("/worship", response_class=HTMLResponse)
@@ -98,6 +141,11 @@ async def worship_page(request: Request) -> HTMLResponse:
 @app.get("/outline", response_class=HTMLResponse)
 async def outline_page(request: Request) -> HTMLResponse:
     return _page(request, "outline.html", "목차 관리", "outline")
+
+
+@app.get("/photos", response_class=HTMLResponse)
+async def photos_page(request: Request) -> HTMLResponse:
+    return _page(request, "photos.html", "교회 사진 관리", "photos")
 
 
 @app.get("/settings")
