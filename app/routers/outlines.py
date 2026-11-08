@@ -91,19 +91,29 @@ class IntakePaths(BaseModel):
 
 
 def _intake_paths() -> IntakePaths:
-    from app.path_settings import get_resolved_path
+    """전용 경로 키(bulletin_issues_root·bulletin_edit_dir·meditation_dir)가 있으면 그것을 쓰고,
+    없거나 비어 있으면 hwp_template 위치에서 유도한다."""
+    from app import path_settings as PS
 
-    template = get_resolved_path("hwp_template")
-    if not str(template).strip() or str(template) == ".":
+    def configured(key: str) -> Path | None:
+        if key in getattr(PS, "PATH_DEFINITIONS", {}) and PS.is_path_set(key):
+            p = PS.get_resolved_path(key)
+            return p if str(p).strip() not in ("", ".") else None
+        return None
+
+    derived: dict[str, Path] = {}
+    template = PS.get_resolved_path("hwp_template")
+    if str(template).strip() not in ("", "."):
+        derived["edit"] = template.parent
+        derived["issues"] = template.parent.parent
+        derived["med"] = template.parent.parent.parent.joinpath(*MEDITATION_SUBDIR)
+    edit_dir = configured("bulletin_edit_dir") or derived.get("edit")
+    issues_root = configured("bulletin_issues_root") or derived.get("issues")
+    meditation_dir = configured("meditation_dir") or derived.get("med")
+    if not (edit_dir and issues_root and meditation_dir):
         raise HTTPException(status_code=400,
-                            detail="설정에서 주보 hwpx 템플릿 경로를 먼저 지정해 주세요.")
-    edit_dir = template.parent
-    issues_root = edit_dir.parent
-    return IntakePaths(
-        edit_dir=edit_dir,
-        issues_root=issues_root,
-        meditation_dir=issues_root.parent.joinpath(*MEDITATION_SUBDIR),
-    )
+                            detail="설정에서 주보 완성본 폴더·편집 폴더·1분 묵상 폴더(또는 주보 hwpx 템플릿) 경로를 먼저 지정해 주세요.")
+    return IntakePaths(edit_dir=edit_dir, issues_root=issues_root, meditation_dir=meditation_dir)
 
 
 # ──────────────────────────────────────────────────────────────
@@ -144,6 +154,8 @@ class OutlineRecord(BaseModel):
     fields: dict[str, str] = Field(default_factory=dict)
     # 필드가 아닌 부가 정보 (예: meditation_image = 콰이어트툰 그림 경로)
     meta: dict[str, str] = Field(default_factory=dict)
+    # 응답 전용 (저장하지 않음): 그림 파일이 없어졌다 등
+    warnings: list[str] = Field(default_factory=list)
 
 
 class OutlineListResponse(BaseModel):
@@ -200,7 +212,10 @@ def _require_date(date_text: str | None, optional: bool = False) -> date | None:
     return d
 
 
-def _check_save_body(body: "OutlineSaveRequest") -> None:
+def _check_save_body(body: "OutlineSaveRequest") -> list[str]:
+    """저장 전 검사. 거부할 것은 400, 저장은 하되 알릴 것은 경고 목록으로 돌려준다.
+    meta.meditation_image는 정규화한 경로로 바꿔 둔다."""
+    warnings: list[str] = []
     unknown = [k for k in body.fields if k not in F.BY_NAME]
     if unknown:
         raise HTTPException(status_code=400,
@@ -212,9 +227,31 @@ def _check_save_body(body: "OutlineSaveRequest") -> None:
         img = (body.meta.get("meditation_image") or "").strip()
         if img:
             try:
-                BI.check_meditation_image(img, _intake_paths().meditation_dir)
+                resolved, exists = BI.check_meditation_image(img, _intake_paths().meditation_dir)
             except ValueError as exc:
                 raise HTTPException(status_code=400, detail=str(exc)) from exc
+            body.meta["meditation_image"] = str(resolved)
+            if not exists:
+                warnings.append(f"1분 묵상 그림 파일이 없습니다: {resolved} (목차는 저장했습니다)")
+        elif "meditation_image" in body.meta:
+            body.meta.pop("meditation_image")
+    return warnings
+
+
+def _meta_warnings(meta: dict[str, str]) -> list[str]:
+    """저장된 목차의 그림 경로 확인. UNC·드라이브 사전 검사를 통과한 뒤에만 파일 시스템을 본다."""
+    img = (meta or {}).get("meditation_image", "")
+    if not img:
+        return []
+    try:
+        folder = _intake_paths().meditation_dir
+    except HTTPException as exc:
+        return [f"1분 묵상 폴더를 알 수 없어 그림 경로를 확인하지 못했습니다: {exc.detail}"]
+    try:
+        _, exists = BI.check_meditation_image(img, folder)
+    except ValueError as exc:
+        return [f"저장된 그림 경로를 쓸 수 없습니다 — {exc} ('그림 지우기' 후 다시 고르세요)"]
+    return [] if exists else [f"1분 묵상 그림 파일이 없습니다: {img}"]
 
 
 # ──────────────────────────────────────────────────────────────
@@ -260,14 +297,14 @@ def prefill_previous(
     if not paths.issues_root.is_dir():
         raise HTTPException(status_code=404,
                             detail=f"주보 완성본 폴더가 없습니다: {paths.issues_root}")
-    prev = BI.load_previous(paths.issues_root, before=before)
-    if not prev:
+    result = BI.build_prefill(paths.issues_root, target=before)
+    if not result:
         cond = f" ({before} 이전)" if before else ""
         raise HTTPException(
             status_code=404,
             detail=f"'{paths.issues_root / '<연도>'}' 폴더에 읽을 수 있는 YYYYMMDD-호수.hwpx/pdf 주보가 없습니다{cond}.",
         )
-    return BI.prefill_from_previous(prev)
+    return result
 
 
 @router.get("/prefill/meditation", response_model=BI.MeditationResult)
@@ -339,13 +376,13 @@ async def list_outlines() -> OutlineListResponse:
 async def get_outline(outline_id: str) -> OutlineRecord:
     for item in _load().get("outlines", []):
         if item["id"] == outline_id:
-            return OutlineRecord(**item)
+            return OutlineRecord(**item, warnings=_meta_warnings(item.get("meta", {})))
     raise HTTPException(status_code=404, detail="목차를 찾을 수 없습니다.")
 
 
 @router.post("", response_model=OutlineRecord)
 async def save_outline(body: OutlineSaveRequest) -> OutlineRecord:
-    _check_save_body(body)  # 파일을 건드리기 전에 검사한다
+    warnings = _check_save_body(body)  # 파일을 건드리기 전에 검사한다
     data = _load()
     outlines = data.setdefault("outlines", [])
     now = datetime.now(timezone.utc).isoformat()
@@ -362,7 +399,7 @@ async def save_outline(body: OutlineSaveRequest) -> OutlineRecord:
                     item["meta"] = body.meta
                 item["updated_at"] = now
                 _save(data)
-                return OutlineRecord(**item)
+                return OutlineRecord(**item, warnings=warnings)
         raise HTTPException(status_code=404, detail="목차를 찾을 수 없습니다.")
 
     record = {
@@ -376,7 +413,7 @@ async def save_outline(body: OutlineSaveRequest) -> OutlineRecord:
         record["meta"] = body.meta
     outlines.append(record)
     _save(data)
-    return OutlineRecord(**record)
+    return OutlineRecord(**record, warnings=warnings)
 
 
 @router.delete("/{outline_id}")

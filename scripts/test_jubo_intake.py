@@ -164,7 +164,8 @@ def test_prefill(issues_root: Path, latest: BI.BulletinFile) -> None:
     leaked = sorted(k for k in must_clear if v.get(k))
     check("매주 바뀌는 칸은 비움", not leaked, ", ".join(leaked))
     check("cleared = 지난주 값이 있었는데 비운 칸",
-          set(res.cleared) == {k for k in F.FIELD_NAMES if prev.get(k) and not v.get(k)},
+          set(res.cleared) == {k for k in F.FIELD_NAMES
+                               if prev.get(k) and not v.get(k) and k not in BI.SUGGEST_KEYS},
           f"{len(res.cleared)}개")
     m = BI._QUOTE_NO_RE.match(prev.get("F_인용글_제목", ""))
     if m:
@@ -174,8 +175,10 @@ def test_prefill(issues_root: Path, latest: BI.BulletinFile) -> None:
         check("지난주 차주기도 → 이번 주 낮예배 기도자",
               v["R_A_기도자"] == BI.normalize_prayer_name(prev["R_A_차주기도"]), v["R_A_기도자"])
         check("기도 구분 자동", v["R_A_기도구분"] == BI.prayer_kind(v["R_A_기도자"]), v["R_A_기도구분"])
-    if prev.get("R_B_차주기도"):
+    if prev.get("R_B_차주기도") and not BI.is_devotion(prev["R_B_차주기도"]):
         check("찬양예배 기도자 승계", v["R_B_기도자"] == prev["R_B_차주기도"], v["R_B_기도자"])
+    elif prev.get("R_B_차주기도"):
+        check("찬양예배: 지난주 차주기도가 헌신예배 → 기도자 비움", v["R_B_기도자"] == "", v["R_B_기도자"])
     check("unrestored = 실제 복원 결과",
           res.unrestored == [f.name for f in F.FIELDS if f.in_template and not prev.get(f.name)],
           ", ".join(res.unrestored))
@@ -265,9 +268,11 @@ def test_corrupt_and_pdf(issues_root: Path, latest: BI.BulletinFile, out_dir: Pa
         check("PDF만 있는 해 → from_pdf", ok, pb.file.path if pb else "없음")
         if ok:
             res = BI.prefill_from_previous(pb)
-            check("PDF에서 호수 +1·날짜", res.fields["F_호수"] == str(int(pb.values["F_호수"]) + 1)
-                  and res.fields["F_날짜"] == BI.format_korean_date(BI.next_sunday_after(d0)),
-                  f"{res.fields['F_날짜']} {res.fields['F_호수']}호")
+            nd = BI.next_sunday_after(d0)
+            check("PDF에서 호수 +1·날짜·주차", res.fields["F_호수"] == str(int(pb.values["F_호수"]) + 1)
+                  and res.fields["F_날짜"] == BI.format_korean_date(nd)
+                  and res.fields["F_주차"] == str(BI.church_week_no(nd)),
+                  f"{res.fields['F_날짜']} {res.fields['F_주차']}주 {res.fields['F_호수']}호")
     else:
         print("     (전년도 PDF 전용 폴더 없음 — PDF 연도 테스트 생략)")
 
@@ -365,7 +370,7 @@ def test_meditation(meditation_dir: Path, out_dir: Path) -> None:
                                          (str(d / "말씀.txt"), False, "그림이 아닌 파일"),
                                          (str(d / ".." / "med" / "261108.png"), True, "상대경로 정규화"),
                                          (str(d / "..") + "\\outside.png", False, "../ 로 폴더 밖"),
-                                         (str(d / "999999.png"), False, "없는 파일")):
+                                         (str(d / "999999.png"), True, "없는 파일은 허용(경고는 호출 쪽)")):
         try:
             BI.check_meditation_image(path_text, d)
             ok = True
@@ -394,6 +399,416 @@ def test_validate(issues_root: Path, latest: BI.BulletinFile | None) -> None:
     bad = BI.validate_values({"F_날짜": "2026년 11월 15일"})
     blank_q = [i for i in bad.issues if i.field == "R_문제*"]
     check("R_문제* 오류에 빈 문제 번호 목록", bool(blank_q) and "1, 2" in blank_q[0].message)
+
+
+def _real(issues_root: Path, stem: str) -> Path:
+    return issues_root / stem[:4] / f"{stem}.hwpx"
+
+
+def test_devotion(issues_root: Path) -> None:
+    print("\n[3-3] 헌신예배 주 (실제 주보로 확인)")
+    cases = [  # (이번 주일, 지난 주보 stem, 기대 예배명)
+        (date(2026, 9, 20), "20260913-1296", "남전도회 헌신예배"),
+        (date(2026, 10, 18), "20261011-1300", "여전도회 헌신예배"),
+        (date(2026, 11, 15), "20261108-1304", "청장년회 헌신예배"),
+    ]
+    for target, stem, name in cases:
+        if not _real(issues_root, stem).is_file():
+            print(f"     ({stem} 없음 — 생략)")
+            continue
+        res = BI.build_prefill(issues_root, target=target, today=target)
+        f = res.fields
+        check(f"{target}: 예배명 = '{name}'", f["R_B_예배명"] == name, f["R_B_예배명"])
+        check(f"{target}: 찬양예배 기도자·인도자·인도/설교 비움",
+              f["R_B_기도자"] == "" and f["R_B_인도자"] == "" and f["R_B_인도설교"] == "",
+              f"{f['R_B_기도자']!r} {f['R_B_인도자']!r} {f['R_B_인도설교']!r}")
+        check(f"{target}: 눈에 띄는 경고(alerts)", any("헌신예배 주로 판단" in a for a in res.alerts)
+              and any("헌신예배 주로 판단" in n for n in res.notes))
+        actual = _real(issues_root, f"{target:%Y%m%d}-{int(res.fields['F_호수'] or 0):04d}")
+        if actual.is_file():
+            av = prev_bulletin.from_hwpx(actual)
+            check(f"{target}: 실제 그 주 주보와 비교(기도자는 다른 사람)",
+                  av["R_B_기도자"] and av["R_B_기도자"] != name, f"실제 기도자 {av['R_B_기도자']!r}, 예배명 {av['R_B_예배명']!r}")
+
+    # 헌신예배 다음 주 / 예배명이 복원 안 된 다음 주 → 그 전 주보의 찬양예배 머리를 가져온다
+    for target, prev_stem in ((date(2026, 10, 25), "20261018-1301"), (date(2026, 9, 27), "20260920-1297")):
+        if not _real(issues_root, prev_stem).is_file():
+            continue
+        res = BI.build_prefill(issues_root, target=target, today=target)
+        check(f"{target}: 지난주 헌신예배/미복원 → 예배명 '찬양과 경배'(그 전 주보)",
+              res.fields["R_B_예배명"] == "찬양과 경배" and res.fields["R_B_인도자"] != "",
+              f"{res.fields['R_B_예배명']!r} / {res.fields['R_B_인도자']!r}")
+        check(f"{target}: 그 경고도 표시", any("찬양예배 예배명·인도자" in a for a in res.alerts))
+
+    # 낮예배에는 같은 패턴이 없는지 (보고용)
+    hits = []
+    for p in sorted((issues_root / "2026").glob("*.hwpx")):
+        if BI.ISSUE_FILE_RE.fullmatch(p.stem):
+            v = prev_bulletin.from_hwpx(p)
+            if BI.is_devotion(v.get("R_A_차주기도", "")) or BI.is_devotion(v.get("R_A_예배명", "")):
+                hits.append(p.stem)
+    check("낮예배(R_A_)에는 헌신예배 패턴 없음 (2026 hwpx 전체)", not hits, ", ".join(hits))
+
+    # 검증: 헌신예배 주 연속성
+    prev_b = BI.load_previous(issues_root, before=date(2026, 11, 15), today=date(2026, 11, 15))
+    if prev_b and BI.is_devotion(prev_b.values.get("R_B_차주기도", "")):
+        iss = BI.validate_values({"F_날짜": "2026년 11월 15일", "R_B_기도자": "누구 집사"}, prev_b).issues
+        check("검증: 헌신예배 주인데 예배명 다르면 경고", any(i.field == "R_B_예배명" for i in iss))
+        check("검증: 헌신예배 문구를 기도자 승계 검사에 쓰지 않음",
+              not any(i.field == "R_B_기도자" and "다음주" in i.message for i in iss))
+
+
+def test_consecutive(issues_root: Path, out_dir: Path) -> None:
+    print("\n[3-4] 지난 주보가 바로 전 주가 아닐 때")
+    import shutil
+
+    src = _real(issues_root, "20261101-1303")
+    if not src.is_file():
+        print("     (1303 없음 — 생략)")
+        return
+    root = out_dir / "gap" / "2026"
+    root.mkdir(parents=True)
+    shutil.copy2(src, root / src.name)
+    (root / "20261108-1304.hwpx").write_bytes(b"")   # 손상 → 한 주 더 전 주보를 읽게 된다
+    res = BI.build_prefill(root.parent, target=date(2026, 11, 15), today=date(2026, 11, 15))
+    f = res.fields
+    check("consecutive=False", res.consecutive is False)
+    no_suggest = ["F_날짜", "F_주차", "F_호수", "R_문제호수", "R_A_기도자", "R_B_기도자", "F_인용글_제목"]
+    check("날짜·주차·호수·성경문제 호수·기도자·인용글 번호 제안 안 함", all(not f[k] for k in no_suggest),
+          ", ".join(f"{k}={f[k]!r}" for k in no_suggest if f[k]))
+    check("경고 표시", any("바로 전 주가 아닙니다" in a for a in res.alerts) and any("건너뛴" in a for a in res.alerts))
+    prev_b = BI.load_previous(root.parent, before=date(2026, 11, 15))
+    iss = BI.validate_values({"F_날짜": "2026년 11월 15일", "F_주차": "46", "F_호수": "1305", "R_문제호수": "1182호"},
+                             prev_b).issues
+    check("검증: 연속성 검사 건너뛰고 경고", any(i.field == "지난주" and "건너뜁니다" in i.message for i in iss)
+          and not any(i.field in ("F_호수", "F_주차", "R_문제호수") and "지난주" in i.message for i in iss))
+
+
+def test_week_no(issues_root: Path) -> None:
+    print("\n[3-5] 주차 = 그해 n번째 주일 (ISO 주차 아님)")
+    known = {date(2021, 1, 3): 1, date(2022, 1, 2): 1, date(2021, 12, 26): 52, date(2025, 12, 28): 52,
+             date(2026, 1, 4): 1, date(2026, 11, 1): 44, date(2026, 11, 8): 45, date(2027, 1, 3): 1}
+    bad = {d: BI.church_week_no(d) for d, w in known.items() if BI.church_week_no(d) != w}
+    check("알려진 주차", not bad, str(bad))
+    check("ISO와 다른 해가 실제로 있음(2021-01-03 ISO 53)", date(2021, 1, 3).isocalendar()[1] == 53)
+    # 실제 주보 PDF와 대조 (연말·연초)
+    mism, seen = [], 0
+    for y in range(2019, 2027):
+        folder = issues_root / str(y)
+        if not folder.is_dir():
+            continue
+        files = sorted(p for p in folder.glob("*.pdf") if BI.ISSUE_FILE_RE.fullmatch(p.stem))
+        for p in files[:2] + files[-1:]:
+            try:
+                v = prev_bulletin.from_pdf(p)
+            except Exception:
+                continue
+            d = BI.parse_korean_date(v.get("F_날짜", ""))
+            if d and v.get("F_주차"):
+                seen += 1
+                if int(v["F_주차"]) != BI.church_week_no(d):
+                    mism.append(f"{p.stem}: 주보 {v['F_주차']} / 계산 {BI.church_week_no(d)}")
+    check(f"주보 PDF 연말·연초 {seen}개와 일치", seen > 0 and not mism, "; ".join(mism[:5]))
+    prev = F.normalize({"F_날짜": "2025년 12월 28일", "F_주차": "52", "F_호수": "1259", "R_문제호수": "1136호"})
+    res = BI.prefill_from_previous(BI.PreviousBulletin(
+        file=BI.BulletinFile(path="x.pdf", issue_date=date(2025, 12, 28), issue_no="1259", kind="pdf"), values=prev))
+    check("2025-12-28 다음 주차 = 1 (라이브러리 +1은 53)", res.fields["F_주차"] == "1"
+          and any("53" in n for n in res.notes), res.fields["F_주차"])
+    iss = BI.validate_values({"F_날짜": "2026년 11월 15일", "F_주차": "47"}).issues
+    check("검증: 주차가 n번째 주일과 다르면 경고", any(i.field == "F_주차" and "46번째" in i.message for i in iss))
+
+
+def test_versions_and_files(issues_root: Path, out_dir: Path) -> None:
+    print("\n[3-6] -vN 사본 · 미래 파일 · 같은 날짜 다른 호수")
+    import shutil
+
+    base = _real(issues_root, "20261108-1304")
+    if not base.is_file():
+        print("     (1304 없음 — 생략)")
+        return
+    check("ISSUE_FILE_RE: -v2 인식", (m := BI.ISSUE_FILE_RE.fullmatch("20261108-1304-v2")) is not None and m["ver"] == "2")
+    check("ISSUE_FILE_RE: 다른 꼬리 무시", BI.ISSUE_FILE_RE.fullmatch("20261108-1304-사본") is None)
+
+    y = out_dir / "ver" / "2026"
+    y.mkdir(parents=True)
+    shutil.copy2(base, y / "20261108-1304.hwpx")
+    shutil.copy2(base, y / "20261108-1304-v2.hwpx")
+    shutil.copy2(base, y / "20261108-1304-v3.hwpx")
+    order = [Path(b.path).name for b in BI.iter_bulletin_files(y.parent, today=date(2026, 11, 8))]
+    check("순서: 기본 → v3 → v2", order[:3] == ["20261108-1304.hwpx", "20261108-1304-v3.hwpx", "20261108-1304-v2.hwpx"],
+          ", ".join(order))
+    pb = BI.load_previous(y.parent, today=date(2026, 11, 8))
+    check("기본 파일이 있으면 기본 파일", pb and Path(pb.file.path).name == "20261108-1304.hwpx" and not pb.warnings,
+          "; ".join(pb.warnings) if pb else "")
+    (y / "20261108-1304.hwpx").write_bytes(b"")
+    pb = BI.load_previous(y.parent, today=date(2026, 11, 8))
+    check("기본 파일 손상 → 가장 높은 -v3", pb and Path(pb.file.path).name == "20261108-1304-v3.hwpx"
+          and any("-v3" in w for w in pb.warnings), "; ".join(pb.warnings) if pb else "")
+
+    f = out_dir / "future" / "2026"
+    f.mkdir(parents=True)
+    shutil.copy2(base, f / "20261108-1304.hwpx")
+    shutil.copy2(base, f / "20261115-1305.hwpx")
+    pb = BI.load_previous(f.parent, today=date(2026, 11, 8))
+    check("date 없이: 오늘보다 미래 파일은 제외", pb and Path(pb.file.path).name == "20261108-1304.hwpx",
+          Path(pb.file.path).name if pb else "")
+    pb = BI.load_previous(f.parent, today=date(2026, 11, 15))
+    check("그날이 되면 포함", pb and Path(pb.file.path).name == "20261115-1305.hwpx"
+          and any("파일명은 1305호인데 내용은 1304호" in w for w in pb.warnings),
+          "; ".join(pb.warnings) if pb else "")
+
+    s = out_dir / "same" / "2026"
+    s.mkdir(parents=True)
+    shutil.copy2(base, s / "20261108-1304.hwpx")
+    (s / "20261108-1310.pdf").write_bytes(b"")
+    pb = BI.load_previous(s.parent, today=date(2026, 11, 8))
+    check("같은 날짜 다른 호수 → 경고", pb and any("호수가 다른 주보 파일" in w for w in pb.warnings),
+          "; ".join(pb.warnings) if pb else "")
+    res = BI.prefill_from_previous(pb)
+    check("그 경고가 prefill alerts에도", any("호수가 다른" in a for a in res.alerts))
+    iss = BI.validate_values({"F_날짜": "2026년 11월 15일"}, pb).issues
+    check("검증에도 파일 경고", any(i.field == "지난주" and "호수가 다른" in i.message for i in iss))
+
+
+def test_w6c_misc(out_dir: Path) -> None:
+    print("\n[3-7] 그림 경로 · xlsx 날짜/중복 열 · BOM 없는 UTF-16")
+    from openpyxl import Workbook
+
+    d = out_dir / "med2"
+    d.mkdir()
+    (d / "261115.png").write_bytes(b"x")
+    p, ok = BI.check_meditation_image(str(d / "sub" / ".." / "261115.png"), d)
+    check("그림 경로: resolve한 값 반환", p == (d / "261115.png").resolve() and ok, str(p))
+    p, ok = BI.check_meditation_image(str(d / "999999.png"), d)
+    check("그림 파일이 없어도 거부하지 않음(exists=False)", ok is False)
+    for bad, why in ((r"\\server\share\261115.png", "UNC"), (r"\\?\C:\x\261115.png", r"\\?\ "),
+                     (r"\\.\C:\x\261115.png", r"\\.\ "), ("//server/share/a.png", "//"),
+                     ("261115.png", "상대경로"), (r"\Users\a.png", "드라이브 없음")):
+        try:
+            BI.check_meditation_image(bad, d)
+            check(f"그림 경로 거부: {why}", False)
+        except ValueError as exc:
+            check(f"그림 경로 거부: {why}", True, str(exc)[:50])
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "주보"
+    ws.append(["F_날짜", "F_호수", "F_호수", "R_행사1주"])
+    ws.append([datetime(2026, 11, 15), "1305", "1306", datetime(2026, 11, 1)])
+    wb.save(out_dir / "dt.xlsx")
+    res = BI.import_fields_xlsx(out_dir / "dt.xlsx")
+    check("xlsx datetime → '2026년 11월 15일'", res.fields.get("F_날짜") == "2026년 11월 15일", res.fields.get("F_날짜"))
+    check("xlsx 중복 열 경고", any("같은 이름의 열" in w and "F_호수" in w for w in res.warnings), "; ".join(res.warnings))
+    check("F_날짜 외 날짜 셀도 변환 + 알림", res.fields.get("R_행사1주") == "2026년 11월 1일"
+          and any("R_행사1주" in w for w in res.warnings))
+
+    m = out_dir / "med3"
+    m.mkdir()
+    text = "for: 261115\nupdated: 2026-11-13 10:00\n---\n여호와는 나의 목자시니\n시편 23편 1절 말씀\n"
+    for enc in ("utf-16-le", "utf-16-be"):
+        (m / "말씀.txt").write_bytes(text.encode(enc))
+        r = BI.load_meditation(m, date(2026, 11, 15), now=datetime(2026, 11, 14))
+        check(f"BOM 없는 {enc} 감지", r.status == "ok" and r.fields.get("R_묵상본문") == "시편 23편 1절 말씀", r.status)
+    (m / "말씀.txt").write_bytes(text.encode("utf-8"))
+    r = BI.load_meditation(m, date(2026, 11, 15), now=datetime(2026, 11, 14))
+    check("UTF-8은 UTF-16으로 오인하지 않음", r.status == "ok" and r.fields.get("R_묵상말씀") == "여호와는 나의 목자시니")
+
+
+NODE_HARNESS = r"""
+const fs = require("fs");
+const vm = require("vm");
+const src = fs.readFileSync(process.argv[2], "utf8");
+
+function el() {
+  const e = {
+    innerHTML: "", value: "", hidden: false, className: "", textContent: "", dataset: {},
+    classList: { add() {}, remove() {}, toggle() {} },
+    addEventListener() {}, appendChild() {}, remove() {}, focus() {},
+    querySelector() { return el(); }, querySelectorAll() { return []; },
+  };
+  return e;
+}
+function makeCtx(over) {
+  const c = {
+  console, setTimeout, Promise, JSON, encodeURIComponent,
+  CSS: { escape: (s) => s },
+  document: { getElementById: () => el(), querySelector: () => null, querySelectorAll: () => [], createElement: () => el() },
+  notify: () => {},
+  confirm: () => { throw new Error("confirm은 이 시나리오에서 불리면 안 됩니다"); },
+  fetch: async () => { throw new Error("no fetch"); },
+  };
+  Object.assign(c, over || {});
+  vm.createContext(c);
+  return c;
+}
+const ctx = makeCtx();
+vm.runInContext(src, ctx);
+
+const out = {};
+const run = (code) => vm.runInContext(code, ctx);
+
+// 1) 순수 함수
+out.plan = run(`JSON.stringify(planStaleClear(
+  ["R_묵상말씀", "R_B_찬송", "R_문제1", "R_문제2"],
+  { R_묵상말씀: "새 묵상", R_B_찬송: "214장,  595장", R_문제1: "가^나\\\\다", R_문제2: "" },
+  { R_묵상말씀: "옛 묵상", R_B_찬송: "214장, 595장", R_문제1: "가 나 다", R_문제2: "x" }))`);
+
+// 2) 지난주 불러오기 전체 흐름 (연속 주 아님 + 1분 묵상 먼저 불러온 상태)
+run(`
+  schema = {
+    fields: ["F_날짜","F_주차","F_호수","R_묵상말씀","R_B_찬송","R_A_설교자"].map((f) => ({
+      field: f, label: f, group: f.startsWith("R_B_") ? "주일찬양예배" : "기본", sample: "",
+      required: true, multiline: false, multipara: false, in_template: true, birthday_only: false })),
+    group_list: [{ key: "기본", label: "기본", fields: ["F_날짜","F_주차","F_호수","R_묵상말씀","R_A_설교자"] },
+                 { key: "주일찬양예배", label: "찬양", fields: ["R_B_찬송"] }],
+  };
+  var __asked = [];
+  var __answer = true;
+  askClearStale = async (names) => { __asked.push(names.slice()); return __answer; };
+  var __resp = {
+    source: "x.hwpx", source_kind: "hwpx", consecutive: false,
+    fields: { F_날짜: "", F_주차: "", F_호수: "", R_묵상말씀: "", R_B_찬송: "", R_A_설교자: "장 실 목사" },
+    carried: ["R_A_설교자"], suggested: [], cleared: ["R_묵상말씀", "R_B_찬송"],
+    previous_values: { R_묵상말씀: "옛 묵상", R_B_찬송: "214장, 595장" },
+    not_suggested: ["F_날짜", "F_주차", "F_호수"], unrestored: [], empty_fields: [],
+    skipped: [], alerts: ["바로 전 주가 아닙니다"], notes: [],
+  };
+  fetch = async () => ({ ok: true, status: 200, json: async () => __resp });
+  var __reset = () => { currentFields = { F_날짜: "2026년 11월 15일", F_주차: "46", F_호수: "1305",
+    R_묵상말씀: "새 묵상(이번 주)", R_B_찬송: "214장,595장", R_A_설교자: "" }; __asked = []; };
+`);
+// 두 시나리오는 상태를 공유하므로 차례로 돌린다
+run(`(async () => { __reset(); __answer = true; await prefillPrevious();
+  return JSON.stringify({ fields: currentFields, asked: __asked }); })()`).then((a) => {
+  out.flowClear = a;
+  return run(`(async () => { __reset(); __answer = false; await prefillPrevious();
+    return JSON.stringify({ fields: currentFields, asked: __asked }); })()`);
+}).then((b) => {
+  out.flowKeep = b;
+  // 원래 askClearStale(대체 경로) 확인: 새 컨텍스트에서
+  const ctx2 = makeCtx({ confirm: () => true });
+  vm.runInContext(src, ctx2);
+  vm.runInContext(`schema = { fields: [{ field: "R_B_찬송", label: "찬송", group: "주일찬양예배" }], group_list: [] };`, ctx2);
+  return vm.runInContext(`askClearStale(["R_B_찬송"])`, ctx2);
+}).then((doClear) => {
+  out.fallback = doClear;
+  console.log(JSON.stringify(out));
+}).catch((e) => { console.log(JSON.stringify({ error: String(e && e.stack || e) })); });
+"""
+
+
+def test_b_fixes(issues_root: Path, out_dir: Path) -> None:
+    print("\n[3-8] B1~B6: 제안 안 함/비움 구분, 지난주 값 비교, 경로 사전 검사")
+    import json
+    import pathlib
+    import shutil
+    import subprocess
+
+    # B6
+    check("B6: -vN 자릿수 제한 없음", (m := BI.ISSUE_FILE_RE.fullmatch("20261108-1304-v1234")) is not None
+          and m["ver"] == "1234")
+
+    # B1·B2 (Python 응답)
+    src = _real(issues_root, "20261101-1303")
+    if src.is_file():
+        y = out_dir / "b1" / "2026"
+        y.mkdir(parents=True)
+        shutil.copy2(src, y / src.name)
+        res = BI.build_prefill(y.parent, target=date(2026, 11, 15), today=date(2026, 11, 15))
+        check("B1: 연속 주 아님 → 날짜·주차·호수는 not_suggested",
+              {"F_날짜", "F_주차", "F_호수", "R_문제호수", "R_A_기도자", "R_B_기도자", "F_인용글_제목"} <= set(res.not_suggested),
+              ", ".join(res.not_suggested))
+        check("B1: cleared에 제안 칸이 없음", not (set(res.cleared) & set(BI.SUGGEST_KEYS)), ", ".join(res.cleared))
+        check("B2: previous_values = cleared 칸의 지난주 값",
+              set(res.previous_values) == set(res.cleared)
+              and all(res.previous_values[k] == prev_bulletin.from_hwpx(src)[k] for k in res.cleared),
+              f"{len(res.previous_values)}개")
+    res = BI.build_prefill(issues_root, target=date(2026, 10, 25), today=date(2026, 10, 25))
+    if res:
+        msg = next((a for a in res.alerts if "찬양예배 예배명·인도자" in a), "")
+        check("B5: 헌신예배 다음 주 문장", "주보의 값으로 넣었습니다" in msg and "지난주는 '여전도회 헌신예배' 주였습니다" in msg, msg)
+
+    # B3·B4: resolve·is_file 전에 거부하는지 (파일 시스템 호출을 가로채 확인)
+    med = (out_dir / "b3med").resolve()
+    med.mkdir()
+    calls: list[str] = []
+    orig_resolve, orig_is_file = pathlib.Path.resolve, pathlib.Path.is_file
+
+    def spy_resolve(self, *a, **k):
+        calls.append(f"resolve {self}")
+        return orig_resolve(self, *a, **k)
+
+    def spy_is_file(self, *a, **k):
+        calls.append(f"is_file {self}")
+        return orig_is_file(self, *a, **k)
+
+    other = "D" if med.drive[:1].upper() != "D" else "E"
+    bad_paths = [r"\\server\share\261115.png", f"{other}:\\사진\\261115.png", "//server/x.png"]
+    pathlib.Path.resolve, pathlib.Path.is_file = spy_resolve, spy_is_file
+    try:
+        results_b3 = []
+        for bp in bad_paths:
+            calls.clear()
+            try:
+                BI.check_meditation_image(bp, med)
+                results_b3.append((bp, False, "통과됨"))
+            except ValueError as exc:
+                results_b3.append((bp, not calls, str(exc)))
+        from app.routers import outlines as R
+        real_paths = R._intake_paths
+        R._intake_paths = lambda: R.IntakePaths(edit_dir=out_dir, issues_root=out_dir, meditation_dir=med)
+        try:
+            calls.clear()
+            w_unc = R._meta_warnings({"meditation_image": r"\\server\share\261115.png"})
+            unc_calls = list(calls)
+            calls.clear()
+            w_drv = R._meta_warnings({"meditation_image": f"{other}:\\261115.png"})
+            drv_calls = list(calls)
+            w_missing = R._meta_warnings({"meditation_image": str(med / "261115.png")})
+        finally:
+            R._intake_paths = real_paths
+    finally:
+        pathlib.Path.resolve, pathlib.Path.is_file = orig_resolve, orig_is_file
+    for bp, ok, why in results_b3:
+        check(f"B3: resolve 전에 거부 — {bp}", ok, why)
+    check("B3: 같은 드라이브는 통과", BI.check_meditation_image(str(med / "261115.png"), med)[0] == med / "261115.png")
+    check("B4: 저장된 UNC 경로 → 경고, 파일 시스템 접근 없음", bool(w_unc) and "UNC" in w_unc[0] and not unc_calls,
+          f"{w_unc} {unc_calls}")
+    check("B4: 저장된 다른 드라이브 경로 → 경고, 접근 없음", bool(w_drv) and "드라이브" in w_drv[0] and not drv_calls,
+          f"{w_drv} {drv_calls}")
+    check("B4: 올바른 경로인데 파일 없음 → 기존 경고", bool(w_missing) and "없습니다" in w_missing[0])
+
+    # B1·B2 (화면 로직) — node vm으로 실제 outline.js를 돌린다
+    node = shutil.which("node")
+    if not node:
+        print("     (node가 없어 화면 로직 테스트 생략)")
+        return
+    harness = out_dir / "outline_harness.js"
+    harness.write_text(NODE_HARNESS, encoding="utf-8")
+    js = ROOT / "static" / "js" / "outline.js"
+    proc = subprocess.run([node, str(harness), str(js)], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    try:
+        out = json.loads(proc.stdout.strip().splitlines()[-1])
+    except Exception:
+        check("node vm 실행", False, (proc.stdout + proc.stderr)[-300:])
+        return
+    if "error" in out:
+        check("node vm 실행", False, out["error"][:300])
+        return
+    plan = json.loads(out["plan"])
+    check("JS planStaleClear: 지난주 값과 같으면 stale (공백·^·\\ 무시)",
+          plan["stale"] == ["R_B_찬송", "R_문제1"], str(plan))
+    check("JS planStaleClear: 새로 넣은 값은 kept", plan["kept"] == ["R_묵상말씀"], str(plan))
+    a = json.loads(out["flowClear"])
+    check("JS B1: 직접 넣은 날짜·주차·호수는 그대로", a["fields"]["F_날짜"] == "2026년 11월 15일"
+          and a["fields"]["F_주차"] == "46" and a["fields"]["F_호수"] == "1305", str(a["fields"]))
+    check("JS B2: 먼저 불러온 1분 묵상은 묻지도 지우지도 않음",
+          a["fields"]["R_묵상말씀"] == "새 묵상(이번 주)" and a["asked"] == [["R_B_찬송"]], str(a["asked"]))
+    check("JS: '비우기'를 고르면 지난주 값만 비움", a["fields"]["R_B_찬송"] == "", repr(a["fields"]["R_B_찬송"]))
+    check("JS: 승계 값은 채움", a["fields"]["R_A_설교자"] == "장 실 목사")
+    b = json.loads(out["flowKeep"])
+    check("JS: '그대로 두기'면 지난주 값 유지", b["fields"]["R_B_찬송"] == "214장,595장", repr(b["fields"]["R_B_찬송"]))
+    check("JS: bootstrap 없을 때 confirm [확인] = 그대로 두기(비우지 않음)", out["fallback"] is False, str(out["fallback"]))
 
 
 # ──────────────────────────────────────────────────────────────
@@ -483,6 +898,22 @@ def test_router(issues_root: Path, latest: BI.BulletinFile | None, out_dir: Path
                                                            "meta": {"meditation_image": str(med / "261115.png")}})
         check("저장: 정상(임시 파일)", st == 200 and js.get("meta", {}).get("meditation_image", "").endswith("261115.png"),
               str(st))
+        st, js = _asgi(app, "POST", "/api/outlines", body={"fields": {"F_날짜": "2026년 11월 15일"},
+                                                           "meta": {"meditation_image": r"\\server\share\261115.png"}})
+        check("저장: UNC 그림 경로 → 400", st == 400 and "UNC" in js.get("detail", ""), js.get("detail", ""))
+        st, js = _asgi(app, "POST", "/api/outlines", body={"fields": {"F_날짜": "2026년 11월 22일"},
+                                                           "meta": {"meditation_image": str(med / "x" / ".." / "261122.png")}})
+        check("저장: 그림 파일이 없어도 저장 + 경고", st == 200 and any("없습니다" in w for w in js.get("warnings", [])),
+              "; ".join(js.get("warnings", [])))
+        check("저장: 그림 경로는 정규화해 저장", js.get("meta", {}).get("meditation_image") == str((med / "261122.png").resolve()),
+              js.get("meta", {}).get("meditation_image", ""))
+        oid = js.get("id", "")
+        st, js = _asgi(app, "GET", f"/api/outlines/{oid}")
+        check("불러오기: 그림 없으면 warnings", st == 200 and js.get("warnings"), "; ".join(js.get("warnings", [])))
+        st, js = _asgi(app, "POST", "/api/outlines", body={"id": oid, "fields": {"F_날짜": "2026년 11월 22일"}, "meta": {}})
+        check("그림 지우기(meta 비움) 저장", st == 200 and not js.get("meta") and not js.get("warnings"), str(js.get("meta")))
+        saved = R.DATA_FILE.read_text(encoding="utf-8")
+        check("응답 전용 warnings는 파일에 저장하지 않음", '"warnings"' not in saved)
         st, js = _asgi(app, "DELETE", "/api/outlines/nope")
         check("삭제: 없는 id → 404", st == 404, js.get("detail", ""))
     finally:
@@ -517,6 +948,12 @@ def main() -> int:
         if latest:
             test_prefill(issues_root, latest)
             test_corrupt_and_pdf(issues_root, latest, out_dir)
+            test_devotion(issues_root)
+            test_consecutive(issues_root, out_dir)
+            test_versions_and_files(issues_root, out_dir)
+        test_week_no(issues_root)
+        test_b_fixes(issues_root, out_dir)
+        test_w6c_misc(out_dir)
         test_prayer_rules()
         test_xlsx(xlsx, out_dir)
         test_meditation(med, out_dir)
