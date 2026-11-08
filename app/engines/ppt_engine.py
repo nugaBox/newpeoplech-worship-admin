@@ -9,16 +9,11 @@ from pathlib import Path
 from typing import Any
 
 from app.engines.file_matcher import FileMatchError, find_hymn_file, find_responsive_file
+from app.engines.ppt_com import acquire_powerpoint, release_powerpoint
 
 logger = logging.getLogger(__name__)
 
 SECTION_CONFIG_PATH = Path(__file__).resolve().parent.parent / "section_config" / "sunday_day.json"
-
-
-def _get_powerpoint():
-    import win32com.client as win32
-
-    return win32.gencache.EnsureDispatch("PowerPoint.Application")
 
 
 def load_section_config() -> dict[str, Any]:
@@ -104,11 +99,12 @@ def generate_day_ppt(
     warnings: list[str] = []
     config = load_section_config()
     uploads = upload_paths or {}
-    ppt = None
+    session = None
     presentation = None
 
     try:
-        ppt = _get_powerpoint()
+        session = acquire_powerpoint()
+        ppt = session.app
         ppt.Visible = True
         presentation = ppt.Presentations.Open(str(template_path), WithWindow=False)
 
@@ -161,16 +157,7 @@ def generate_day_ppt(
         if not output_path.is_file():
             raise RuntimeError(f"PPT 파일 저장에 실패했습니다: {output_path}")
     finally:
-        if presentation is not None:
-            try:
-                presentation.Close()
-            except Exception:
-                pass
-        if ppt is not None:
-            try:
-                ppt.Quit()
-            except Exception:
-                pass
+        release_powerpoint(session, presentation)
 
     return warnings
 
