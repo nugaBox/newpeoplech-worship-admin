@@ -53,6 +53,10 @@ def main() -> None:
     import socket
     import uvicorn
 
+    from app.logging_setup import setup_logging
+
+    setup_logging()
+
     rt = load_runtime_settings()
     check_host = "127.0.0.1" if rt.host in ("0.0.0.0", "::") else rt.host
     url = app_settings.public_url.rstrip("/") or f"http://{check_host}:{rt.port}"
@@ -64,7 +68,7 @@ def main() -> None:
             if pid:
                 print(f"  - 점유 프로세스 PID: {pid}")
                 print(f"  - 종료: taskkill /F /T /PID {pid}")
-            print("  - 설정 > 서버에서 중지/재시작을 누르거나")
+            print("  - 시스템 > 서버에서 중지/재시작을 누르거나")
             print("  - 이전에 켜 둔 터미널/서버를 종료한 뒤 다시 실행하세요.")
             print(f"  - 긴급 제어: 브라우저에서 {url}/control")
             print(f"  - 또는 설정에서 포트를 바꾼 뒤 재시작하세요.\n")
@@ -73,12 +77,14 @@ def main() -> None:
     if rt.open_browser:
         webbrowser.open(url)
 
-    reload_dirs = [str(ROOT)] if rt.is_development else None
+    hidden_start = os.environ.get("WORSHIP_HIDDEN_START") == "1"
+    use_reload = rt.is_development and not hidden_start
+    reload_dirs = [str(ROOT)] if use_reload else None
     uvicorn.run(
         "app.main:app",
         host=rt.host,
         port=rt.port,
-        reload=rt.is_development,
+        reload=use_reload,
         reload_dirs=reload_dirs,
         proxy_headers=app_settings.trust_proxy_headers,
         forwarded_allow_ips=app_settings.forwarded_allow_ips,

@@ -117,6 +117,20 @@ def cmd_wait_free(timeout: float = 20.0) -> int:
     return 1
 
 
+def cmd_wait_up(timeout: float = 20.0) -> int:
+    host, port = load_host(), load_port()
+    import time
+
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if is_port_open(host, port):
+            print("up")
+            return 0
+        time.sleep(0.5)
+    print("down")
+    return 1
+
+
 def cmd_admin_check() -> int:
     sys.path.insert(0, str(ROOT))
     from app.auth_service import ensure_db, is_password_configured
@@ -199,7 +213,7 @@ def cmd_status() -> int:
 
 def main() -> int:
     if len(sys.argv) < 2:
-        print("usage: port|running|kill|wait|status|admin-check|admin-reset", file=sys.stderr)
+        print("usage: port|running|kill|wait|wait-up|status|admin-check|admin-reset", file=sys.stderr)
         return 2
     cmd = sys.argv[1]
     if cmd == "port":
@@ -210,6 +224,8 @@ def main() -> int:
         return cmd_kill()
     if cmd == "wait":
         return cmd_wait_free()
+    if cmd == "wait-up":
+        return cmd_wait_up()
     if cmd == "status":
         return cmd_status()
     if cmd == "admin-check":

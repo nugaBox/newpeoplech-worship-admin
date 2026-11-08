@@ -9,5 +9,4 @@ echo   예배 준비실 — 서버 상태
 echo ========================================
 echo.
 "%PY%" "%CTL%" status
-echo.
-pause
+call "%~dp0_finish.bat" 8

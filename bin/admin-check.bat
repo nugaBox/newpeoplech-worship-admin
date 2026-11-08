@@ -9,5 +9,4 @@ echo   예배 준비실 — 관리자 비밀번호 확인
 echo ========================================
 echo.
 "%PY%" "%CTL%" admin-check
-echo.
-pause
+call "%~dp0_finish.bat" 5

@@ -59,7 +59,7 @@ async function restartServer(options = {}) {
 
 async function stopServer(options = {}) {
   const {
-    confirmMessage = "서버를 중지합니다. 다시 사용하려면 터미널에서 python start.py 를 실행하세요.",
+    confirmMessage = "서버를 중지합니다. 다시 사용하려면 bin\\startup.bat 또는 바탕화면 바로가기를 실행하세요.",
     onStatus,
   } = options;
 

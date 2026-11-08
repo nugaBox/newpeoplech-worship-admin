@@ -1,0 +1,107 @@
+<div class="modal-bd" id="modal-system">
+  <div class="modal-card wide modal-settings modal-system">
+    <div class="modal-h">
+      <h3>시스템</h3>
+      <button class="close-btn" data-close-modal>닫기</button>
+    </div>
+    <div class="modal-b">
+      <div class="ms-body">
+        <aside class="ms-rail">
+          <div class="ms-group">서버</div>
+          <div class="ms-item active" data-ms="server"><i class="fa-solid fa-server"></i> 시스템 정보</div>
+          <div class="ms-item" data-ms="runtime"><i class="fa-solid fa-code"></i> 실행 모드</div>
+          <div class="ms-item" data-ms="logs"><i class="fa-solid fa-scroll"></i> 로그</div>
+          <div class="ms-group">바로가기 만들기</div>
+          <div class="ms-item" data-ms="shortcuts"><i class="fa-solid fa-link"></i> 바로가기</div>
+        </aside>
+
+        <section class="ms-detail">
+          <!-- 시스템 정보 -->
+          <div class="ms-pane" data-pane="server">
+            <div class="ms-section-label">시스템 정보</div>
+            <div id="modal-server-status" class="small text-muted mb-3">불러오는 중...</div>
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <span id="modal-server-dot" class="server-dot online" title="서버 상태"></span>
+              <span id="modal-server-mode" class="small text-muted"></span>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+              <button type="button" class="btn-ghost" id="modal-btn-refresh-server">
+                <i class="fa-solid fa-rotate me-1"></i>상태 새로고침
+              </button>
+              <button type="button" class="btn-dark-pill" id="modal-btn-restart-server">
+                <i class="fa-solid fa-rotate me-1"></i>재시작
+              </button>
+              <button type="button" class="btn-ghost danger-outline" id="modal-btn-stop-server">
+                <i class="fa-solid fa-power-off me-1"></i>중지
+              </button>
+            </div>
+            <div id="modal-server-action" class="small text-muted mt-3"></div>
+          </div>
+
+          <!-- 실행 모드 -->
+          <div class="ms-pane" data-pane="runtime" style="display:none;">
+            <div class="ms-section-label">개발 / 운영 모드</div>
+            <div class="fg">
+              <label>모드</label>
+              <select class="form-select" id="modal-run-mode">
+                <option value="development">개발모드 (소스 변경 즉시 반영)</option>
+                <option value="production">운영모드 (재시작 전까지 고정)</option>
+              </select>
+            </div>
+            <div class="fg-row">
+              <div class="fg">
+                <label>주소</label>
+                <input type="text" class="form-control" id="modal-host" value="127.0.0.1">
+              </div>
+              <div class="fg">
+                <label>포트</label>
+                <input type="number" class="form-control" id="modal-port" value="8000" min="1024" max="65535">
+              </div>
+            </div>
+            <button type="button" class="btn-dark-pill" id="modal-btn-save-runtime">
+              <i class="fa-solid fa-check me-1"></i>저장
+            </button>
+            <div id="modal-runtime-status" class="small text-muted mt-2"></div>
+          </div>
+
+          <!-- 로그 -->
+          <div class="ms-pane" data-pane="logs" style="display:none;">
+            <div class="ms-section-label">서버 로그</div>
+            <p class="small text-muted">실시간으로 서버 로그를 표시합니다. 파일은 <code>app/data/logs/worship-admin.log</code> 에도 저장됩니다.</p>
+            <div class="log-toolbar d-flex gap-2 flex-wrap align-items-center mb-2">
+              <button type="button" class="btn-ghost" id="sys-btn-log-pause">
+                <i class="fa-solid fa-pause me-1"></i>일시정지
+              </button>
+              <button type="button" class="btn-ghost" id="sys-btn-log-resume" style="display:none;">
+                <i class="fa-solid fa-play me-1"></i>재개
+              </button>
+              <button type="button" class="btn-ghost" id="sys-btn-log-clear">
+                <i class="fa-solid fa-eraser me-1"></i>화면 지우기
+              </button>
+              <span id="sys-log-stream-status" class="small text-muted ms-auto">연결 중...</span>
+            </div>
+            <pre id="sys-log-viewer" class="log-viewer" aria-live="polite"></pre>
+          </div>
+
+          <!-- 바로가기 만들기 -->
+          <div class="ms-pane" data-pane="shortcuts" style="display:none;">
+            <div class="ms-section-label">서비스 바로가기 만들기</div>
+            <p class="small text-muted">Chrome·Edge에서 예배 준비실을 <strong>웹앱으로 설치</strong>하면 바탕화면·시작 메뉴에서 앱처럼 실행할 수 있습니다.</p>
+            <div class="d-flex gap-2 flex-wrap align-items-center mb-2">
+              <button type="button" class="btn-dark-pill" id="sys-btn-pwa-install">
+                <i class="fa-solid fa-download me-1"></i>웹앱으로 설치
+              </button>
+              <span id="sys-pwa-status" class="small text-muted"></span>
+            </div>
+            <div class="ms-callout small text-muted" id="sys-pwa-hint" style="display:none;"></div>
+
+            <div class="ms-section-label">배치 스크립트 바로가기</div>
+            <p class="small text-muted">bin 폴더의 도구를 선택해 Windows 바탕화면에 바로가기를 만듭니다.</p>
+            <div id="sys-bat-shortcuts-list" class="sys-bat-list"></div>
+            <div id="sys-bat-shortcuts-status" class="small text-muted mt-2"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>

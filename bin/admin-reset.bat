@@ -14,11 +14,10 @@ echo.
 set /p CONFIRM=정말 초기화하시겠습니까? (Y/N): 
 if /I not "%CONFIRM%"=="Y" if /I not "%CONFIRM%"=="y" (
   echo 취소했습니다.
-  pause
+  call "%~dp0_finish.bat" 3
   exit /b 0
 )
 
 echo.
 "%PY%" "%CTL%" admin-reset
-echo.
-pause
+call "%~dp0_finish.bat" 5
