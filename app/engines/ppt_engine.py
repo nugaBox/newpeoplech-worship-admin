@@ -89,20 +89,28 @@ def _resolve_section_source(
     upload_paths: dict[str, Path],
     hymn_dir: Path,
     responsive_dir: Path,
-    overrides: dict[str, str],
+    chosen: str = "",
 ) -> Path | None:
     section_type = section["type"]
     field_key = section["field"]
-    chosen = overrides.get(field_key, "").strip()
+    value = fields.get(field_key, "")
 
     if section_type == "hymn_lib":
         if chosen:
-            return resolve_chosen_file(hymn_dir, chosen, label="찬송가 PPT")
-        return find_hymn_file(hymn_dir, fields.get(field_key, ""))
+            return resolve_chosen_file(
+                hymn_dir, chosen, label="찬송가", number_input=value, find_file=find_hymn_file
+            )
+        return find_hymn_file(hymn_dir, value)
     if section_type == "responsive_lib":
         if chosen:
-            return resolve_chosen_file(responsive_dir, chosen, label="교독문 PPT")
-        return find_responsive_file(responsive_dir, fields.get(field_key, ""))
+            return resolve_chosen_file(
+                responsive_dir,
+                chosen,
+                label="교독문",
+                number_input=value,
+                find_file=find_responsive_file,
+            )
+        return find_responsive_file(responsive_dir, value)
     if section_type == "upload":
         return upload_paths.get(field_key)
     if section_type == "scripture":
@@ -154,6 +162,7 @@ def _generate_day_ppt(
     uploads: dict[str, Path],
     overrides: dict[str, str],
     choices: list[SectionChoice],
+    rejected_overrides: list[str],
     bible_csv_path: Path | None,
     scripture_template_path: Path,
 ) -> list[str]:
@@ -166,7 +175,9 @@ def _generate_day_ppt(
     try:
         session = acquire_powerpoint()
         ppt = session.app
-        ppt.Visible = True
+        if not session.was_running:
+            # 사용자가 띄운 PowerPoint(예배 중 쇼)의 상태는 바꾸지 않는다
+            ppt.Visible = True
         presentation = ppt.Presentations.Open(str(template_path), WithWindow=False)
 
         placeholders = config.get("placeholders", {})
@@ -214,9 +225,21 @@ def _generate_day_ppt(
                     _delete_slide(presentation, new_marker_index)
                 continue
 
+            chosen = overrides.get(field_key, "").strip()
+            if chosen:
+                try:
+                    _resolve_section_source(
+                        section, fields, uploads, hymn_dir, responsive_dir, chosen
+                    )
+                except FileMatchError as exc:
+                    # 고른 파일이 지워졌거나 번호가 바뀜 — 선택을 버리고 다시 찾는다
+                    rejected_overrides.append(field_key)
+                    warnings.append(f"{exc} 선택을 지우고 번호로 다시 찾았습니다.")
+                    chosen = ""
+
             try:
                 source = _resolve_section_source(
-                    section, fields, uploads, hymn_dir, responsive_dir, overrides
+                    section, fields, uploads, hymn_dir, responsive_dir, chosen
                 )
             except FileMatchError as exc:
                 if len(exc.candidates) > 1:
@@ -266,6 +289,7 @@ def generate_day_ppt(
     *,
     overrides: dict[str, str] | None = None,
     choices: list[SectionChoice] | None = None,
+    rejected_overrides: list[str] | None = None,
     bible_csv_path: Path | None = None,
     scripture_template_path: Path | None = None,
 ) -> list[str]:
@@ -273,6 +297,7 @@ def generate_day_ppt(
     주일낮예배 PPT를 생성한다. 경고/안내 메시지 목록을 반환한다.
     overrides: {구역 필드: 파일명} — 후보가 여럿일 때 사용자가 고른 파일.
     choices: 넘기면 사용자가 골라야 할 구역을 여기에 채운다.
+    rejected_overrides: 넘기면 후보에서 빠져 버린 선택의 구역 필드를 채운다.
     스레드 풀에서 불러도 된다 (COM 초기화 포함).
     """
     with POWERPOINT_LOCK:
@@ -286,6 +311,7 @@ def generate_day_ppt(
             upload_paths or {},
             overrides or {},
             choices if choices is not None else [],
+            rejected_overrides if rejected_overrides is not None else [],
             bible_csv_path,
             scripture_template_path or get_scripture_template_path(),
         )

@@ -2,6 +2,7 @@
 
 import re
 from pathlib import Path
+from typing import Callable
 
 
 class FileMatchError(Exception):
@@ -182,11 +183,33 @@ def find_responsive_file(directory: Path, number_input: str) -> Path:
     return _pick_for_insert(candidates, label=f"교독문 번호 '{number_input}'에 해당하는")
 
 
-def resolve_chosen_file(directory: Path, filename: str, *, label: str) -> Path:
-    """사용자가 후보 중에서 고른 파일명을 폴더 안의 실제 경로로 바꾼다."""
-    name = Path(filename).name  # 폴더 밖 경로 차단
-    path = directory / name
-    if not name or not path.is_file():
+def resolve_chosen_file(
+    directory: Path,
+    filename: str,
+    *,
+    label: str,
+    number_input: str | None = None,
+    find_file: Callable[[Path, str], Path] | None = None,
+) -> Path:
+    """사용자가 고른 파일명을 폴더 안의 실제 경로로 바꾼다.
+    number_input/find_file을 주면 그 번호로 다시 매칭한 후보 안의 파일만 허용한다."""
+    name = filename.strip()
+    if not name or Path(name).name != name:
+        raise FileMatchError(f"선택한 {label} 파일 이름이 올바르지 않습니다: {filename}", [])
+
+    if find_file is not None and number_input is not None:
+        try:
+            allowed = [find_file(directory, number_input).name]
+        except FileMatchError as exc:
+            allowed = list(exc.candidates)
+        if name not in allowed:
+            raise FileMatchError(
+                f"선택한 {label} 파일 '{name}'이(가) '{number_input}'의 후보 목록에 없습니다.",
+                allowed,
+            )
+
+    path = (directory / name).resolve()
+    if path.parent != directory.resolve() or not path.is_file():
         raise FileMatchError(f"{label} 폴더에서 선택한 파일을 찾을 수 없습니다: {name}", [])
     if path.suffix.lower() not in EDIT_EXTENSIONS:
         raise FileMatchError(f"선택한 파일이 PPT 형식이 아닙니다: {name}", [])

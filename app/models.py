@@ -113,6 +113,8 @@ class GenerationResult(BaseModel):
     empty_fields: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     choices: list[SectionFileChoice] = Field(default_factory=list)
+    # 고른 파일이 후보에서 빠져 선택을 버린 구역 필드 — 화면에서 선택값을 지운다
+    rejected_overrides: list[str] = Field(default_factory=list)
 
 
 class FieldMeta(BaseModel):

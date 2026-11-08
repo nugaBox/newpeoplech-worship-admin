@@ -109,11 +109,10 @@ async def create_hwp(fields_json: str = Form(...)) -> GenerationResult:
 
     try:
         from app.engines.hwp_engine import generate_bulletin_hwp
-        from app.engines.ppt_com import com_call
 
-        # COM 작업이 이벤트 루프를 막지 않게 워커 스레드에서 실행
+        # COM 작업이 이벤트 루프를 막지 않게 워커 스레드에서 실행 (COM 초기화·락은 엔진 안에서)
         empty = await run_in_threadpool(
-            com_call, generate_bulletin_hwp, settings.hwp_template_path, output_path, merge
+            generate_bulletin_hwp, settings.hwp_template_path, output_path, merge
         )
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"주보 생성 실패: {exc}") from exc
@@ -166,6 +165,7 @@ async def create_day_ppt(
         from app.engines.ppt_engine import SectionChoice, generate_day_ppt
 
         choices: list[SectionChoice] = []
+        rejected: list[str] = []
         warnings = await run_in_threadpool(
             generate_day_ppt,
             template_path=settings.day_ppt_template_path,
@@ -176,6 +176,7 @@ async def create_day_ppt(
             upload_paths=upload_paths,
             overrides=chosen_files,
             choices=choices,
+            rejected_overrides=rejected,
             bible_csv_path=get_resolved_path("bible_nkrv_csv"),
         )
     except Exception as exc:
@@ -196,6 +197,7 @@ async def create_day_ppt(
             )
             for c in choices
         ],
+        rejected_overrides=rejected,
     )
 
 

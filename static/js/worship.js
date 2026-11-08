@@ -3,6 +3,8 @@
 let selectedOutline = null;
 // 후보가 여럿인 구역에서 고른 파일 {구역 필드: 파일명}
 let chosenFiles = {};
+// 생성 요청이 진행 중인지 — 중복 클릭 방지
+let generating = false;
 
 const DAY_PPT_FILES = {
   prayer_file: "prayer-file",
@@ -87,8 +89,29 @@ function renderChoices(choices) {
     </div>`;
 }
 
+function setGenerating(busy) {
+  generating = busy;
+  if (busy) {
+    document.getElementById("btn-hwp").disabled = true;
+    document.getElementById("btn-ppt-day").disabled = true;
+  } else {
+    enableActions(!!selectedOutline);
+  }
+  const rechoose = document.getElementById("btn-ppt-day-rechoose");
+  if (rechoose) rechoose.disabled = busy;
+}
+
 async function submitGeneration(endpoint, label, extraFiles = {}, overrides = null) {
-  if (!selectedOutline) return;
+  if (!selectedOutline || generating) return;
+  setGenerating(true);
+  try {
+    await requestGeneration(endpoint, label, extraFiles, overrides);
+  } finally {
+    setGenerating(false);
+  }
+}
+
+async function requestGeneration(endpoint, label, extraFiles, overrides) {
   notify(`${label} 생성 중...`, { type: "info" });
   const formData = new FormData();
   formData.append("fields_json", JSON.stringify(selectedOutline.fields));
@@ -102,6 +125,8 @@ async function submitGeneration(endpoint, label, extraFiles = {}, overrides = nu
   const res = await fetch(endpoint, { method: "POST", body: formData });
   const data = await res.json();
   if (!res.ok) throw new Error(data.detail || "생성 실패");
+  // 서버가 버린 선택(파일이 없어졌거나 후보에서 빠짐)은 다음 요청에 보내지 않는다
+  for (const field of data.rejected_overrides || []) delete chosenFiles[field];
   let html = `<p class="mb-2">${escapeHtml(data.message)}</p>`;
   if (data.download_url) {
     html += `<a class="download-link" href="${data.download_url}" download><i class="fa-solid fa-download me-1"></i>${escapeHtml(data.filename)}</a>`;
