@@ -1,54 +1,97 @@
-"""예배 목차 저장·조회 API."""
+"""예배 목차 저장·조회 API.
+
+필드 정의는 jubo 라이브러리(`app/engines/jubo/fields.py`)를 따른다. 템플릿 플레이스홀더와
+1:1로 맞춰져 있으므로 여기서 필드를 따로 추가하지 않는다.
+"""
 
 from __future__ import annotations
 
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
+
+from app.engines import bulletin_intake as BI
+from app.engines.jubo import fields as F
 
 router = APIRouter(prefix="/api/outlines", tags=["outlines"])
 
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "outlines.json"
 FIELDS_FILE = Path(__file__).resolve().parent.parent / "data" / "mail_merge_fields.json"
 
-# 목차 관리 화면에 표시할 필드
-OUTLINE_FIELD_GROUPS = {
-    "basic": {
-        "label": "기본 정보",
-        "fields": ["F_날짜", "F_주차", "F_호수", "F_광고1", "F_광고2", "F_광고3", "F_광고4", "F_광고5", "F_인용글_제목", "F_인용글_내용"],
-    },
-    "day": {
-        "label": "주일낮예배",
-        "fields": [
-            "R_A_예배명", "R_A_경배찬송", "R_A_교독문번호", "R_A_교독문본문", "R_A_찬송1",
-            "R_A_기도구분", "R_A_기도자", "R_A_본문", "R_A_본문페이지", "R_A_강해표시",
-            "R_A_설교제목", "R_A_설교자", "R_A_봉헌찬송", "R_A_영광찬송", "R_A_차주기도",
-        ],
-    },
-    "praise": {
-        "label": "주일찬양예배",
-        "fields": [
-            "R_B_예배명", "R_B_인도설교", "R_B_인도자", "R_B_찬송", "R_B_기도자",
-            "R_B_본문", "R_B_본문페이지", "R_B_강해표시", "R_B_설교제목", "R_B_차주기도",
-        ],
-    },
+# 화면에 보일 그룹 이름 (그룹 키는 jubo fields.py의 group 값 그대로)
+GROUP_LABELS: dict[str, str] = {
+    "기본": "기본 정보 · 교회 소식",
+    "인용글": "인용글 (창조경륜과 구속사)",
+    "주일낮예배": "주일낮예배 (R_A_)",
+    "주일찬양예배": "주일찬양예배 (R_B_)",
+    "수요예배": "수요예배 (R_C_)",
+    "성경문제": "성경문제",
+    "1분묵상": "1분 묵상",
+    "월행사": "월 행사",
 }
 
+# 경로 — 전용 설정 키가 생기기 전까지 hwp_template 위치에서 유도한다(임시).
+#   <03 주보>/■ 새백성교회보/편집/<템플릿>.hwpx
+#   완성본: <■ 새백성교회보>/<연도>/YYYYMMDD-<호수>.hwpx
+#   1분 묵상: <03 주보>/1분 묵상/콰이어트툰/말씀.txt
+FIELDS_XLSX_NAME = "주보_메일머지필드.xlsx"
+MEDITATION_SUBDIR = ("1분 묵상", "콰이어트툰")
+
+
+class IntakePaths(BaseModel):
+    edit_dir: Path
+    issues_root: Path
+    meditation_dir: Path
+
+
+def _intake_paths() -> IntakePaths:
+    from app.path_settings import get_resolved_path
+
+    template = get_resolved_path("hwp_template")
+    if not str(template).strip() or str(template) == ".":
+        raise HTTPException(status_code=400,
+                            detail="설정에서 주보 hwpx 템플릿 경로를 먼저 지정해 주세요.")
+    edit_dir = template.parent
+    issues_root = edit_dir.parent
+    return IntakePaths(
+        edit_dir=edit_dir,
+        issues_root=issues_root,
+        meditation_dir=issues_root.parent.joinpath(*MEDITATION_SUBDIR),
+    )
+
+
+# ──────────────────────────────────────────────────────────────
+# 모델
+# ──────────────────────────────────────────────────────────────
 
 class OutlineFieldMeta(BaseModel):
     field: str
     label: str
     group: str
     sample: str = ""
+    required: bool = True
+    multiline: bool = False
+    multipara: bool = False
+    in_template: bool = True
+    birthday_only: bool = False
+
+
+class OutlineGroup(BaseModel):
+    key: str
+    label: str
+    fields: list[str]
 
 
 class OutlineFieldsSchemaResponse(BaseModel):
     groups: dict[str, dict]
+    group_list: list[OutlineGroup]
     fields: list[OutlineFieldMeta]
+    line_break: str = F.LINE_BREAK
+    para_break: str = F.PARA_BREAK
 
 
 class OutlineRecord(BaseModel):
@@ -57,6 +100,8 @@ class OutlineRecord(BaseModel):
     date: str = ""
     updated_at: str
     fields: dict[str, str] = Field(default_factory=dict)
+    # 필드가 아닌 부가 정보 (예: meditation_image = 콰이어트툰 그림 경로)
+    meta: dict[str, str] = Field(default_factory=dict)
 
 
 class OutlineListResponse(BaseModel):
@@ -68,7 +113,17 @@ class OutlineSaveRequest(BaseModel):
     title: str = ""
     date: str = ""
     fields: dict[str, str]
+    meta: dict[str, str] | None = None
 
+
+class ValidateRequest(BaseModel):
+    fields: dict[str, str]
+    birthday: bool = False
+
+
+# ──────────────────────────────────────────────────────────────
+# 저장소
+# ──────────────────────────────────────────────────────────────
 
 def _load() -> dict:
     if not DATA_FILE.is_file():
@@ -81,30 +136,126 @@ def _save(data: dict) -> None:
     DATA_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def _field_label(name: str) -> str:
-    return name.split("_", 1)[-1] if "_" in name else name
+def _json_samples() -> dict[str, str]:
+    if not FIELDS_FILE.is_file():
+        return {}
+    return {item["field"]: item.get("sample", "") or ""
+            for item in json.loads(FIELDS_FILE.read_text(encoding="utf-8"))}
 
+
+def _outline_sunday(date_text: str | None) -> date | None:
+    return BI.parse_korean_date(date_text or "")
+
+
+# ──────────────────────────────────────────────────────────────
+# 스키마
+# ──────────────────────────────────────────────────────────────
 
 @router.get("/schema", response_model=OutlineFieldsSchemaResponse)
 async def outline_field_schema() -> OutlineFieldsSchemaResponse:
-    samples: dict[str, str] = {}
-    if FIELDS_FILE.is_file():
-        for item in json.loads(FIELDS_FILE.read_text(encoding="utf-8")):
-            samples[item["field"]] = item.get("sample", "") or ""
+    json_samples = _json_samples()
+    fields = [
+        OutlineFieldMeta(
+            field=s.name, label=s.label, group=s.group,
+            sample=s.sample or json_samples.get(s.name, ""),
+            required=s.required, multiline=s.multiline, multipara=s.multipara,
+            in_template=s.in_template, birthday_only=s.birthday_only,
+        )
+        for s in F.FIELDS
+    ]
+    group_list = [
+        OutlineGroup(key=g, label=GROUP_LABELS.get(g, g),
+                     fields=[s.name for s in F.FIELDS if s.group == g])
+        for g in F.GROUPS
+    ]
+    return OutlineFieldsSchemaResponse(
+        groups={g.key: {"label": g.label, "fields": g.fields} for g in group_list},
+        group_list=group_list,
+        fields=fields,
+    )
 
-    fields: list[OutlineFieldMeta] = []
-    for group_key, group in OUTLINE_FIELD_GROUPS.items():
-        for field_name in group["fields"]:
-            fields.append(
-                OutlineFieldMeta(
-                    field=field_name,
-                    label=_field_label(field_name),
-                    group=group["label"],
-                    sample=samples.get(field_name, ""),
-                )
-            )
-    return OutlineFieldsSchemaResponse(groups=OUTLINE_FIELD_GROUPS, fields=fields)
 
+# ──────────────────────────────────────────────────────────────
+# 불러오기 (지난주 / 1분 묵상 / xlsx) · 검증
+#   주의: '/{outline_id}' 보다 먼저 선언해야 한다.
+# ──────────────────────────────────────────────────────────────
+
+@router.get("/prefill/previous", response_model=BI.PrefillResult)
+def prefill_previous(
+    date_text: str | None = Query(None, alias="date",
+                                  description="이번 목차 날짜 (예: 2026년 11월 15일). 이 날짜 이전 주보를 찾는다."),
+) -> BI.PrefillResult:
+    paths = _intake_paths()
+    if not paths.issues_root.is_dir():
+        raise HTTPException(status_code=404,
+                            detail=f"주보 완성본 폴더가 없습니다: {paths.issues_root}")
+    before = _outline_sunday(date_text)
+    found = BI.find_latest_bulletin(paths.issues_root, before=before)
+    if not found:
+        cond = f" ({before} 이전)" if before else ""
+        raise HTTPException(
+            status_code=404,
+            detail=f"'{paths.issues_root}\\<연도>' 폴더에 YYYYMMDD-호수.hwpx 형식의 주보가 없습니다{cond}.",
+        )
+    try:
+        return BI.prefill_from_previous(found)
+    except Exception as exc:  # 손상된 hwpx 등
+        raise HTTPException(status_code=500,
+                            detail=f"지난주 주보를 읽지 못했습니다 ({found.path}): {exc}") from exc
+
+
+@router.get("/prefill/meditation", response_model=BI.MeditationResult)
+def prefill_meditation(
+    date_text: str = Query(..., alias="date", description="목차 날짜 (예: 2026년 11월 15일)"),
+) -> BI.MeditationResult:
+    sunday = _outline_sunday(date_text)
+    if not sunday:
+        raise HTTPException(status_code=400,
+                            detail=f"F_날짜를 'YYYY년 M월 D일' 형식으로 먼저 입력해 주세요 (현재: {date_text!r}).")
+    paths = _intake_paths()
+    try:
+        return BI.load_meditation(paths.meditation_dir, sunday)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get("/prefill/xlsx", response_model=BI.XlsxImportResult)
+def prefill_xlsx() -> BI.XlsxImportResult:
+    paths = _intake_paths()
+    try:
+        return BI.import_fields_xlsx(paths.edit_dir / FIELDS_XLSX_NAME)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500,
+                            detail=f"xlsx를 읽지 못했습니다 ({paths.edit_dir / FIELDS_XLSX_NAME}): {exc}") from exc
+
+
+@router.post("/validate", response_model=BI.ValidationResult)
+def validate_outline(body: ValidateRequest) -> BI.ValidationResult:
+    prev_file: BI.BulletinFile | None = None
+    notes: list[BI.ValidationIssue] = []
+    try:
+        paths = _intake_paths()
+        sunday = _outline_sunday(body.fields.get("F_날짜"))
+        if paths.issues_root.is_dir():
+            prev_file = BI.find_latest_bulletin(paths.issues_root, before=sunday)
+        if not prev_file:
+            notes.append(BI.ValidationIssue(level="info", field="지난주",
+                                            message="비교할 지난주 주보를 찾지 못해 연속성 검사는 건너뜁니다."))
+    except HTTPException as exc:
+        notes.append(BI.ValidationIssue(level="info", field="지난주", message=str(exc.detail)))
+    try:
+        result = BI.validate_values(body.fields, prev_file, birthday=body.birthday)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"검증 중 오류가 났습니다: {exc}") from exc
+    result.issues.extend(notes)
+    return result
+
+
+# ──────────────────────────────────────────────────────────────
+# CRUD
+# ──────────────────────────────────────────────────────────────
 
 @router.get("", response_model=OutlineListResponse)
 async def list_outlines() -> OutlineListResponse:
@@ -131,14 +282,16 @@ async def save_outline(body: OutlineSaveRequest) -> OutlineRecord:
     outlines = data.setdefault("outlines", [])
     now = datetime.now(timezone.utc).isoformat()
     title = body.title or body.date or body.fields.get("F_날짜", "새 목차")
-    date = body.date or body.fields.get("F_날짜", "")
+    date_text = body.date or body.fields.get("F_날짜", "")
 
     if body.id:
         for item in outlines:
             if item["id"] == body.id:
                 item["title"] = title
-                item["date"] = date
+                item["date"] = date_text
                 item["fields"] = body.fields
+                if body.meta is not None:
+                    item["meta"] = body.meta
                 item["updated_at"] = now
                 _save(data)
                 return OutlineRecord(**item)
@@ -147,10 +300,12 @@ async def save_outline(body: OutlineSaveRequest) -> OutlineRecord:
     record = {
         "id": uuid.uuid4().hex[:10],
         "title": title,
-        "date": date,
+        "date": date_text,
         "updated_at": now,
         "fields": body.fields,
     }
+    if body.meta:
+        record["meta"] = body.meta
     outlines.append(record)
     _save(data)
     return OutlineRecord(**record)
@@ -163,5 +318,6 @@ async def delete_outline(outline_id: str) -> dict[str, str]:
     new_list = [o for o in outlines if o["id"] != outline_id]
     if len(new_list) == len(outlines):
         raise HTTPException(status_code=404, detail="목차를 찾을 수 없습니다.")
-    _save({"outlines": new_list})
+    data["outlines"] = new_list
+    _save(data)
     return {"message": "삭제되었습니다."}

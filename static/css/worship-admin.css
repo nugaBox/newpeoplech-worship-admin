@@ -981,3 +981,305 @@ html[data-theme="dark"] .log-viewer {
     width: 100%;
   }
 }
+
+/* 빠른 시작 — 후보 선택·최근 실행·OBS+Snaz */
+.quick-start-grid {
+  align-items: start;
+}
+
+.quick-start-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.quick-start-candidates {
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.quick-start-candidates[hidden],
+.quick-broadcast-status[hidden] {
+  display: none;
+}
+
+.quick-start-candidates-msg {
+  margin: 0 0 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.quick-start-candidate span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quick-start-recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.quick-start-recent:empty {
+  display: none;
+}
+
+.quick-start-recent-label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-right: 2px;
+}
+
+.quick-start-chip {
+  min-width: 40px;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background .12s ease, border-color .12s ease;
+}
+
+.quick-start-chip:hover {
+  background: var(--panel);
+  border-color: var(--border-strong);
+}
+
+.quick-broadcast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.quick-broadcast .btn-dark-pill.quick-broadcast-btn {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.quick-broadcast-status {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+
+.quick-broadcast-status li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.quick-broadcast-status .is-started i {
+  color: var(--success);
+}
+
+.quick-broadcast-status .is-already_running i {
+  color: var(--muted);
+}
+
+.quick-broadcast-status .is-failed {
+  color: var(--danger);
+}
+
+.quick-broadcast-settings {
+  color: inherit;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+/* ── 목차 관리: 주보 필드 아코디언 · 불러오기 · 검증 ── */
+.outline-intake-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.outline-hint {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: 0 0 12px;
+}
+
+.outline-hint code {
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
+.outline-accordion .accordion-button {
+  font-size: 14px;
+  font-weight: 600;
+  gap: 8px;
+}
+
+.outline-accordion .accordion-button:not(.collapsed) {
+  color: var(--ink);
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+.outline-accordion .accordion-button:focus {
+  box-shadow: none;
+  border-color: var(--border);
+}
+
+.outline-accordion .group-count {
+  margin-left: auto;
+  margin-right: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.outline-field.wide { grid-column: 1 / -1; }
+
+.outline-field label .req { color: var(--danger); }
+
+.outline-field label .fname {
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--muted-2, var(--muted));
+}
+
+.outline-field .fnote {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.outline-field.is-unused { opacity: 0.6; }
+
+.outline-field .fissue {
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.outline-field.has-error .form-control { border-color: var(--danger); }
+.outline-field.has-error .fissue { color: var(--danger); }
+.outline-field.has-warn .form-control { border-color: var(--ink-2); }
+.outline-field.has-warn .fissue { color: var(--ink-2); }
+
+.outline-intake-status,
+.outline-validation {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.outline-intake-status.is-warn,
+.outline-validation.is-warn { border-color: var(--ink-2); }
+
+.outline-intake-status.is-danger,
+.outline-validation.is-danger {
+  border-color: var(--danger);
+  background: var(--danger-soft, var(--surface-2));
+}
+
+.outline-intake-status .path,
+.outline-validation .path {
+  font-size: 12px;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.outline-preview {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 12.5px;
+  white-space: pre-wrap;
+}
+
+.outline-validation ul {
+  margin: 6px 0 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.outline-validation li { padding: 2px 0; }
+
+.outline-validation .lv {
+  display: inline-block;
+  min-width: 64px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.outline-validation li.lv-error .lv { color: var(--danger); font-weight: 600; }
+.outline-validation li.lv-warn .lv { color: var(--ink); font-weight: 600; }
+
+
+/* 최근 칩 - 같은 번호가 여러 파일이면 제목 일부를 칩에 같이 표시 */
+.quick-start-chip.has-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.quick-start-chip-sub {
+  font-size: 11px;
+  color: var(--muted);
+  max-width: 7em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quick-start-candidates-close {
+  float: right;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+/* 홈 - 대시보드 창 열기 */
+.quick-dashboard-links {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.quick-dashboard-link {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.quick-broadcast .btn-ghost.quick-dashboard-btn {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  gap: 6px;
+  white-space: nowrap;
+}

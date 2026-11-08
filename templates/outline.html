@@ -4,7 +4,7 @@
 <div class="page-head">
   <div>
     <h1>목차 관리</h1>
-    <p class="sub">주일낮예배·주일찬양예배 목차를 입력하고 저장합니다.</p>
+    <p class="sub">주보 필드 65개(주일낮·찬양·수요예배, 성경문제, 1분 묵상, 월 행사)를 입력하고 저장합니다.</p>
   </div>
   <div class="page-actions">
     <button type="button" class="btn-ghost" id="outline-btn-new">새 목차</button>
@@ -25,18 +25,34 @@
 
   <div class="col-lg-9">
     <div class="card-lite">
-      <div class="card-lite-h d-flex justify-content-between align-items-center">
+      <div class="card-lite-h d-flex justify-content-between align-items-center flex-wrap gap-2">
         <h2 id="outline-form-title">새 목차</h2>
         <input type="hidden" id="outline-id" value="">
+        <div class="outline-intake-actions">
+          <button type="button" class="btn-ghost" id="outline-btn-prev" title="최신 완성 주보 hwpx에서 값을 가져오고 주차·호수를 +1 합니다">
+            <i class="fa-regular fa-calendar me-1"></i>지난주 불러오기
+          </button>
+          <button type="button" class="btn-ghost" id="outline-btn-meditation" title="1분 묵상/콰이어트툰/말씀.txt">
+            <i class="fa-regular fa-comment me-1"></i>1분 묵상 불러오기
+          </button>
+          <button type="button" class="btn-ghost" id="outline-btn-xlsx" title="편집/주보_메일머지필드.xlsx (Claude 스킬 결과)">
+            <i class="fa-regular fa-file-excel me-1"></i>xlsx 가져오기
+          </button>
+          <button type="button" class="btn-ghost" id="outline-btn-validate">
+            <i class="fa-regular fa-circle-check me-1"></i>검증
+          </button>
+        </div>
       </div>
 
-      <ul class="nav nav-pills mb-3" id="outline-tabs">
-        <li class="nav-item"><button class="nav-link active" data-tab="basic">기본 정보</button></li>
-        <li class="nav-item"><button class="nav-link" data-tab="day">주일낮예배</button></li>
-        <li class="nav-item"><button class="nav-link" data-tab="praise">주일찬양예배</button></li>
-      </ul>
+      <p class="outline-hint">
+        <code>^</code> = 같은 문단 안에서 줄바꿈, <code>\</code> = 문단 나누기 (인용글 본문에서만).
+        <span class="text-muted">비워 둔 칸은 빈 값으로 출력됩니다.</span>
+      </p>
 
-      <div id="outline-fields-container"></div>
+      <div id="outline-intake-status" class="outline-intake-status" hidden></div>
+      <div id="outline-validation" class="outline-validation" hidden></div>
+
+      <div class="accordion outline-accordion" id="outline-accordion"></div>
     </div>
   </div>
 </div>

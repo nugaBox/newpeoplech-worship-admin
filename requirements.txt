@@ -8,4 +8,10 @@ jinja2>=3.1.4
 bcrypt>=4.1.0
 Pillow>=10.3.0
 pillow-heif>=0.16.0
+psutil>=5.9.0
 pywin32>=306; sys_platform == "win32"
+
+# 주보 hwpx 직접 생성(jubo 엔진, 한글 불필요)
+lxml>=5.2.0
+openpyxl>=3.1.2
+pypdf>=4.2.0
