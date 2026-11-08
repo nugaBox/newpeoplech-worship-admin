@@ -105,6 +105,15 @@ class SectionFileChoice(BaseModel):
     candidates: list[str] = Field(default_factory=list)
 
 
+class ExistingFileInfo(BaseModel):
+    """덮어쓰기 전에 보여줄 기존 파일 정보."""
+
+    name: str
+    path: str
+    modified_at: str
+    size: int
+
+
 class GenerationResult(BaseModel):
     success: bool
     message: str
@@ -115,6 +124,12 @@ class GenerationResult(BaseModel):
     choices: list[SectionFileChoice] = Field(default_factory=list)
     # 고른 파일이 후보에서 빠져 선택을 버린 구역 필드 — 화면에서 선택값을 지운다
     rejected_overrides: list[str] = Field(default_factory=list)
+    # 같은 이름 완성본이 있어 덮어쓰지 않고 멈춤 — 화면에서 덮어쓰기/다른 이름/취소를 고른다
+    exists: bool = False
+    existing_file: ExistingFileInfo | None = None
+    suggested_name: str = ""
+    output_path: str = ""
+    folder_path: str = ""
 
 
 class FieldMeta(BaseModel):

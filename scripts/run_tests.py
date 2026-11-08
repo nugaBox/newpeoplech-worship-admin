@@ -307,6 +307,72 @@ def test_api(base_url: str, report: TestReport) -> None:
         report.add("API /api/scripture 조회", False, str(exc))
 
 
+def test_jubo_build(report: TestReport) -> None:
+    """jubo 엔진 주보 생성 — 출력 루트는 임시 폴더, 실제 템플릿은 읽기만 한다."""
+    from app.engines.hwp_engine import (
+        BulletinPathError,
+        build_bulletin_jubo,
+        issue_output_path,
+        next_free_variant,
+    )
+    from app.engines.jubo import fields as F
+
+    template = settings.hwp_template_path
+    if not template.is_file():
+        report.add("jubo 주보 생성", False, f"템플릿 없음: {template}")
+        return
+
+    values = {spec.name: spec.sample for spec in F.FIELDS}
+    values.update({"F_날짜": "2026년 11월 15일", "F_호수": "1305", "F_생일자": ""})
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / "issues"
+        out = issue_output_path(root, values)
+        report.add(
+            "jubo 출력 경로 YYYY/YYYYMMDD-호수.hwpx",
+            out.relative_to(root).as_posix() == "2026/20261115-1305.hwpx",
+            out.relative_to(root).as_posix(),
+        )
+        try:
+            issue_output_path(root, {**values, "F_날짜": "11/15"})
+            report.add("jubo 날짜 형식 오류 거부", False, "예외가 나지 않음")
+        except BulletinPathError as exc:
+            report.add("jubo 날짜 형식 오류 거부", True, str(exc))
+        try:
+            issue_output_path(root, {**values, "F_호수": "1305호"})
+            report.add("jubo 호수 형식 오류 거부", False, "예외가 나지 않음")
+        except BulletinPathError as exc:
+            report.add("jubo 호수 형식 오류 거부", True, str(exc))
+
+        try:
+            result = build_bulletin_jubo(template, out, values)
+            ok = out.is_file() and out.stat().st_size > 1000
+            report.add("jubo 주보 생성", ok, f"{out.name}, 남은 플레이스홀더 {len(result.unresolved)}개")
+            leftovers = [p.name for p in out.parent.iterdir() if p.name.startswith("~$")]
+            report.add("jubo 임시 파일 정리", not leftovers, ", ".join(leftovers))
+        except Exception as exc:
+            report.add("jubo 주보 생성", False, str(exc))
+            return
+
+        before = out.read_bytes()
+        try:
+            build_bulletin_jubo(template, out, {**values, "F_호수": "9999"})
+            report.add("jubo 기존 완성본 덮어쓰지 않음", False, "예외가 나지 않음")
+        except FileExistsError:
+            report.add("jubo 기존 완성본 덮어쓰지 않음", out.read_bytes() == before, out.name)
+
+        variant = next_free_variant(out)
+        report.add("jubo 다른 이름 -v2", variant.name == "20261115-1305-v2.hwpx", variant.name)
+
+        backup_dir = Path(tmp) / "backup"
+        result = build_bulletin_jubo(template, out, values, overwrite=True, backup_dir=backup_dir)
+        backups = list(backup_dir.glob("20261115-1305_*.hwpx"))
+        report.add(
+            "jubo 덮어쓰기 전 백업",
+            result.backup is not None and len(backups) == 1 and backups[0].read_bytes() == before,
+            str(result.backup.name if result.backup else ""),
+        )
+
+
 def test_hwp_install(report: TestReport) -> None:
     hwp = Path(r"C:\Program Files (x86)\HNC\Office 2024\HOffice130\Bin\Hwp.exe")
     report.add("한글(Hwp.exe) 설치", hwp.is_file(), str(hwp))
@@ -351,6 +417,7 @@ def main() -> int:
     test_mail_merge_fields(report)
     test_section_config(report)
     test_scripture(report)
+    test_jubo_build(report)
     test_hwp_install(report)
     if skip_com:
         report.add("COM 테스트", True, "--skip-com: 생략")

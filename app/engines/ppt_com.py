@@ -101,6 +101,18 @@ class ComRetryProxy:
         items = retry_busy(lambda: list(self._obj))
         return iter([_wrap(item) for item in items])
 
+    def __len__(self) -> int:
+        return retry_busy(len, self._obj)
+
+    def __getitem__(self, key: Any) -> Any:
+        return _wrap(retry_busy(lambda: self._obj[_unwrap(key)]))
+
+    def __eq__(self, other: object) -> bool:
+        return self._obj == _unwrap(other)
+
+    # COM 객체는 해시가 안 되므로 프록시도 해시 불가로 둔다 (__eq__를 정의하면 기본 해시가 사라진다)
+    __hash__ = None  # type: ignore[assignment]
+
     def __bool__(self) -> bool:
         return True
 
@@ -126,6 +138,9 @@ def list_process_ids(image_name: str) -> set[int] | None:
         )
     except Exception:
         logger.debug("tasklist 실행 실패", exc_info=True)
+        return None
+    if result.returncode != 0:
+        logger.debug("tasklist 실패 (코드 %s): %s", result.returncode, result.stderr)
         return None
     pids: set[int] = set()
     for row in csv.reader(io.StringIO(result.stdout or "")):

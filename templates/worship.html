@@ -31,8 +31,20 @@
   <div class="action-card disabled" id="card-hwp">
     <div class="action-ic"><i class="fa-solid fa-file-lines"></i></div>
     <h3>주보 생성</h3>
-    <p>한글 hwpx 주보를 생성합니다.</p>
+    <p>■ 새백성교회보/연도 폴더에 <code>YYYYMMDD-호수.hwpx</code>로 만듭니다.</p>
+    <div class="form-check small text-start mb-2">
+      <input class="form-check-input" type="checkbox" id="hwp-sync-xlsx">
+      <label class="form-check-label" for="hwp-sync-xlsx">편집 폴더의 주보_메일머지필드.xlsx도 덮어쓰기</label>
+    </div>
     <button type="button" class="btn-dark-pill w-100" id="btn-hwp" disabled>주보 생성</button>
+    <details class="small text-start mt-2 text-muted">
+      <summary>고급</summary>
+      <label class="form-label small mt-1" for="hwp-engine">생성 방식</label>
+      <select class="form-select form-select-sm" id="hwp-engine">
+        <option value="jubo" selected>기본 (한글 없이 hwpx 직접 생성)</option>
+        <option value="com">예비 (한글 메일머지 · 출력 폴더에 저장)</option>
+      </select>
+    </details>
   </div>
   <div class="action-card disabled" id="card-ppt-day">
     <div class="action-ic"><i class="fa-solid fa-display"></i></div>
