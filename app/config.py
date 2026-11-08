@@ -24,7 +24,12 @@ class Settings(BaseSettings):
     forwarded_allow_ips: str = "127.0.0.1"
 
     admin_username: str = "admin"
+    # 이 PC(127.0.0.1)에서 직접 접속하면 로그인 없이 관리자로 처리 — 프록시 경유 접속은 제외
+    auto_login_local: bool = True
     cookie_secure: bool = False
+
+    siiru_api_base: str = "https://www.newpeoplech.com"
+    siiru_api_key: str = ""
 
     @property
     def hwp_template_path(self) -> Path:

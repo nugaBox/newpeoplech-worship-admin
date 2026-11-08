@@ -10,7 +10,13 @@ app/data/launcher.log
 app/data/test_report.json
 app/data/integration_test_report.json
 app/data/output/
+app/data/photo_thumbs/
 app/data/worship.db
 *.log
 .pytest_cache/
 .mypy_cache/
+app/data/*.bak*
+app/data/profile/
+# 개역개정 본문 — 저작권: 공개 저장소에 올리지 않음 (AGENTS.md §3)
+docs/bible_nkrv.csv
+docs/bible_nkrv.xlsx

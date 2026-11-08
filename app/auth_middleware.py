@@ -9,10 +9,13 @@ from starlette.responses import JSONResponse, RedirectResponse, Response
 from app.auth_service import (
     SESSION_COOKIE,
     delete_session,
+    get_admin_display_name,
     get_session_user,
+    is_local_direct_request,
     is_password_configured,
     purge_expired_sessions,
 )
+from app.config import settings
 
 _PUBLIC_EXACT = {
     "/login",
@@ -57,8 +60,12 @@ class AuthMiddleware(BaseHTTPMiddleware):
             token = None
 
         username = get_session_user(token) if password_ready else None
+        if not username and settings.auto_login_local and is_local_direct_request(request):
+            username = settings.admin_username
+            request.state.auto_login = True
         if username:
             request.state.user = username
+            request.state.display_name = get_admin_display_name(username)
 
         if _is_public(path):
             return await call_next(request)
