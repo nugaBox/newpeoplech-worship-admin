@@ -27,16 +27,29 @@ def is_process_running(exe_name: str) -> bool:
     return False
 
 
-def _win_start_command(exe_path: Path, args: list[str]) -> str:
-    """cmd의 start로 실행할 명령줄. 경로에 공백이 있어도 되게 따옴표로 감싼다."""
-    quoted_args = "".join(f' "{a}"' for a in args)
-    return f'cmd.exe /d /c start "" /D "{exe_path.parent}" "{exe_path}"{quoted_args}'
+# 중계 프로세스: 대상을 분리 실행하고 바로 끝난다. 셸을 거치지 않아 경로의 %, &, ^ 가 해석되지 않는다.
+_RELAY_CODE = """
+import subprocess, sys
+cwd, exe, *args = sys.argv[1:]
+flags = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+kw = dict(cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
+try:
+    try:
+        subprocess.Popen([exe, *args], creationflags=flags | subprocess.CREATE_BREAKAWAY_FROM_JOB, **kw)
+    except PermissionError:
+        subprocess.Popen([exe, *args], creationflags=flags, **kw)
+except Exception as exc:
+    sys.stderr.buffer.write(str(exc).encode("utf-8"))
+    sys.exit(1)
+"""
+
+RELAY_TIMEOUT_SEC = 10
 
 
 def launch_detached(exe_path: Path, args: list[str] | None = None) -> None:
     """서버 프로세스 트리 밖에서 실행. cwd는 실행파일 폴더 (OBS는 작업 폴더가 맞아야 뜬다).
 
-    Windows: cmd /c start 로 띄우고 cmd는 곧바로 끝나므로 부모 연결이 끊긴다.
+    Windows: 짧게 떴다 끝나는 중계 python이 대상을 띄우므로 부모 연결이 끊긴다.
     개발모드 재시작의 taskkill /T(트리 종료)에 OBS·Snaz가 휩쓸리지 않게 하기 위함.
     """
     args = args or []
@@ -52,27 +65,35 @@ def launch_detached(exe_path: Path, args: list[str] | None = None) -> None:
         )
         return
 
-    command = _win_start_command(exe_path, args)
+    command = [sys.executable, "-I", "-c", _RELAY_CODE, str(exe_path.parent), str(exe_path), *args]
     base_flags = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
     common: dict[str, object] = {
-        "cwd": str(exe_path.parent),
         "stdin": subprocess.DEVNULL,
         "stdout": subprocess.DEVNULL,
-        "stderr": subprocess.DEVNULL,
+        "stderr": subprocess.PIPE,
         "close_fds": True,
     }
     try:
         # 서버가 Job 개체 안에 있어도 함께 종료되지 않게 Job에서도 분리
-        proc = subprocess.Popen(command, creationflags=base_flags | subprocess.CREATE_BREAKAWAY_FROM_JOB, **common)
+        relay = subprocess.Popen(command, creationflags=base_flags | subprocess.CREATE_BREAKAWAY_FROM_JOB, **common)  # noqa: S603
     except OSError:
         # Job이 분리를 허용하지 않으면 분리 없이 실행
-        proc = subprocess.Popen(command, creationflags=base_flags, **common)
+        relay = subprocess.Popen(command, creationflags=base_flags, **common)  # noqa: S603
     try:
-        proc.wait(timeout=10)
-    except subprocess.TimeoutExpired:
-        logger.warning("실행 중계 cmd가 10초 안에 끝나지 않았습니다: %s", exe_path)
-    if proc.returncode not in (0, None):
-        raise OSError(f"실행 명령이 실패했습니다 (코드 {proc.returncode}): {exe_path}")
+        _, err = relay.communicate(timeout=RELAY_TIMEOUT_SEC)
+    except subprocess.TimeoutExpired as exc:
+        # venv python.exe는 실제 python을 자식으로 띄우므로 중계 트리 전체를 정리
+        try:
+            for child in psutil.Process(relay.pid).children(recursive=True):
+                child.kill()
+        except psutil.Error:
+            pass
+        relay.kill()
+        relay.communicate()
+        raise OSError(f"실행 중계 프로세스가 {RELAY_TIMEOUT_SEC}초 안에 끝나지 않았습니다: {exe_path}") from exc
+    if relay.returncode != 0:
+        detail = (err or b"").decode("utf-8", errors="replace").strip() or f"코드 {relay.returncode}"
+        raise OSError(f"실행 명령이 실패했습니다 ({detail}): {exe_path}")
 
 
 def run_program(
