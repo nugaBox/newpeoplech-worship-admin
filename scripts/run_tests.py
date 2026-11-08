@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -14,6 +15,14 @@ sys.path.insert(0, str(ROOT))
 
 from app.config import settings  # noqa: E402
 from app.engines.file_matcher import find_hymn_file, find_responsive_file  # noqa: E402
+from app.engines.scripture import (  # noqa: E402
+    build_slides,
+    get_loaded_verse_count,
+    load_bible_index,
+    lookup_verses,
+    parse_reference,
+)
+from app.path_settings import get_resolved_path  # noqa: E402
 
 
 @dataclass
@@ -93,6 +102,42 @@ def test_section_config(report: TestReport) -> None:
     report.add("sunday_day.json 구역 정의", len(sections) == 8, f"{len(sections)}개 구역")
 
 
+def test_scripture(report: TestReport) -> None:
+    csv_path = get_resolved_path("bible_nkrv_csv")
+    if not csv_path.is_file():
+        report.add("성경 CSV", False, str(csv_path))
+        return
+
+    try:
+        count = load_bible_index(csv_path)
+        report.add("성경 CSV 로드", count > 30000, f"{count}절")
+    except Exception as exc:
+        report.add("성경 CSV 로드", False, str(exc))
+        return
+
+    try:
+        verses = lookup_verses("시 1:1")
+        ok = len(verses) == 1 and "복 있는 사람" in verses[0].text
+        report.add("성경 조회 시 1:1", ok, verses[0].text[:40])
+    except Exception as exc:
+        report.add("성경 조회 시 1:1", False, str(exc))
+
+    try:
+        parsed = parse_reference("시편 1:1-3")
+        ok = parsed.verse_start == 1 and parsed.verse_end == 3
+        report.add("성경 참조 파싱 시편 1:1-3", ok, f"{parsed.verse_start}~{parsed.verse_end}")
+    except Exception as exc:
+        report.add("성경 참조 파싱 시편 1:1-3", False, str(exc))
+
+    try:
+        slides = build_slides("시 1:1-6")
+        report.add("성경 슬라이드 분할", len(slides) == 2, f"{len(slides)}장")
+    except Exception as exc:
+        report.add("성경 슬라이드 분할", False, str(exc))
+
+    report.add("성경 로드 상태", get_loaded_verse_count() > 0, f"{get_loaded_verse_count()}절")
+
+
 def test_api(base_url: str, report: TestReport) -> None:
     def get(path: str) -> tuple[int, dict | str]:
         req = urllib.request.Request(base_url + path)
@@ -159,6 +204,20 @@ def test_api(base_url: str, report: TestReport) -> None:
     except Exception as exc:
         report.add("API /api/favorites", False, str(exc))
 
+    try:
+        status, body = get("/api/scripture/status")
+        ok = status == 200 and body.get("loaded") and body.get("verse_count", 0) > 30000
+        report.add("API /api/scripture/status", ok, str(body))
+    except Exception as exc:
+        report.add("API /api/scripture/status", False, str(exc))
+
+    try:
+        status, body = get("/api/scripture?ref=" + urllib.parse.quote("시 1:1"))
+        ok = status == 200 and body.get("verse_start") == 1
+        report.add("API /api/scripture 조회", ok, body.get("reference_label", ""))
+    except Exception as exc:
+        report.add("API /api/scripture 조회", False, str(exc))
+
 
 def test_hwp_install(report: TestReport) -> None:
     hwp = Path(r"C:\Program Files (x86)\HNC\Office 2024\HOffice130\Bin\Hwp.exe")
@@ -174,9 +233,11 @@ def test_com(report: TestReport) -> None:
     report.add("pywin32 설치", True, "")
 
     try:
-        ppt = win32.gencache.EnsureDispatch("PowerPoint.Application")
-        ver = ppt.Version
-        ppt.Quit()
+        from app.engines.ppt_com import acquire_powerpoint, release_powerpoint
+
+        session = acquire_powerpoint()
+        ver = session.app.Version
+        release_powerpoint(session, None)
         report.add("PowerPoint COM", True, f"버전 {ver}")
     except Exception as exc:
         report.add("PowerPoint COM", False, str(exc))
@@ -196,6 +257,7 @@ def main() -> int:
     test_file_matcher(report)
     test_mail_merge_fields(report)
     test_section_config(report)
+    test_scripture(report)
     test_hwp_install(report)
     test_com(report)
     test_api(base_url, report)

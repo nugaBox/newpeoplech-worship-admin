@@ -13,11 +13,12 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 DB_FILE = DATA_DIR / "worship.db"
 
 PathKind = Literal["file", "dir"]
-PathGroup = Literal["document", "quick_start"]
+PathGroup = Literal["document", "quick_start", "photo"]
 
 PATH_GROUP_LABELS: dict[PathGroup, str] = {
     "document": "문서·생성",
     "quick_start": "빠른 시작",
+    "photo": "교회 사진",
 }
 
 
@@ -86,6 +87,30 @@ PATH_DEFINITIONS: dict[str, PathDefinition] = {
         "env_key": "RESPONSIVE_SLIDESHOW_DIR",
         "group": "quick_start",
         "hint": "홈 빠른 시작 · 교독문001_…ppsx",
+    },
+    "bible_nkrv_csv": {
+        "label": "개역개정 성경 CSV",
+        "kind": "file",
+        "default": str(ROOT_DIR / "docs" / "bible_nkrv.csv"),
+        "env_key": "BIBLE_NKRV_CSV",
+        "group": "quick_start",
+        "hint": "교회 보유 성경 본문 데이터",
+    },
+    "scripture_ppt_template": {
+        "label": "성경 슬라이드 PPT 템플릿",
+        "kind": "file",
+        "default": str(ROOT_DIR / "docs" / "성경구절-템플릿.pptx"),
+        "env_key": "SCRIPTURE_PPT_TEMPLATE_PATH",
+        "group": "quick_start",
+        "hint": "고정 · docs/성경구절-템플릿.pptx ({{참조}}/{{본문}})",
+    },
+    "photo_library_dir": {
+        "label": "사진 라이브러리 폴더",
+        "kind": "dir",
+        "default": r"D:\PhotoLibrary",
+        "env_key": "PHOTO_LIBRARY_ROOT",
+        "group": "photo",
+        "hint": "연도\\YYYYMMDD 행사명 · 읽기만 함",
     },
 }
 

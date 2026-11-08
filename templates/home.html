@@ -1,5 +1,9 @@
 {% extends "base_admin.html" %}
 
+{% block head %}
+<script id="scripture-structure-data" type="application/json">{{ scripture_structure_json | safe }}</script>
+{% endblock %}
+
 {% block content %}
 <div class="page-head">
   <div>
@@ -11,40 +15,132 @@
   <div class="card-lite-h">
     <h2><i class="fa-solid fa-bolt me-2"></i>빠른 시작</h2>
   </div>
-  <form class="quick-start-form" id="quick-hymn-form">
-    <label class="quick-start-label" for="quick-hymn-num">찬송가</label>
-    <input
-      type="number"
-      class="form-control quick-start-input"
-      id="quick-hymn-num"
-      min="1"
-      max="645"
-      inputmode="numeric"
-      placeholder="장"
-      autocomplete="off"
-    >
-    <span class="quick-start-suffix">장</span>
-    <button type="submit" class="btn-dark-pill" id="quick-hymn-run">
-      <i class="fa-solid fa-play me-1"></i>실행
-    </button>
-  </form>
-  <form class="quick-start-form quick-start-form-secondary" id="quick-responsive-form">
-    <label class="quick-start-label" for="quick-responsive-num">교독문</label>
-    <input
-      type="number"
-      class="form-control quick-start-input"
-      id="quick-responsive-num"
-      min="1"
-      max="999"
-      inputmode="numeric"
-      placeholder="장"
-      autocomplete="off"
-    >
-    <span class="quick-start-suffix">장</span>
-    <button type="submit" class="btn-dark-pill" id="quick-responsive-run">
-      <i class="fa-solid fa-play me-1"></i>실행
-    </button>
-  </form>
+  <div class="quick-start-grid">
+    <form class="quick-start-form" id="quick-hymn-form">
+      <label class="quick-start-label" for="quick-hymn-num">찬송가</label>
+      <input
+        type="number"
+        class="form-control quick-start-input"
+        id="quick-hymn-num"
+        min="1"
+        max="645"
+        inputmode="numeric"
+        autocomplete="off"
+      >
+      <span class="quick-start-suffix">장</span>
+      <button type="button" class="quick-start-btn-reset" id="quick-hymn-reset" title="초기화" aria-label="초기화">
+        <i class="fa-solid fa-arrow-rotate-left"></i>
+      </button>
+      <button type="submit" class="btn-dark-pill quick-start-btn-output" id="quick-hymn-run">
+        <i class="fa-solid fa-display"></i>화면출력
+      </button>
+    </form>
+    <form class="quick-start-form" id="quick-responsive-form">
+      <label class="quick-start-label" for="quick-responsive-num">교독문</label>
+      <input
+        type="number"
+        class="form-control quick-start-input"
+        id="quick-responsive-num"
+        min="1"
+        max="999"
+        inputmode="numeric"
+        autocomplete="off"
+      >
+      <span class="quick-start-suffix">장</span>
+      <button type="button" class="quick-start-btn-reset" id="quick-responsive-reset" title="초기화" aria-label="초기화">
+        <i class="fa-solid fa-arrow-rotate-left"></i>
+      </button>
+      <button type="submit" class="btn-dark-pill quick-start-btn-output" id="quick-responsive-run">
+        <i class="fa-solid fa-display"></i>화면출력
+      </button>
+    </form>
+    <form class="quick-start-form quick-start-form-scripture" id="quick-scripture-form">
+      <label class="quick-start-label" for="quick-scripture-book">성경본문</label>
+      <select class="form-select quick-start-select" id="quick-scripture-book">
+        <option value="" disabled selected hidden>성경</option>
+        <option value="__ot__" disabled>--구약--</option>
+        <option value="창">창세기</option>
+        <option value="출">출애굽기</option>
+        <option value="레">레위기</option>
+        <option value="민">민수기</option>
+        <option value="신">신명기</option>
+        <option value="수">여호수아</option>
+        <option value="삿">사사기</option>
+        <option value="룻">룻기</option>
+        <option value="삼상">사무엘상</option>
+        <option value="삼하">사무엘하</option>
+        <option value="왕상">열왕기상</option>
+        <option value="왕하">열왕기하</option>
+        <option value="대상">역대상</option>
+        <option value="대하">역대하</option>
+        <option value="스">에스라</option>
+        <option value="느">느헤미야</option>
+        <option value="에">에스더</option>
+        <option value="욥">욥기</option>
+        <option value="시">시편</option>
+        <option value="잠">잠언</option>
+        <option value="전">전도서</option>
+        <option value="아">아가</option>
+        <option value="사">이사야</option>
+        <option value="렘">예레미야</option>
+        <option value="애">예레미야애가</option>
+        <option value="겔">에스겔</option>
+        <option value="단">다니엘</option>
+        <option value="호">호세아</option>
+        <option value="욜">요엘</option>
+        <option value="암">아모스</option>
+        <option value="옵">오바댜</option>
+        <option value="욘">요나</option>
+        <option value="미">미가</option>
+        <option value="나">나훔</option>
+        <option value="합">하박국</option>
+        <option value="습">스바냐</option>
+        <option value="학">학개</option>
+        <option value="슥">스가랴</option>
+        <option value="말">말라기</option>
+        <option value="__nt__" disabled>--신약--</option>
+        <option value="마">마태복음</option>
+        <option value="막">마가복음</option>
+        <option value="눅">누가복음</option>
+        <option value="요">요한복음</option>
+        <option value="행">사도행전</option>
+        <option value="롬">로마서</option>
+        <option value="고전">고린도전서</option>
+        <option value="고후">고린도후서</option>
+        <option value="갈">갈라디아서</option>
+        <option value="엡">에베소서</option>
+        <option value="빌">빌립보서</option>
+        <option value="골">골로새서</option>
+        <option value="살전">데살로니가전서</option>
+        <option value="살후">데살로니가후서</option>
+        <option value="딤전">디모데전서</option>
+        <option value="딤후">디모데후서</option>
+        <option value="딛">디도서</option>
+        <option value="몬">빌레몬서</option>
+        <option value="히">히브리서</option>
+        <option value="약">야고보서</option>
+        <option value="벧전">베드로전서</option>
+        <option value="벧후">베드로후서</option>
+        <option value="요일">요한일서</option>
+        <option value="요이">요한이서</option>
+        <option value="요삼">요한삼서</option>
+        <option value="유">유다서</option>
+        <option value="계">요한계시록</option>
+      </select>
+      <select class="form-select quick-start-select quick-start-select-verse" id="quick-scripture-chapter" disabled>
+        <option value="" disabled selected hidden>장</option>
+      </select>
+      <select class="form-select quick-start-select quick-start-select-verse" id="quick-scripture-verse" disabled>
+        <option value="" disabled selected hidden>절</option>
+      </select>
+      <button type="button" class="quick-start-btn-reset" id="quick-scripture-reset" title="초기화" aria-label="초기화">
+        <i class="fa-solid fa-arrow-rotate-left"></i>
+      </button>
+      <button type="submit" class="btn-dark-pill quick-start-btn-output" id="quick-scripture-run">
+        <i class="fa-solid fa-display"></i>화면출력
+      </button>
+    </form>
+  </div>
 </section>
 
 <section class="card-lite home-section">
@@ -64,11 +160,8 @@
     </div>
   </div>
 </section>
-
-<div id="home-status" class="small text-muted mt-3"></div>
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/js/toast.js"></script>
 <script src="/static/js/home.js"></script>
 {% endblock %}
