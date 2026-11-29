@@ -106,7 +106,7 @@ def _ads_flag(job: Job, sunday: date) -> list[str]:
     from app.engines import praise_ppt as P
 
     cfg = P.load_config()
-    day = settings.day_ppt_template_path.parent / cfg["day_deck_name"].format(year=sunday.year)
+    day = P.worship_ppt_dir() / cfg["day_deck_name"].format(year=sunday.year)
     got = P.deck_date(day, cfg) if day.exists() else None
     if got == (sunday.year, sunday.month, sunday.day):
         return []

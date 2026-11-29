@@ -58,6 +58,14 @@ class PraiseResult:
     expect: dict[str, Any] = field(default_factory=dict)  # 검증용
 
 
+def worship_ppt_dir() -> Path:
+    """작업 덱이 있는 ■ PPT 폴더. 찬송가 PPT 폴더(■ PPT/찬송가 PPT)의 상위로 정한다.
+    ■ PPT 맨 위에는 작업 덱(주일낮예배·주일찬양예배)만 두고 나머지는 하위 폴더에 둔다."""
+    from app.config import settings
+
+    return Path(settings.hymn_ppt_dir).parent
+
+
 def load_config() -> dict[str, Any]:
     return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
 

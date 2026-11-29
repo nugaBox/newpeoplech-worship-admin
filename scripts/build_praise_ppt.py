@@ -104,7 +104,7 @@ def main() -> None:
     sunday = date.fromisoformat(args.date) if args.date else this_sunday(date.today())
     want = korean_date(sunday)
     cfg = P.load_config()
-    ppt_dir = settings.day_ppt_template_path.parent
+    ppt_dir = P.worship_ppt_dir()
     deck = ppt_dir / cfg["deck_name"].format(year=sunday.year)
     prev_year = ppt_dir / cfg["deck_name"].format(year=sunday.year - 1)
     base = Path(args.base) if args.base else (deck if deck.exists() else prev_year)
