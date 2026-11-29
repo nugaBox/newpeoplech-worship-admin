@@ -26,14 +26,18 @@ claude.ai의 `jubo-finalize` 스킬(클라우드 스킬)에 아래 내용을 추
 # device_bash — jubo_work/에서. KEYFILE은 stage한 worship_api_key 경로
 umask 077; H=$(mktemp); printf 'X-Worship-Api-Key: %s\n' "$(tr -d '\r\n' < "$KEYFILE")" > "$H"
 API=https://worship.newpeoplech.com/api/automation
+# 요청 본문은 파이썬으로 UTF-8 파일에 쓴다(한글을 --data 인자로 넘기면 깨질 수 있음).
 # 날짜는 1단계에서 얻은 주보 날짜(YYYY-MM-DD). 소제목이 없으면 "outline" 키를 뺀다.
-curl -sS -H @"$H" -H 'Content-Type: application/json' -X POST "$API/weekly-draft" \
-  --data '{"date":"2026-11-29","outline":["소제목1","소제목2"]}' | tee draft.json
-JOB=$(python3 -c 'import json;print(json.load(open("draft.json"))["job_id"])')
-for i in $(seq 1 40); do                       # 최대 약 13분
+python3 -c 'import json; json.dump({"date": "2026-11-29", "outline": ["소제목1", "소제목2"]},
+  open("body.json", "w", encoding="utf-8"), ensure_ascii=False)'
+curl -sS -H @"$H" -H 'Content-Type: application/json; charset=utf-8' -X POST "$API/weekly-draft" \
+  --data-binary @body.json -o draft.json -w '%{http_code}\n'
+JOB=$(python3 -c 'import json;print(json.load(open("draft.json")).get("job_id",""))')
+[ -z "$JOB" ] && { cat draft.json; rm -f "$H"; exit 1; }   # 401·409·422 등 — 내용을 보고하고 멈춤
+for i in $(seq 1 40); do                       # 최대 약 13분 (보통 1분 안팎)
   curl -sS -H @"$H" "$API/jobs/$JOB" > job.json
-  S=$(python3 -c 'import json;print(json.load(open("job.json"))["status"])')
-  [ "$S" = done ] || [ "$S" = failed ] && break; sleep 20
+  S=$(python3 -c 'import json;print(json.load(open("job.json")).get("status","?"))')
+  [ "$S" = running ] || [ "$S" = queued ] || break; sleep 20
 done
 python3 - <<'EOF'
 import json; j = json.load(open("job.json"))
