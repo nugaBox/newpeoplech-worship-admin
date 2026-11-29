@@ -21,3 +21,5 @@ app/data/profile/
 docs/bible_nkrv.csv
 docs/bible_nkrv.xlsx
 app/data/dashboard-browser/
+# 예배 목차 — 교인 이름·광고가 들어가는 운영 데이터 (공개 저장소)
+app/data/outlines.json
