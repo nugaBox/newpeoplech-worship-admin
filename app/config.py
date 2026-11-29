@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     siiru_api_base: str = "https://www.newpeoplech.com"
     siiru_api_key: str = ""
 
+    # 외부(맥·휴대폰 Claude)에서 /api/automation/* 만 부를 수 있는 키. 헤더 X-Worship-Api-Key.
+    automation_api_key: str = ""
+
     # 예배 대시보드 창 (/dashboard) — Chrome --app 창 위치·크기
     # 모니터: "1280x1024"(해상도 일치) / "primary" / "1"·"DISPLAY1"(장치 번호)
     dashboard_monitor: str = "1280x1024"

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hmac
+
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.requests import Request
 from starlette.responses import JSONResponse, RedirectResponse, Response
@@ -37,6 +39,23 @@ def _is_auth_public(path: str) -> bool:
     return is_password_configured()
 
 
+AUTOMATION_PREFIX = "/api/automation/"
+AUTOMATION_HEADER = "X-Worship-Api-Key"
+
+
+def _check_automation_key(request: Request) -> Response | None:
+    """/api/automation/* 은 세션 대신 API 키로만 연다. 이 PC 직접 접속(자동 로그인)은 키 없이 허용."""
+    if settings.auto_login_local and is_local_direct_request(request):
+        return None
+    expected = settings.automation_api_key
+    if not expected:
+        return JSONResponse(status_code=503, content={"detail": "자동화 API 키가 설정되지 않았습니다(.env AUTOMATION_API_KEY)."})
+    given = request.headers.get(AUTOMATION_HEADER, "")
+    if not given or not hmac.compare_digest(given.encode(), expected.encode()):
+        return JSONResponse(status_code=401, content={"detail": f"{AUTOMATION_HEADER} 헤더의 키가 없거나 맞지 않습니다."})
+    return None
+
+
 def _is_public(path: str) -> bool:
     if path in _PUBLIC_EXACT:
         return True
@@ -52,6 +71,12 @@ class AuthMiddleware(BaseHTTPMiddleware):
         purge_expired_sessions()
 
         path = request.url.path
+        if path.startswith(AUTOMATION_PREFIX):
+            denied = _check_automation_key(request)
+            if denied is not None:
+                return denied
+            request.state.user = "automation"
+            return await call_next(request)
         token = request.cookies.get(SESSION_COOKIE)
         password_ready = is_password_configured()
 

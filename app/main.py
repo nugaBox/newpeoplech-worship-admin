@@ -15,7 +15,7 @@ from app.auth_middleware import AuthMiddleware
 from app.auth_service import ensure_db, get_profile_image_url, is_password_configured
 from app.config import settings as app_settings
 from app.logging_setup import setup_logging
-from app.routers import auth, broadcast, bulletin, favorites, outlines, photos, quick_start, scripture, server, settings, system
+from app.routers import automation, auth, broadcast, bulletin, favorites, outlines, photos, quick_start, scripture, server, settings, system
 from app.server_control import mark_server_started
 from app.bible_metadata import ensure_bible_metadata_ready, get_all_structure, sync_bible_metadata_from_csv
 from app.engines.scripture import ScriptureError, load_bible_index
@@ -58,6 +58,7 @@ if app_settings.trust_proxy_headers:
 app.add_middleware(AuthMiddleware)
 
 app.include_router(auth.router)
+app.include_router(automation.router)
 app.include_router(bulletin.router)
 app.include_router(settings.router)
 app.include_router(server.router)
