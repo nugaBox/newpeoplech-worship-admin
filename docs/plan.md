@@ -75,13 +75,15 @@
 - [ ] S-1. (보안, 기존 문제) `/api/favorites/open`이 로그인한 클라이언트가 보낸 임의 경로를 `os.startfile`로 연다. 즐겨찾기 id나 허용 루트 안의 경로만 열도록 제한한다. 외부 도메인으로 로그인하면 서버 PC에서 임의 실행이 가능하다.
 - [ ] W-10b. ⚠️ **낮예배 템플릿 `주일낮예배-2026-템플릿.pptx`에 `[[마커]]` 슬라이드가 하나도 없다.** `{{...}}` 텍스트 자리표시만 있다. 이대로 생성하면 찬송가·교독문·성경봉독·업로드 구역이 모두 건너뛰어진다. 템플릿에 마커 슬라이드를 넣어야 한다. (2026-11-08 분석, `docs/praise-order-proposal.md`)
 - 🟢 W-11. 찬양예배 구역 순서를 정한다(2026-11-29 사용자 확정, `sunday_praise.json`). 순서안 작성 완료, 사용자 확인 대기: `docs/praise-order-proposal.md` `■ PPT/주일찬양예배-2026.pptx`를 분석해 순서안을 만들고 → 사용자가 확인한다. (2-1)
-- 🟢 W-12. 찬양예배 PPT: 템플릿 대신 작업 덱의 PPT 구역을 이름으로 바꾸는 엔진 `app/engines/praise_ppt.py`, `sunday_praise.json`, `scripts/build_praise_ppt.py`(초안→zip 검증→작업 덱 덮어쓰기·`예배 PPT/주일찬양예배-YYYYMMDD.pptx` 복사본), 로컬 스킬 `worship-praise-ppt`. (2-2 ~ 2-4)
+- 🟢 W-12. 예배 PPT 엔진 `app/engines/worship_ppt.py`(구 praise_ppt): 작업 덱의 PPT 구역을 이름으로 찾아 이번 주 목차 값으로 바꾼다. 덱 종류 설정 `section_config/deck_sunday_day·deck_feast_day·deck_sunday_praise·deck_devotion.json`, 스크립트 `scripts/build_worship_ppt.py`(초안→zip 검증→덱 저장·`예배 PPT` 복사본), 로컬 스킬 `worship-ppt`. (2-2 ~ 2-4)
 - 🟢 W-12a. 외부 자동화 API `/api/automation/weekly-draft`·`jobs/{id}`·`preview` — `X-Worship-Api-Key`(.env `AUTOMATION_API_KEY`)로만 열림, 별도 프로세스로 목차 올리기→찬양예배 초안. jubo-finalize에 붙일 단계는 `docs/jubo-finalize-ppt-step.md`(claude.ai에서 사용자가 반영).
-- [ ] W-12b. `참조` 구역(설교 참조구절): 원고에서 뽑은 참조구절로 구절마다 한 장씩 채운다(사용자 방향 2026-11-29). 구현 예정.
+- 🟢 W-12b. `참조` 구역: 참조구절마다 한 장(교회 개역개정 CSV 조회, 저장 안 함). `책 N장 M절 :: 인용 부분`이면 원고 인용만 보인다. 자동 번호면 앞의 같은 절 번호는 뺀다.
 - 🟢 W-12c. 설교 원고 API `sermons/search`·`prepare`(D:\설교 영상\YYYY\YYYYMMDD에 hwpx·_원본, hwp는 한글 변환)·`file` GET/PUT. 설계: `docs/jubo-finalize-update-prompt.md`. (`scripts/test_sermon_files.py` 통과)
 - 🟢 W-12f. 설교 원고 색인 `app/engines/sermon_index.py`: 원고 폴더의 모든 .hwp/.hwpx 첫머리(.hwp는 PrvText, 없으면 BodyText — 한글 COM 없음)에서 제목·본문(권·장·절)을 뽑아 worship.db `sermon_index`에 둔다(원고 텍스트는 저장 안 함). 서버 안에서 10분마다(.env `SERMON_INDEX_INTERVAL_MINUTES`) 바뀐 파일만 다시 읽는다. API `sermons/library?q=&ref=&folder=`·`library/status`·`library/refresh`. `sermons/search` 후보가 문서 제목·본문으로도 점수를 받고 `doc_title`·`doc_reference`를 돌려준다. 1,923건 중 본문 1,593건, 못 읽음 4건(한글 97 이전 형식). (`scripts/test_sermon_index.py` 통과)
-- [ ] W-12d. ❓ 주일낮예배 PPT를 찬양예배와 같은 구역 방식으로(묵상기원·대표기도·영광찬송·광고 규칙 사용자 확인 필요). `weekly-draft`에 services·outline_day·references_* 확장.
+- 🟢 W-12d. 주일낮·절기·헌신예배도 같은 엔진. 예배명(`R_A_예배명`·`R_B_예배명`)으로 `예배 PPT\절기예배`·`헌신예배` 덱을 고르고 제자리 저장+날짜 복사본. 낮예배 규칙: 묵상기원·광고·생일·영광찬송은 그대로, 교독문은 본문 제목 우선(번호 불일치 경고), 대표기도는 이름 맞는 슬라이드만 보임(목양기도 주 처리), 봉헌은 라벨 유지, 설교목차 글자 번호("1. ") 유지.
 - 🟢 W-12e. ■ PPT 맨 위에는 작업 덱 2개만 둔다. 지난 덱은 `예배 PPT/`, 템플릿은 `예배 PPT/_보관/`. 코드는 ■ PPT 위치를 찬송가 PPT 폴더의 상위로 찾는다.
+- 🟢 W-12g. 자동화 API 확장: `services`·`outline_day/praise`·`references_day/praise`, `dry_run`(초안만), `ads` 기본 `skip`(낮예배 광고는 사람이 만든 뒤 `services=["praise"], ads="require"`로 맞춤), 422 한국어. jubo-finalize에 붙일 프롬프트 `docs/jubo-finalize-update-prompt.md`(사용자가 claude.ai에서 반영).
+- 🟢 W-12h. 11/29(1307호) 재현 시험: 낮(2025 덱 출발)·찬양(11/22 덱 출발) 자동 구역 17개가 사람이 만든 덱과 글자·그림 일치, 외부 주소 API 흐름(1차→원고 검색·준비→2차, dry_run)도 일치. 실제 덱·D: 원고 무변경.
   - 2026-11-29 1307호 덱을 1회용 스크립트로 만들며 확인한 것(사용자 확정): 찬송 칸 1번째=여는 찬송, 2번째=마침 찬송(둘 다 제목 슬라이드 포함, 각각 PPT 구역 `찬송1`·`찬송2` 안에), 광고는 낮예배 덱의 '주님의 이름으로 축복합니다'+그림 슬라이드를 그대로, 마침은 축도(주기도·축복송 숨김), 설교 목차는 소제목 수만큼 슬라이드를 만들고 n번째 슬라이드에서 n번째 소제목을 강조(구역 `설교목차`). 구현 시 주의: COM이 도형 이름을 한국어/영어(`제목`/`Title`)로 섞어 돌려준다, 본문·목차는 자동 번호라 절 번호는 `Bullet.StartValue`로 맞춰야 한다, 문단 교체는 문단 끝 표시를 남기고 글자만 바꿔야 한다. 덱에 PPT 구역(섹션)이 있어 기존 슬라이드를 먼저 지우면 빈 구역 앞 구역으로 들어가므로, 기존 구간 마지막 뒤에 먼저 넣고 나서 지운다.
 
 ### 2-C. 한 번에 만들기
@@ -224,3 +226,4 @@
 - 2026-11-29: 찬양예배 PPT 엔진·스크립트·로컬 스킬, 외부 자동화 API(키 인증) — W-11·W-12·W-12a 🟢. 11/22 덱 기준 모의 실행, 외부 주소 경유 실제 실행 검증 통과(60장). 참조 구역 규칙 W-12b 추가. 요청 본문은 UTF-8 파일로 보내도록 문서 수정.
 - 2026-11-29: ■ PPT 정리(지난 덱→예배 PPT, 템플릿→예배 PPT/_보관, 템플릿 경로 설정 변경), ■ PPT 위치를 찬송가 폴더 기준으로 — W-12e 🟢. 설교 원고 연동 설계·jubo-finalize 프롬프트 초안(W-12b~d).
 - 2026-11-30: 설교 원고 API(W-12c 🟢)와 원고 색인·검색 API(W-12f 🟢) — 첫머리 제목·본문 색인, 10분 주기 자동 갱신, 주보 원고 후보에 문서 제목·본문 반영. 의존성 olefile 추가.
+- 2026-11-30: 예배 PPT 엔진 통일(낮·절기·찬양·헌신)·참조 구역·독립 검증 버그 7건 수정 — W-12·W-12b·W-12d 🟢. 자동화 API dry_run·광고 기본 skip — W-12g 🟢. 11/29 정답 덱 재현 시험 — W-12h 🟢. 목차 번호 판단(본보기만 번호 없는 덱)·참조 인용 글·중복 절 번호 수정.

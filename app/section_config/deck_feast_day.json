@@ -1,0 +1,36 @@
+{
+  "kind": "feast_day",
+  "name": "절기예배",
+  "_comment": "절기예배(낮예배 자리). R_A_예배명에 keywords의 낱말이 있으면 folder에서 '<접두사>-YYYY.pptx'(연도 최대, 구역 있는 덱)를 골라 제자리에서 덮어쓰고 '<접두사>-YYYYMMDD.pptx' 복사본을 남긴다. 덱마다 구역 이름이 달라 후보 목록으로 찾고, 없는 구역은 경고 후 건너뛴다.",
+  "folder": "예배 PPT/절기예배",
+  "keywords": {
+    "추수감사": "추수감사절",
+    "종교개혁": "종교개혁기념예배",
+    "성탄": "성탄절",
+    "부활": "부활절",
+    "신년": "신년감사예배",
+    "어린이": "어린이주일예배",
+    "어버이": "어버이주일",
+    "종려": "종려주일",
+    "성령강림": "성령강림절",
+    "고난": "고난주간",
+    "이단": "이단경계주일"
+  },
+  "date_field": "F_날짜",
+  "verses_per_slide": 2,
+  "notes": ["광고는 지난번 그대로입니다. 절기예배 광고는 직접 만드세요."],
+  "steps": [
+    {"type": "main", "section": "메인", "required": false},
+    {"type": "hymn", "section": "경배찬송", "field": "R_A_경배찬송", "index": 0},
+    {"type": "responsive", "section": "교독문", "number_field": "R_A_교독문번호", "title_field": "R_A_교독문본문"},
+    {"type": "hymn", "section": "찬송2", "field": "R_A_찬송1", "index": 0},
+    {"type": "prayer", "mode": "select", "section": "대표기도", "kind_field": "R_A_기도구분", "field": "R_A_기도자"},
+    {"type": "sermon", "reading_section": ["성경봉독/설교", "성경봉독"], "title_section": ["성경봉독/설교", "설교"],
+     "reference_field": "R_A_본문", "page_field": "R_A_본문페이지", "title_field": "R_A_설교제목",
+     "leader_field": "R_A_설교자", "series_field": "R_A_강해표시", "series_mode": "subtitle", "title_line_chars": 11},
+    {"type": "outline", "section": ["설교목차", "성경봉독/설교", "설교"], "title_field": "R_A_설교제목", "series_field": "R_A_강해표시"},
+    {"type": "references", "section": "참조"},
+    {"type": "hymn", "section": "봉헌", "field": "R_A_봉헌찬송", "index": 0},
+    {"type": "glory_check", "section": "영광찬송", "field": "R_A_영광찬송"}
+  ]
+}

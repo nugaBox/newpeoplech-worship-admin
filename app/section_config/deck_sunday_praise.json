@@ -1,0 +1,22 @@
+{
+  "kind": "sunday_praise",
+  "name": "주일찬양예배",
+  "_comment": "주일찬양예배 작업 덱(■ PPT/주일찬양예배-YYYY.pptx). 2026-11-29 사용자 확정 규칙 + 참조. 실행은 아래 단계부터.",
+  "deck_name": "주일찬양예배-{year}.pptx",
+  "archive_dir": "예배 PPT",
+  "archive_name": "주일찬양예배-{yyyymmdd}.pptx",
+  "date_field": "F_날짜",
+  "verses_per_slide": 2,
+  "steps": [
+    {"type": "main", "section": "메인", "required": true},
+    {"type": "hymn", "section": "찬송1", "field": "R_B_찬송", "index": 0},
+    {"type": "prayer", "mode": "rename", "section": "대표기도", "field": "R_B_기도자"},
+    {"type": "sermon", "reading_section": "성경봉독/설교", "title_section": "성경봉독/설교",
+     "reference_field": "R_B_본문", "page_field": "R_B_본문페이지", "title_field": "R_B_설교제목",
+     "leader_field": "R_B_인도자", "series_field": "R_B_강해표시", "series_mode": "warn", "title_line_chars": 10},
+    {"type": "outline", "section": "설교목차", "title_field": "R_B_설교제목", "series_field": "R_B_강해표시"},
+    {"type": "references", "section": "참조"},
+    {"type": "ads", "section": "광고", "day_section": "광고"},
+    {"type": "hymn", "section": "찬송2", "field": "R_B_찬송", "index": "last", "min_count": 2}
+  ]
+}

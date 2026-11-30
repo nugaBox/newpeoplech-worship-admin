@@ -1,0 +1,21 @@
+{
+  "kind": "devotion",
+  "name": "헌신예배",
+  "_comment": "헌신예배(찬양예배 자리). R_B_예배명 '<단체명> 헌신예배'면 folder에서 '<단체명>-YYYY.pptx'(연도 최대, 구역 있는 덱)를 골라 제자리에서 덮어쓰고 '<단체명>-YYYYMMDD.pptx' 복사본을 남긴다. 봉헌감사기도 구역은 그대로 둔다. 찬송2는 R_B_찬송이 3곡 이상일 때만 마지막 곡으로 바꾼다.",
+  "folder": "예배 PPT/헌신예배",
+  "date_field": "F_날짜",
+  "verses_per_slide": 2,
+  "steps": [
+    {"type": "main", "section": "메인", "required": false},
+    {"type": "hymn", "section": "찬송1", "field": "R_B_찬송", "index": 0},
+    {"type": "prayer", "mode": "rename", "section": "대표기도", "field": "R_B_기도자"},
+    {"type": "hymn", "section": "봉헌찬송", "field": "R_B_찬송", "index": 1},
+    {"type": "sermon", "reading_section": "성경봉독/설교", "title_section": "성경봉독/설교",
+     "reference_field": "R_B_본문", "page_field": "R_B_본문페이지", "title_field": "R_B_설교제목",
+     "leader_field": "R_B_인도자", "series_field": "R_B_강해표시", "series_mode": "warn", "title_line_chars": 10},
+    {"type": "outline", "section": ["설교목차", "성경봉독/설교"], "title_field": "R_B_설교제목", "series_field": "R_B_강해표시"},
+    {"type": "references", "section": "참조"},
+    {"type": "ads", "section": "광고", "day_section": "광고"},
+    {"type": "hymn", "section": "찬송2", "field": "R_B_찬송", "index": "last", "min_count": 3}
+  ]
+}

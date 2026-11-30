@@ -1,0 +1,25 @@
+{
+  "kind": "sunday_day",
+  "name": "주일낮예배",
+  "_comment": "주일낮예배 작업 덱(■ PPT/주일낮예배-YYYY.pptx)을 PPT 구역 이름으로 찾아 단계 순서대로 바꾼다(실행은 아래 단계부터). 구역 이름은 정확히 같거나 '이름(…)' 꼴이면 맞는다. 없는 구역은 경고 후 건너뛴다.",
+  "deck_name": "주일낮예배-{year}.pptx",
+  "archive_dir": "예배 PPT",
+  "archive_name": "주일낮예배-{yyyymmdd}.pptx",
+  "date_field": "F_날짜",
+  "verses_per_slide": 2,
+  "notes": ["광고는 지난주 그대로입니다. 낮예배 광고는 직접 만드세요."],
+  "steps": [
+    {"type": "main", "section": "메인", "required": true},
+    {"type": "hymn", "section": "경배찬송", "field": "R_A_경배찬송", "index": 0},
+    {"type": "responsive", "section": "교독문", "number_field": "R_A_교독문번호", "title_field": "R_A_교독문본문"},
+    {"type": "hymn", "section": "찬송2", "field": "R_A_찬송1", "index": 0},
+    {"type": "prayer", "mode": "select", "section": "대표기도", "kind_field": "R_A_기도구분", "field": "R_A_기도자"},
+    {"type": "sermon", "reading_section": "성경봉독", "title_section": "설교",
+     "reference_field": "R_A_본문", "page_field": "R_A_본문페이지", "title_field": "R_A_설교제목",
+     "leader_field": "R_A_설교자", "series_field": "R_A_강해표시", "series_mode": "subtitle", "title_line_chars": 11},
+    {"type": "outline", "section": "설교목차", "title_field": "R_A_설교제목", "series_field": "R_A_강해표시", "numbering": "literal"},
+    {"type": "references", "section": "참조"},
+    {"type": "hymn", "section": "봉헌", "field": "R_A_봉헌찬송", "index": 0},
+    {"type": "glory_check", "section": "영광찬송", "field": "R_A_영광찬송"}
+  ]
+}
