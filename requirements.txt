@@ -15,3 +15,6 @@ pywin32>=306; sys_platform == "win32"
 lxml>=5.2.0
 openpyxl>=3.1.2
 pypdf>=4.2.0
+
+# 설교 원고 색인 — .hwp(OLE) 첫머리 텍스트 읽기
+olefile>=0.47

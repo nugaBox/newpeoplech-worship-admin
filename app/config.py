@@ -34,6 +34,16 @@ class Settings(BaseSettings):
     # 외부(맥·휴대폰 Claude)에서 /api/automation/* 만 부를 수 있는 키. 헤더 X-Worship-Api-Key.
     automation_api_key: str = ""
 
+    # 설교 원고 자동화(/api/automation/sermons/*) — 원고 원본 루트(UNC). 안 열리면 로컬 동기화 폴더를 쓴다.
+    sermon_source_dir: str = r"\\churchCloud\ARCHIVE\목사님 문서\설교 원고"
+    sermon_source_fallback_dir: str = r"C:\Users\churchCom\Documents\churchCloud\목사님 문서\설교 원고"
+    # 원고 검색에서 뺄 하위 폴더(루트 기준, 쉼표 구분)
+    sermon_exclude_dirs: str = r"_설교원고정리,★원고 타이핑\설교 외 문서"
+    # 그 주 원고 hwpx를 두는 곳: <루트>\YYYY\YYYYMMDD
+    sermon_video_root: str = r"D:\설교 영상"
+    # 원고 색인(문서 첫머리의 제목·본문)을 다시 훑는 주기(분). 0이면 자동으로 훑지 않는다(refresh API로만).
+    sermon_index_interval_minutes: int = 10
+
     # 예배 대시보드 창 (/dashboard) — Chrome --app 창 위치·크기
     # 모니터: "1280x1024"(해상도 일치) / "primary" / "1"·"DISPLAY1"(장치 번호)
     dashboard_monitor: str = "1280x1024"
