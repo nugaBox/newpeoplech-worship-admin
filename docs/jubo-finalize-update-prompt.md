@@ -43,6 +43,19 @@ API 키로 아래 흐름을 그대로 돌려(`dry_run`) 확인했다 — 낮·�
 | `POST /sermons/prepare` | `{date, picks:{day, praise}}` → `{day:{file, original_file, existing, text, notes}, praise:{…}, errors:{}}` |
 | `GET`·`PUT /sermons/file?date=&service=day|praise` | 원고 작업본 hwpx 내려받기·올리기(올리기 전 `_형광펜전백업` 백업, `_원본`은 못 바꿈) |
 
+## 키를 새로 발급하려면 (발급 사이트는 없다)
+
+키는 임의 문자열이고 서버는 `.env`의 `AUTOMATION_API_KEY`와 비교만 한다. 교회 PC에서 한 줄이면 된다.
+
+```
+cd C:\Users\churchCom\Documents\Develop\newpeoplech-worship-admin
+.venv\Scripts\python.exe scripts\rotate_automation_key.py
+```
+
+- 새 키를 `.env`와 `.env`의 `AUTOMATION_KEY_FILES`에 적힌 파일들(맥이 읽는 NAS `…\03 주보\Claude outputs\.secrets\worship_api_key` 포함)에 쓰고 서버를 다시 띄운다. 맥의 스킬은 같은 NAS 파일을 읽으므로 따로 할 일이 없다.
+- 예배·PPT 작업 중에는 `--no-restart`로 하고 나중에 재시작한다(재시작해야 새 키가 적용된다).
+- 키가 유출됐다고 의심되면 바로 실행한다. 키는 화면에 출력되지 않는다.
+
 ## claude.ai에 붙여넣을 프롬프트
 
 claude.ai에서 스킬 편집 대화에 아래를 그대로 보낸다.
