@@ -200,7 +200,8 @@ def read_deck(path: Path) -> tuple[list[ZipSlide], dict[str, list[int]]]:
                 text="".join(re.findall(r"<a:t>([^<]*)</a:t>", x)),
                 hidden='show="0"' in x[:600],
                 media=sorted(hashes), title=title, body=body, units=units,
-                starts=[int(n) for n in re.findall(r'buAutoNum[^>]*startAt="(\d+)"', x)], xml=x))
+                starts=[int(re.search(r'startAt="(\d+)"', t).group(1)) if 'startAt=' in t else 1  # type: ignore[union-attr]
+                        for t in re.findall(r"<a:buAutoNum\b[^>]*>", x)], xml=x))  # startAt 기본값 1은 PowerPoint가 저장하지 않는다
     pos = {sid: i + 1 for i, (sid, _) in enumerate(order)}
     # 구역 목록에 지워진 슬라이드 id가 남아 있는 덱이 있다(PowerPoint는 무시함) — 없는 id는 건너뛴다
     sections = {n: [pos[s] for s in re.findall(r'<p14:sldId id="(\d+)"', b) if s in pos]
