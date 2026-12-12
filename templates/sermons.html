@@ -1,0 +1,49 @@
+{% extends "base_admin.html" %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>설교 원고</h1>
+    <p class="sub">원고 폴더에서 제목이나 성경 본문으로 설교를 찾습니다.</p>
+  </div>
+</div>
+
+<section class="card-lite">
+  <div class="card-lite-h">
+    <h2><i class="fa-solid fa-magnifying-glass"></i>원고 찾기</h2>
+  </div>
+  <form class="sermon-search" id="sermon-form" autocomplete="off">
+    <input type="search" class="form-control sermon-q" id="sermon-q" name="q"
+           placeholder="제목 또는 본문 (예: 창 5:1-14, 요 3:16, 예수면 충분합니다)"
+           aria-label="제목 또는 본문">
+    <input type="search" class="form-control sermon-folder" id="sermon-folder" name="folder"
+           placeholder="폴더 이름 (선택)" aria-label="폴더 이름으로 좁히기">
+    <button type="submit" class="btn-dark-pill" id="sermon-btn-search">
+      <i class="fa-solid fa-magnifying-glass"></i>검색
+    </button>
+  </form>
+  <div class="sermon-status">
+    <span id="sermon-status-text">색인 상태를 확인하는 중…</span>
+    <button type="button" class="btn-ghost btn-sm" id="sermon-btn-refresh">
+      <i class="fa-solid fa-rotate-right" id="sermon-refresh-icon"></i>다시 읽기
+    </button>
+  </div>
+</section>
+
+<section class="card-lite">
+  <div class="card-lite-h">
+    <h2><i class="fa-regular fa-file-lines"></i>검색 결과</h2>
+    <span class="card-lite-hint" id="sermon-count"></span>
+  </div>
+  <div class="sermon-understood d-none" id="sermon-understood"></div>
+  <div class="sermon-empty" id="sermon-empty">
+    <i class="fa-regular fa-file-lines"></i>
+    <p>제목이나 본문을 입력하고 검색해 주세요.</p>
+  </div>
+  <ul class="sermon-list" id="sermon-list"></ul>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/sermons.js?v=20261212"></script>
+{% endblock %}

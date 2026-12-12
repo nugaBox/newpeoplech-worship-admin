@@ -80,6 +80,7 @@
 - 🟢 W-12b. `참조` 구역: 참조구절마다 한 장(교회 개역개정 CSV 조회, 저장 안 함). `책 N장 M절 :: 인용 부분`이면 원고 인용만 보인다. 자동 번호면 앞의 같은 절 번호는 뺀다.
 - 🟢 W-12c. 설교 원고 API `sermons/search`·`prepare`(D:\설교 영상\YYYY\YYYYMMDD에 hwpx·_원본, hwp는 한글 변환)·`file` GET/PUT. 설계: `docs/jubo-finalize-update-prompt.md`. (`scripts/test_sermon_files.py` 통과)
 - 🟢 W-12f. 설교 원고 색인 `app/engines/sermon_index.py`: 원고 폴더의 모든 .hwp/.hwpx 첫머리(.hwp는 PrvText, 없으면 BodyText — 한글 COM 없음)에서 제목·본문(권·장·절)을 뽑아 worship.db `sermon_index`에 둔다(원고 텍스트는 저장 안 함). 서버 안에서 10분마다(.env `SERMON_INDEX_INTERVAL_MINUTES`) 바뀐 파일만 다시 읽는다. API `sermons/library?q=&ref=&folder=`·`library/status`·`library/refresh`. `sermons/search` 후보가 문서 제목·본문으로도 점수를 받고 `doc_title`·`doc_reference`를 돌려준다. 1,923건 중 본문 1,593건, 못 읽음 4건(한글 97 이전 형식). (`scripts/test_sermon_index.py` 통과)
+- 🟢 W-12g. 예배준비실 "설교 원고" 화면 `/sermons`: 제목·본문(예: 창 5:1-14)으로 원고 색인 검색, 결과에서 열기(한글)·폴더(탐색기에서 파일 선택). API `/api/sermons/search·status·refresh·open`(로그인 세션, 원고 폴더 밖·.hwp/.hwpx 외 거절). 실제 열기·폴더 버튼은 교회 PC에서 사용자 확인 필요.
 - 🟢 W-12d. 주일낮·절기·헌신예배도 같은 엔진. 예배명(`R_A_예배명`·`R_B_예배명`)으로 `예배 PPT\절기예배`·`헌신예배` 덱을 고르고 제자리 저장+날짜 복사본. 낮예배 규칙: 묵상기원·광고·생일·영광찬송은 그대로, 교독문은 본문 제목 우선(번호 불일치 경고), 대표기도는 이름 맞는 슬라이드만 보임(목양기도 주 처리), 봉헌은 라벨 유지, 설교목차 글자 번호("1. ") 유지.
 - 🟢 W-12e. ■ PPT 맨 위에는 작업 덱 2개만 둔다. 지난 덱은 `예배 PPT/`, 템플릿은 `예배 PPT/_보관/`. 코드는 ■ PPT 위치를 찬송가 PPT 폴더의 상위로 찾는다.
 - 🟢 W-12g. 자동화 API 확장: `services`·`outline_day/praise`·`references_day/praise`, `dry_run`(초안만), `ads` 기본 `skip`(낮예배 광고는 사람이 만든 뒤 `services=["praise"], ads="require"`로 맞춤), 422 한국어. jubo-finalize에 붙일 프롬프트 `docs/jubo-finalize-update-prompt.md`(사용자가 claude.ai에서 반영).
@@ -249,3 +250,4 @@
 - 2026-12-12: yt-dlp 설치(requirements 추가) — 대시보드 음악 플레이어에 유튜브 주소 붙여넣기 → 소리(m4a)만 받아 app/data/music_cache에 두고 바로 재생, 화면에서 확인. 받은 유튜브 곡을 지우는 화면 버튼은 아직 없음(API DELETE /api/music/youtube/{id}).
 - 2026-12-12: 다크 디자인 구현 — 4-8e 🟢 (대시보드·관리 화면 테스트 에이전트 통과: 843×330 겹침·스크롤 없음, 밝은 배경·부트스트랩 파랑 0건, 콘솔 오류 0건).
 - 2026-12-12: 관리 화면 라이트 기본으로 되돌림(다크는 상단 달/해 버튼, localStorage admin-theme), 대시보드는 다크 유지 — 4-8e 갱신. 두 테마 배경·대비 스캔과 대시보드 843×330 테스트 통과, 라이트 보조 글자색 --muted-2 #9aa0a6→#80868e(대비 3:1 이상).
+- 2026-12-12: 설교 원고 검색 화면 — W-12g 🟢 (임시 서버에서 검색·경로 차단·화면·라이트/다크 테스트 통과, test_sermon_files·test_sermon_index 통과).

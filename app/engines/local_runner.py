@@ -46,3 +46,28 @@ def open_path(target: Path) -> None:
     if relay.returncode != 0:
         detail = (err or b"").decode("utf-8", errors="replace").strip() or f"코드 {relay.returncode}"
         raise OSError(f"파일을 열지 못했습니다 ({detail}): {target}")
+
+
+def reveal_path(target: Path) -> None:
+    """탐색기에서 파일이 들어 있는 폴더를 열고 그 파일을 선택해 둔다(서버 프로세스 트리 밖에서).
+
+    Windows가 아니면 들어 있는 폴더만 연다.
+    """
+    if not target.exists():
+        raise FileNotFoundError(f"경로를 찾을 수 없습니다: {target}")
+    if sys.platform != "win32" or target.is_dir():
+        open_path(target if target.is_dir() else target.parent)
+        return
+
+    command = ["explorer.exe", f"/select,{target}"]
+    flags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS
+    common: dict[str, object] = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL,
+                                 "stderr": subprocess.DEVNULL, "close_fds": True}
+    try:
+        subprocess.Popen(command, creationflags=flags | subprocess.CREATE_BREAKAWAY_FROM_JOB, **common)  # noqa: S603, S607
+    except OSError:
+        try:
+            subprocess.Popen(command, creationflags=flags, **common)  # noqa: S603, S607
+        except OSError:
+            # 탐색기를 직접 못 띄우면 폴더만 연다
+            open_path(target.parent)

@@ -15,7 +15,7 @@ from app.auth_middleware import AuthMiddleware
 from app.auth_service import ensure_db, get_profile_image_url, is_password_configured
 from app.config import settings as app_settings
 from app.logging_setup import setup_logging
-from app.routers import automation, auth, broadcast, bulletin, favorites, music, outlines, photos, quick_start, scripture, sermon_automation, server, settings, system
+from app.routers import automation, auth, broadcast, bulletin, favorites, music, outlines, photos, quick_start, scripture, sermon_automation, sermons, server, settings, system
 from app.server_control import mark_server_started
 from app.bible_metadata import ensure_bible_metadata_ready, get_all_structure, sync_bible_metadata_from_csv
 from app.engines import sermon_index
@@ -63,6 +63,7 @@ app.add_middleware(AuthMiddleware)
 app.include_router(auth.router)
 app.include_router(automation.router)
 app.include_router(sermon_automation.router)
+app.include_router(sermons.router)
 app.include_router(bulletin.router)
 app.include_router(settings.router)
 app.include_router(server.router)
@@ -152,6 +153,11 @@ async def outline_page(request: Request) -> HTMLResponse:
 @app.get("/photos", response_class=HTMLResponse)
 async def photos_page(request: Request) -> HTMLResponse:
     return _page(request, "photos.html", "교회 사진 관리", "photos")
+
+
+@app.get("/sermons", response_class=HTMLResponse)
+async def sermons_page(request: Request) -> HTMLResponse:
+    return _page(request, "sermons.html", "설교 원고", "sermons")
 
 
 SECTION_CONFIG_DIR = ROOT_DIR / "app" / "section_config"
