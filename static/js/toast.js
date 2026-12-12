@@ -1,12 +1,14 @@
 /** 전역 알림 — Bootstrap Toast (jQuery/toastr 불필요) */
 
 const TOAST_DURATION_MS = 3200;
+/* 색은 CSS 변수(--toast-*)에서 — 관리 화면은 테마(admin.css)를 따르고,
+   변수가 없는 대시보드는 뒤의 다크 기본값을 쓴다. */
 const TOAST_BG = {
-  success: "#10A37F",
-  danger: "#E05252",
-  error: "#E05252",
-  warning: "#3A3F4B",
-  info: "#252932",
+  success: "var(--toast-success, #10A37F)",
+  danger: "var(--toast-danger, #E05252)",
+  error: "var(--toast-danger, #E05252)",
+  warning: "var(--toast-warning, #3A3F4B)",
+  info: "var(--toast-info, #252932)",
 };
 
 let lastToastKey = "";
@@ -55,7 +57,7 @@ function showToast(message, variant = "info", duration = TOAST_DURATION_MS) {
   const toastEl = document.createElement("div");
   toastEl.className = "app-toast";
   toastEl.setAttribute("role", "alert");
-  toastEl.style.backgroundColor = bg;
+  toastEl.style.background = bg;
   toastEl.innerHTML = `
     <span class="app-toast-body">${escapeHtml(text)}</span>
     <button type="button" class="app-toast-close" aria-label="닫기">&times;</button>`;

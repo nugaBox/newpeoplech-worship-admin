@@ -22,7 +22,7 @@
   padding: 12px 14px;
   border-radius: 10px;
   color: #fff;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--toast-shadow, 0 8px 24px rgba(0, 0, 0, 0.18));
   opacity: 0;
   transform: translateY(-8px);
   transition: opacity 0.18s ease, transform 0.18s ease;
@@ -292,8 +292,8 @@
 
 /* ── 시스템 모달: 로그 · 바로가기 ─────────────────────────── */
 .log-viewer {
-  background: #0B0C0F;
-  color: #D5D8DE;
+  background: var(--log-bg, #0B0C0F);
+  color: var(--log-ink, #D5D8DE);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px 14px;
@@ -308,13 +308,13 @@
 }
 
 .log-viewer .log-ts {
-  color: #9cdcfe;
+  color: var(--log-ts, #9cdcfe);
 }
 
-.log-viewer .log-level-error { color: #f48771; font-weight: 600; }
-.log-viewer .log-level-warn { color: #dcdcaa; }
-.log-viewer .log-level-info { color: #4ec9b0; }
-.log-viewer .log-level-debug { color: #808080; }
+.log-viewer .log-level-error { color: var(--log-error, #f48771); font-weight: 600; }
+.log-viewer .log-level-warn { color: var(--log-warn, #dcdcaa); }
+.log-viewer .log-level-info { color: var(--log-info, #4ec9b0); }
+.log-viewer .log-level-debug { color: var(--log-debug, #808080); }
 
 .log-toolbar {
   margin-top: 8px;
@@ -388,7 +388,7 @@
    다크 리디자인 — 페이지 공통 · 홈 · 예배 관리 · 목차 · 사진
    ============================================================ */
 
-.app-toast { border: 1px solid rgba(255, 255, 255, 0.08); }
+.app-toast { border: 1px solid var(--toast-border, rgba(255, 255, 255, 0.08)); }
 .side-profile-btn:hover {
   background: var(--hover);
   border-color: transparent;
@@ -1573,7 +1573,7 @@
 }
 
 /* ── 설정·시스템 모달 다크 보정 ─────────────────────────── */
-.modal-card { box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+.modal-card { box-shadow: var(--modal-shadow, 0 30px 80px rgba(0, 0, 0, .6)); }
 .modal-h h3 { font-size: 17px; }
 .modal-settings .ms-rail { background: var(--bg); }
 .modal-settings .ms-rail .ms-item:hover { background: var(--hover); }

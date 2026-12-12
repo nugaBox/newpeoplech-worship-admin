@@ -1,5 +1,27 @@
 /** 로그인 · 최초 비밀번호 설정 */
 
+const themeBtn = document.getElementById("themeToggle");
+const themeIcon = document.getElementById("themeIcon");
+
+/** 테마 적용 — 기본 라이트, 다크는 localStorage "admin-theme" 에 기억 */
+function setTheme(t, save = true) {
+  const theme = t === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", theme);
+  document.documentElement.setAttribute("data-bs-theme", theme);
+  if (themeIcon) themeIcon.className = theme === "dark" ? "fa-solid fa-sun" : "fa-solid fa-moon";
+  if (!save) return;
+  try {
+    if (theme === "dark") localStorage.setItem("admin-theme", "dark");
+    else localStorage.removeItem("admin-theme");
+  } catch (e) {}
+}
+
+themeBtn?.addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme") || "light";
+  setTheme(cur === "dark" ? "light" : "dark");
+});
+setTheme(document.documentElement.getAttribute("data-theme"), false);
+
 function getNextUrl() {
   const params = new URLSearchParams(location.search);
   const next = params.get("next");

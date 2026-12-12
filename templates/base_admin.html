@@ -1,9 +1,17 @@
 <!DOCTYPE html>
-<html lang="ko" data-bs-theme="dark">
+<html lang="ko" data-theme="light" data-bs-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0B0C0F">
+  <meta name="theme-color" content="#10A37F">
+  <script>
+    (function () {
+      var t = "light";
+      try { if (localStorage.getItem("admin-theme") === "dark") t = "dark"; } catch (e) {}
+      document.documentElement.setAttribute("data-theme", t);
+      document.documentElement.setAttribute("data-bs-theme", t);
+    })();
+  </script>
   <title>광주새백성교회 예배 준비실</title>
   <link rel="icon" href="/static/images/favicon/favicon.ico" sizes="any">
   <link rel="icon" href="/static/images/favicon/favicon.svg" type="image/svg+xml">
@@ -14,8 +22,8 @@
   <link rel="stylesheet" href="/static/admin/css/bootstrap.min.css">
   <link rel="stylesheet" href="/static/admin/css/bootstrap-icons.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="/static/admin/css/admin.css?v=20261212">
-  <link rel="stylesheet" href="/static/css/worship-admin.css?v=20261212">
+  <link rel="stylesheet" href="/static/admin/css/admin.css?v=20261212b">
+  <link rel="stylesheet" href="/static/css/worship-admin.css?v=20261212b">
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -103,6 +111,9 @@
           <button type="button" class="icon-btn" id="btnRefresh" title="새로고침">
             <i class="fa-solid fa-rotate-right"></i>
           </button>
+          <button type="button" class="icon-btn" id="themeToggle" title="다크/라이트 전환" aria-label="다크/라이트 전환">
+            <i class="fa-solid fa-moon" id="themeIcon"></i>
+          </button>
         </div>
       </header>
 
@@ -117,8 +128,8 @@
 {% include "partials/system_modal.html" %}
 
 <script src="/static/admin/js/bootstrap.bundle.min.js"></script>
-<script src="/static/js/toast.js?v=20261212"></script>
-<script src="/static/js/worship-admin.js?v=20261212"></script>
+<script src="/static/js/toast.js?v=20261212b"></script>
+<script src="/static/js/worship-admin.js?v=20261212b"></script>
 <script src="/static/js/server-status.js?v=20261212"></script>
 <script src="/static/js/server-controls.js?v=20261212"></script>
 <script src="/static/js/auth.js?v=20261212"></script>

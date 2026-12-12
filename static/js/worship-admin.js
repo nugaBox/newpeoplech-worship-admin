@@ -1,4 +1,27 @@
-/** 관리자 공통 UI (사이드바, 모달) — 화면은 항상 다크 */
+/** 관리자 공통 UI (테마, 사이드바, 모달) — 기본 라이트, 다크 전환 가능 */
+
+const themeBtn = document.getElementById("themeToggle");
+const themeIcon = document.getElementById("themeIcon");
+
+/** 테마 적용 — 기본 라이트, 다크는 localStorage "admin-theme" 에 기억 */
+function setTheme(t, save = true) {
+  const theme = t === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", theme);
+  document.documentElement.setAttribute("data-bs-theme", theme);
+  if (themeIcon) themeIcon.className = theme === "dark" ? "fa-solid fa-sun" : "fa-solid fa-moon";
+  if (!save) return;
+  try {
+    if (theme === "dark") localStorage.setItem("admin-theme", "dark");
+    else localStorage.removeItem("admin-theme");
+  } catch (e) {}
+}
+
+themeBtn?.addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme") || "light";
+  setTheme(cur === "dark" ? "light" : "dark");
+});
+setTheme(document.documentElement.getAttribute("data-theme"), false);
+window.setAdminTheme = setTheme;
 
 document.getElementById("btnRefresh")?.addEventListener("click", () => {
   location.reload();

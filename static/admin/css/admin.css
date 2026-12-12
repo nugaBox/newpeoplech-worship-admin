@@ -4,46 +4,76 @@
    규칙: 선언은 반드시 한 항목당 한 줄. 인라인 style="" 절대 금지.
    ============================================================ */
 
-/* ── CSS 변수 (다크 전용 — 라이트 테마 없음) ──────────────── */
-:root,
-[data-bs-theme=dark] {
-  color-scheme: dark;
+/* ── CSS 변수 ─────────────────────────────────────────────────
+   기본은 라이트, html[data-theme="dark"] 일 때 다크.
+   포인트 색(#10A37F)은 두 테마 모두 같다.
+   ※ 대시보드(dashboard.css)는 이 파일을 쓰지 않고 항상 다크. */
+:root {
+  color-scheme: light;
   /* 바탕 */
-  --bg:             #0B0C0F;
-  --panel:          #0B0C0F;
-  --surface:        #15171C;
-  --surface-2:      #1D2027;
-  --surface-3:      #252932;
-  --field-bg:       #1D2027;
-  --hover:          #252932;
+  --bg:             #f5f6f8;
+  --panel:          #f5f6f8;
+  --surface:        #ffffff;
+  --surface-2:      #fafbfc;
+  --surface-3:      #eef0f3;
+  --field-bg:       #ffffff;
+  --hover:          #f1f2f4;
   /* 테두리 */
-  --border:         #262A33;
-  --border-strong:  #343945;
-  --field-bd:       #343945;
-  --field-bd-hover: #454B58;
+  --border:         #ececef;
+  --border-strong:  #e2e3e7;
+  --field-bd:       #e2e3e7;
+  --field-bd-hover: #cdd1d6;
   /* 글자 */
-  --ink:            #F2F3F5;
-  --ink-2:          #F2F3F5;
-  --muted:          #9BA1AD;
-  --muted-2:        #6B7280;
-  --grid:           #1D2027;
-  --chart-bar-1:    #F2F3F5;
-  --chart-bar-2:    #343945;
+  --ink:            #111114;
+  --ink-2:          #2a2a2f;
+  --muted:          #6b7280;
+  --muted-2:        #80868e;
+  --grid:           #f1f2f4;
+  --chart-bar-1:    #111114;
+  --chart-bar-2:    #dadce0;
   /* 포인트 (실행/생성 버튼, 성공 표시에만) */
   --accent:         #10A37F;
   --accent-hover:   #0E8F70;
   --accent-ink:     #FFFFFF;
-  --accent-soft:    rgba(16,163,127,.14);
+  --accent-soft:    rgba(16,163,127,.10);
   --success:        #10A37F;
-  --success-soft:   rgba(16,163,127,.14);
-  --warn:           #9BA1AD;
-  --warn-soft:      #252932;
-  --danger:         #E05252;
-  --danger-soft:    rgba(224,82,82,.12);
-  --violet:         #F2F3F5;
-  --violet-soft:    #252932;
-  --teal:           #9BA1AD;
-  --teal-soft:      #252932;
+  --success-soft:   rgba(16,163,127,.10);
+  --warn:           #4b5159;
+  --warn-soft:      #eef0f3;
+  --danger:         #dc2626;
+  --danger-rgb:     220,38,38;
+  --danger-soft:    #fdecec;
+  --violet:         #2a2a2f;
+  --violet-soft:    #eef0f3;
+  --teal:           #4b5159;
+  --teal-soft:      #eef0f3;
+  /* 기타 (하드코딩 대신 테마별 값) */
+  --brand-mark-bg:  #111114;
+  --brand-mark-ink: #ffffff;
+  --selection-bg:   rgba(16,163,127,.22);
+  --selection-ink:  #111114;
+  --scrollbar:      #d5d8de;
+  --scrollbar-hover:#b9bdc5;
+  --overlay:        rgba(17,17,20,.40);
+  --overlay-opacity: .4;
+  --modal-shadow:   0 30px 80px rgba(17,17,20,.18);
+  --border-translucent: rgba(17,17,20,.08);
+  --btn-close-filter: none;
+  --toast-success:  #10A37F;
+  --toast-danger:   #dc2626;
+  --toast-warning:  #4b5159;
+  --toast-info:     #111114;
+  --toast-border:   rgba(17,17,20,.08);
+  --toast-shadow:   0 8px 24px rgba(17,17,20,.18);
+  --log-bg:         #fafbfc;
+  --log-ink:        #2a2a2f;
+  --log-ts:         #0b6bcb;
+  --log-error:      #c62828;
+  --log-warn:       #8a6d00;
+  --log-info:       #0f7b6c;
+  --log-debug:      #6b7280;
+  --accordion-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M2 5L8 11L14 5'/%3e%3c/svg%3e");
+  --accordion-icon-active: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23111114' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M2 5L8 11L14 5'/%3e%3c/svg%3e");
   /* 치수 */
   --sidebar-w:      248px;
   --header-h:       56px;
@@ -51,58 +81,143 @@
   --radius:         12px;
   --radius-sm:      8px;
   --control-h:      36px;
-  --shadow-sm:      none;
-  --shadow-md:      0 12px 32px rgba(0,0,0,.45);
+  --shadow-sm:      0 1px 2px rgba(17,17,20,.04);
+  --shadow-md:      0 12px 32px rgba(17,17,20,.12);
   --font:           "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   /* 로그인 */
-  --hero-bg:           #15171C;
-  --hero-overlay:      linear-gradient(180deg, rgba(11,12,15,.2), rgba(11,12,15,.6));
+  --hero-bg:           #ffffff;
+  --hero-overlay:      linear-gradient(180deg, rgba(245,246,248,.2), rgba(245,246,248,.6));
   --hero-photo:        none;
   --hero-photo-filter: none;
 
-  /* Bootstrap 변수 — 기본 파란색·흰 배경이 보이지 않게 */
+  /* Bootstrap RGB 값 (테마별) */
+  --bg-rgb:            245,246,248;
+  --ink-rgb:           17,17,20;
+  --muted-rgb:         107,114,128;
+  --surface-2-rgb:     250,251,252;
+  --surface-rgb:       255,255,255;
+  --link-hover:        #000000;
+  --link-hover-rgb:    0,0,0;
+}
+
+/* ── 다크 테마 ─────────────────────────────────────────────── */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:             #0B0C0F;
+  --panel:          #0B0C0F;
+  --surface:        #15171C;
+  --surface-2:      #1D2027;
+  --surface-3:      #252932;
+  --field-bg:       #1D2027;
+  --hover:          #252932;
+  --border:         #262A33;
+  --border-strong:  #343945;
+  --field-bd:       #343945;
+  --field-bd-hover: #454B58;
+  --ink:            #F2F3F5;
+  --ink-2:          #F2F3F5;
+  --muted:          #9BA1AD;
+  --muted-2:        #6B7280;
+  --grid:           #1D2027;
+  --chart-bar-1:    #F2F3F5;
+  --chart-bar-2:    #343945;
+  --accent-soft:    rgba(16,163,127,.14);
+  --success-soft:   rgba(16,163,127,.14);
+  --warn:           #9BA1AD;
+  --warn-soft:      #252932;
+  --danger:         #E05252;
+  --danger-rgb:     224,82,82;
+  --danger-soft:    rgba(224,82,82,.12);
+  --violet:         #F2F3F5;
+  --violet-soft:    #252932;
+  --teal:           #9BA1AD;
+  --teal-soft:      #252932;
+  --brand-mark-bg:  #F2F3F5;
+  --brand-mark-ink: #0B0C0F;
+  --selection-bg:   rgba(16,163,127,.35);
+  --selection-ink:  #fff;
+  --scrollbar:      #262A33;
+  --scrollbar-hover:#343945;
+  --overlay:        rgba(0,0,0,.6);
+  --overlay-opacity: .6;
+  --modal-shadow:   0 30px 80px rgba(0,0,0,.6);
+  --border-translucent: rgba(255,255,255,.08);
+  --btn-close-filter: invert(1) grayscale(100%) brightness(200%);
+  --toast-success:  #10A37F;
+  --toast-danger:   #E05252;
+  --toast-warning:  #3A3F4B;
+  --toast-info:     #252932;
+  --toast-border:   rgba(255,255,255,.08);
+  --toast-shadow:   0 8px 24px rgba(0,0,0,.18);
+  --log-bg:         #0B0C0F;
+  --log-ink:        #D5D8DE;
+  --log-ts:         #9cdcfe;
+  --log-error:      #f48771;
+  --log-warn:       #dcdcaa;
+  --log-info:       #4ec9b0;
+  --log-debug:      #808080;
+  --accordion-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239BA1AD' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M2 5L8 11L14 5'/%3e%3c/svg%3e");
+  --accordion-icon-active: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23F2F3F5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M2 5L8 11L14 5'/%3e%3c/svg%3e");
+  --shadow-sm:      none;
+  --shadow-md:      0 12px 32px rgba(0,0,0,.45);
+  --hero-bg:           #15171C;
+  --hero-overlay:      linear-gradient(180deg, rgba(11,12,15,.2), rgba(11,12,15,.6));
+  --bg-rgb:            11,12,15;
+  --ink-rgb:           242,243,245;
+  --muted-rgb:         155,161,173;
+  --surface-2-rgb:     29,32,39;
+  --surface-rgb:       21,23,28;
+  --link-hover:        #FFFFFF;
+  --link-hover-rgb:    255,255,255;
+}
+
+/* Bootstrap 변수 — 테마 토큰을 따라간다 (기본 파란색이 보이지 않게).
+   data-bs-theme 선택자도 함께 걸어 Bootstrap 자체 값보다 우선하게 한다. */
+:root,
+[data-bs-theme=light],
+[data-bs-theme=dark] {
   --bs-body-font-family: var(--font);
-  --bs-body-bg:            #0B0C0F;
-  --bs-body-bg-rgb:        11,12,15;
-  --bs-body-color:         #F2F3F5;
-  --bs-body-color-rgb:     242,243,245;
-  --bs-emphasis-color:     #F2F3F5;
-  --bs-emphasis-color-rgb: 242,243,245;
-  --bs-heading-color:      #F2F3F5;
-  --bs-secondary-color:    #9BA1AD;
-  --bs-secondary-color-rgb: 155,161,173;
-  --bs-tertiary-color:     #6B7280;
-  --bs-secondary-bg:       #1D2027;
-  --bs-secondary-bg-rgb:   29,32,39;
-  --bs-tertiary-bg:        #15171C;
-  --bs-tertiary-bg-rgb:    21,23,28;
-  --bs-border-color:       #262A33;
-  --bs-border-color-translucent: rgba(255,255,255,.08);
+  --bs-body-bg:            var(--bg);
+  --bs-body-bg-rgb:        var(--bg-rgb);
+  --bs-body-color:         var(--ink);
+  --bs-body-color-rgb:     var(--ink-rgb);
+  --bs-emphasis-color:     var(--ink);
+  --bs-emphasis-color-rgb: var(--ink-rgb);
+  --bs-heading-color:      var(--ink);
+  --bs-secondary-color:    var(--muted);
+  --bs-secondary-color-rgb: var(--muted-rgb);
+  --bs-tertiary-color:     var(--muted-2);
+  --bs-secondary-bg:       var(--surface-2);
+  --bs-secondary-bg-rgb:   var(--surface-2-rgb);
+  --bs-tertiary-bg:        var(--surface);
+  --bs-tertiary-bg-rgb:    var(--surface-rgb);
+  --bs-border-color:       var(--border);
+  --bs-border-color-translucent: var(--border-translucent);
   --bs-border-radius:      8px;
   --bs-border-radius-sm:   8px;
   --bs-border-radius-lg:   12px;
   --bs-primary:            #10A37F;
   --bs-primary-rgb:        16,163,127;
   --bs-primary-text-emphasis: #10A37F;
-  --bs-primary-bg-subtle:  rgba(16,163,127,.14);
+  --bs-primary-bg-subtle:  var(--accent-soft);
   --bs-primary-border-subtle: rgba(16,163,127,.4);
   --bs-success:            #10A37F;
   --bs-success-rgb:        16,163,127;
-  --bs-danger:             #E05252;
-  --bs-danger-rgb:         224,82,82;
-  --bs-link-color:         #F2F3F5;
-  --bs-link-color-rgb:     242,243,245;
-  --bs-link-hover-color:   #FFFFFF;
-  --bs-link-hover-color-rgb: 255,255,255;
-  --bs-code-color:         #F2F3F5;
+  --bs-danger:             var(--danger);
+  --bs-danger-rgb:         var(--danger-rgb);
+  --bs-link-color:         var(--ink);
+  --bs-link-color-rgb:     var(--ink-rgb);
+  --bs-link-hover-color:   var(--link-hover);
+  --bs-link-hover-color-rgb: var(--link-hover-rgb);
+  --bs-code-color:         var(--ink);
   --bs-focus-ring-color:   rgba(16,163,127,.25);
   --bs-form-valid-color:   #10A37F;
   --bs-form-valid-border-color: #10A37F;
-  --bs-form-invalid-color: #E05252;
-  --bs-form-invalid-border-color: #E05252;
+  --bs-form-invalid-color: var(--danger);
+  --bs-form-invalid-border-color: var(--danger);
 }
 
-/* ── Bootstrap 컴포넌트 다크 보정 ─────────────────────────── */
+/* ── Bootstrap 컴포넌트 테마 보정 ─────────────────────────── */
 .text-muted,
 .text-body-secondary { color: var(--muted) !important; }
 .text-body { color: var(--ink) !important; }
@@ -137,10 +252,12 @@ code {
 }
 .form-control:disabled,
 .form-select:disabled {
-  background-color: var(--surface);
+  background-color: var(--surface-3);
   color: var(--muted-2);
   border-color: var(--border);
 }
+html[data-theme="dark"] .form-control:disabled,
+html[data-theme="dark"] .form-select:disabled { background-color: var(--surface); }
 .form-select option { background: var(--field-bg); color: var(--ink); }
 .form-control[type=file]::file-selector-button {
   background: var(--surface-3);
@@ -171,102 +288,108 @@ code {
 }
 
 .btn-primary {
-  --bs-btn-bg: #10A37F;
-  --bs-btn-border-color: #10A37F;
-  --bs-btn-color: #fff;
-  --bs-btn-hover-bg: #0E8F70;
-  --bs-btn-hover-border-color: #0E8F70;
-  --bs-btn-hover-color: #fff;
-  --bs-btn-active-bg: #0E8F70;
-  --bs-btn-active-border-color: #0E8F70;
-  --bs-btn-disabled-bg: #10A37F;
-  --bs-btn-disabled-border-color: #10A37F;
+  --bs-btn-bg: var(--accent);
+  --bs-btn-border-color: var(--accent);
+  --bs-btn-color: var(--accent-ink);
+  --bs-btn-hover-bg: var(--accent-hover);
+  --bs-btn-hover-border-color: var(--accent-hover);
+  --bs-btn-hover-color: var(--accent-ink);
+  --bs-btn-active-bg: var(--accent-hover);
+  --bs-btn-active-border-color: var(--accent-hover);
+  --bs-btn-active-color: var(--accent-ink);
+  --bs-btn-disabled-bg: var(--accent);
+  --bs-btn-disabled-border-color: var(--accent);
+  --bs-btn-disabled-color: var(--accent-ink);
   --bs-btn-focus-shadow-rgb: 16,163,127;
 }
 .btn-secondary,
 .btn-outline-secondary,
 .btn-light,
 .btn-outline-primary {
-  --bs-btn-bg: #1D2027;
-  --bs-btn-border-color: #343945;
-  --bs-btn-color: #F2F3F5;
-  --bs-btn-hover-bg: #252932;
-  --bs-btn-hover-border-color: #343945;
-  --bs-btn-hover-color: #F2F3F5;
-  --bs-btn-active-bg: #252932;
-  --bs-btn-active-border-color: #343945;
-  --bs-btn-active-color: #F2F3F5;
+  --bs-btn-bg: var(--surface-2);
+  --bs-btn-border-color: var(--border-strong);
+  --bs-btn-color: var(--ink);
+  --bs-btn-hover-bg: var(--hover);
+  --bs-btn-hover-border-color: var(--border-strong);
+  --bs-btn-hover-color: var(--ink);
+  --bs-btn-active-bg: var(--hover);
+  --bs-btn-active-border-color: var(--border-strong);
+  --bs-btn-active-color: var(--ink);
+  --bs-btn-disabled-bg: var(--surface-2);
+  --bs-btn-disabled-border-color: var(--border);
+  --bs-btn-disabled-color: var(--muted-2);
 }
-.btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+.btn-close { filter: var(--btn-close-filter); }
 
 .modal {
-  --bs-modal-bg: #15171C;
-  --bs-modal-color: #F2F3F5;
-  --bs-modal-border-color: #262A33;
-  --bs-modal-header-border-color: #262A33;
-  --bs-modal-footer-border-color: #262A33;
+  --bs-modal-bg: var(--surface);
+  --bs-modal-color: var(--ink);
+  --bs-modal-border-color: var(--border);
+  --bs-modal-header-border-color: var(--border);
+  --bs-modal-footer-border-color: var(--border);
   --bs-modal-border-radius: 12px;
   --bs-modal-inner-border-radius: 11px;
 }
-.modal-backdrop { --bs-backdrop-bg: #000; --bs-backdrop-opacity: .6; }
+.modal-backdrop { --bs-backdrop-bg: #000; --bs-backdrop-opacity: var(--overlay-opacity); }
 .dropdown-menu {
-  --bs-dropdown-bg: #15171C;
-  --bs-dropdown-color: #F2F3F5;
-  --bs-dropdown-border-color: #343945;
-  --bs-dropdown-link-color: #F2F3F5;
-  --bs-dropdown-link-hover-bg: #252932;
-  --bs-dropdown-link-hover-color: #F2F3F5;
-  --bs-dropdown-link-active-bg: #252932;
-  --bs-dropdown-link-active-color: #F2F3F5;
-  --bs-dropdown-divider-bg: #262A33;
+  --bs-dropdown-bg: var(--surface);
+  --bs-dropdown-color: var(--ink);
+  --bs-dropdown-border-color: var(--border-strong);
+  --bs-dropdown-link-color: var(--ink);
+  --bs-dropdown-link-hover-bg: var(--hover);
+  --bs-dropdown-link-hover-color: var(--ink);
+  --bs-dropdown-link-active-bg: var(--hover);
+  --bs-dropdown-link-active-color: var(--ink);
+  --bs-dropdown-divider-bg: var(--border);
 }
 .accordion {
-  --bs-accordion-bg: #15171C;
-  --bs-accordion-color: #F2F3F5;
-  --bs-accordion-border-color: #262A33;
+  --bs-accordion-bg: var(--surface);
+  --bs-accordion-color: var(--ink);
+  --bs-accordion-border-color: var(--border);
   --bs-accordion-border-radius: 12px;
   --bs-accordion-inner-border-radius: 11px;
-  --bs-accordion-btn-color: #F2F3F5;
-  --bs-accordion-btn-bg: #15171C;
-  --bs-accordion-active-color: #F2F3F5;
-  --bs-accordion-active-bg: #15171C;
+  --bs-accordion-btn-color: var(--ink);
+  --bs-accordion-btn-bg: var(--surface);
+  --bs-accordion-active-color: var(--ink);
+  --bs-accordion-active-bg: var(--surface);
   --bs-accordion-btn-focus-box-shadow: none;
-  --bs-accordion-btn-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239BA1AD' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M2 5L8 11L14 5'/%3e%3c/svg%3e");
-  --bs-accordion-btn-active-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23F2F3F5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M2 5L8 11L14 5'/%3e%3c/svg%3e");
+  --bs-accordion-btn-icon: var(--accordion-icon);
+  --bs-accordion-btn-active-icon: var(--accordion-icon-active);
 }
 .toast {
-  --bs-toast-bg: #15171C;
-  --bs-toast-color: #F2F3F5;
-  --bs-toast-border-color: #262A33;
-  --bs-toast-header-bg: #1D2027;
-  --bs-toast-header-color: #F2F3F5;
+  --bs-toast-bg: var(--surface);
+  --bs-toast-color: var(--ink);
+  --bs-toast-border-color: var(--border);
+  --bs-toast-header-bg: var(--surface-2);
+  --bs-toast-header-color: var(--ink);
 }
-.alert { --bs-alert-bg: #1D2027; --bs-alert-color: #F2F3F5; --bs-alert-border-color: #343945; }
+.alert { --bs-alert-bg: var(--surface-2); --bs-alert-color: var(--ink); --bs-alert-border-color: var(--border-strong); }
 .list-group {
-  --bs-list-group-bg: #15171C;
-  --bs-list-group-color: #F2F3F5;
-  --bs-list-group-border-color: #262A33;
-  --bs-list-group-action-hover-bg: #252932;
-  --bs-list-group-active-bg: #252932;
-  --bs-list-group-active-border-color: #10A37F;
+  --bs-list-group-bg: var(--surface);
+  --bs-list-group-color: var(--ink);
+  --bs-list-group-border-color: var(--border);
+  --bs-list-group-action-hover-bg: var(--hover);
+  --bs-list-group-active-bg: var(--hover);
+  --bs-list-group-active-color: var(--ink);
+  --bs-list-group-active-border-color: var(--accent);
 }
-.table { --bs-table-bg: transparent; --bs-table-color: #F2F3F5; --bs-table-border-color: #262A33; }
+.table { --bs-table-bg: transparent; --bs-table-color: var(--ink); --bs-table-border-color: var(--border); }
 .nav-tabs,
-.nav-pills { --bs-nav-link-color: #9BA1AD; --bs-nav-link-hover-color: #F2F3F5; }
-.nav-pills { --bs-nav-pills-link-active-bg: #252932; --bs-nav-pills-link-active-color: #F2F3F5; }
-.nav-tabs { --bs-nav-tabs-border-color: #262A33; --bs-nav-tabs-link-active-bg: #15171C; --bs-nav-tabs-link-active-color: #F2F3F5; --bs-nav-tabs-link-active-border-color: #262A33 #262A33 #15171C; }
+.nav-pills { --bs-nav-link-color: var(--muted); --bs-nav-link-hover-color: var(--ink); }
+.nav-pills { --bs-nav-pills-link-active-bg: var(--hover); --bs-nav-pills-link-active-color: var(--ink); }
+.nav-tabs { --bs-nav-tabs-border-color: var(--border); --bs-nav-tabs-link-active-bg: var(--surface); --bs-nav-tabs-link-active-color: var(--ink); --bs-nav-tabs-link-active-border-color: var(--border) var(--border) var(--surface); }
 .spinner-border { color: currentColor; }
 .badge { border-radius: 6px; }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: #262A33;
+  background: var(--scrollbar);
   border-radius: 10px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
-::-webkit-scrollbar-thumb:hover { background-color: #343945; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--scrollbar-hover); }
 
 /* ── 기본 ─────────────────────────────────────────────────── */
 * {
@@ -287,8 +410,8 @@ a {
   text-decoration: none;
 }
 ::selection {
-  background: rgba(16,163,127,.35);
-  color: #fff;
+  background: var(--selection-bg);
+  color: var(--selection-ink);
 }
 
 /* ── 레이아웃 ─────────────────────────────────────────────── */
@@ -340,8 +463,8 @@ a {
   width: 34px;
   height: 34px;
   border-radius: 8px;
-  background: #F2F3F5;
-  color: #0B0C0F;
+  background: var(--brand-mark-bg);
+  color: var(--brand-mark-ink);
   display: grid;
   place-items: center;
   font-size: 15px;
@@ -1054,7 +1177,7 @@ table.adm tbody tr:hover { background: var(--hover); }
 .modal-bd {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,.6);
+  background: var(--overlay);
   display: none;
   align-items: center;
   justify-content: center;
@@ -1073,7 +1196,7 @@ table.adm tbody tr:hover { background: var(--hover); }
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 30px 80px rgba(0,0,0,.6);
+  box-shadow: var(--modal-shadow);
   border: 1px solid var(--border);
 }
 .modal-card.wide { max-width: 960px; }
@@ -1509,6 +1632,25 @@ table.adm tbody tr:hover { background: var(--hover); }
 
 /* ── 로그인 페이지 ─────────────────────────────────────────── */
 .login-page button { font-family: inherit; }
+
+.login-theme-toggle {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  z-index: 20;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.login-theme-toggle:hover { background: var(--hover); }
+.login-theme-toggle i { font-size: 13px; }
 
 .login-stage {
   min-height: 100vh;
