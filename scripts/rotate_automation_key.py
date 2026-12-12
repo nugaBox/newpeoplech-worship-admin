@@ -5,7 +5,7 @@
 
 - 키는 임의 문자열이다(발급 사이트 없음). 서버는 `.env`의 AUTOMATION_API_KEY와 비교만 한다.
 - 키 파일 위치는 `.env`의 AUTOMATION_KEY_FILES(;로 구분)에 둔다. 맥의 jubo-finalize가 읽는 NAS 폴더
-  `…\\03 주보\\Claude outputs\\.secrets\\worship_api_key`가 들어 있어야 한다.
+  `…\\03 주보\\_Claude outputs\\.secrets\\worship_api_key`가 들어 있어야 한다.
 - 키는 화면에 출력하지 않는다. 바꾼 뒤 맥 쪽 스킬은 같은 파일을 읽으므로 따로 할 일이 없다.
 - 서버를 다시 띄우면 진행 중인 PPT 작업이 끊기니 예배·작업 중에는 --no-restart로 하고 나중에 재시작한다.
 """

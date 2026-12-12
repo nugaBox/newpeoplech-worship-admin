@@ -1,7 +1,7 @@
 {
   "kind": "devotion",
   "name": "헌신예배",
-  "_comment": "헌신예배(찬양예배 자리). R_B_예배명 '<단체명> 헌신예배'면 folder에서 '<단체명>-YYYY.pptx'(연도 최대, 구역 있는 덱)를 골라 제자리에서 덮어쓰고 '<단체명>-YYYYMMDD.pptx' 복사본을 남긴다. 봉헌감사기도 구역은 그대로 둔다. 찬송2는 R_B_찬송이 3곡 이상일 때만 마지막 곡으로 바꾼다.",
+  "_comment": "헌신예배(찬양예배 자리). R_B_예배명 '<단체명> 헌신예배'면 folder에서 '<단체명>-YYYY.pptx'(연도 최대, 구역 있는 덱)를 골라 제자리에서 덮어쓰고 '<단체명>-YYYYMMDD.pptx' 복사본을 그 주 설교 원고 폴더(SERMON_VIDEO_ROOT/YYYY/YYYYMMDD)에 남긴다. 봉헌감사기도 구역은 그대로 둔다. 찬송2는 R_B_찬송이 3곡 이상일 때만 마지막 곡으로 바꾼다.",
   "folder": "예배 PPT/헌신예배",
   "date_field": "F_날짜",
   "verses_per_slide": 2,

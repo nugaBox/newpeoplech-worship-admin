@@ -78,6 +78,9 @@ class DeckResult:
     old_values: list[tuple[str, str]] = field(default_factory=list)
     # 그 구역 안에서만 볼 지난번 값 — 이번 주 다른 찬송 번호와 겹쳐 덱 다른 곳에 정상으로 있을 수 있는 것
     local_only: set[str] = field(default_factory=set)
+    # 입력이 없어 일부러 지난번 그대로 둔 구역(설교목차·참조·광고) — 지난번 설교 제목 등이 남아 있는 게 정상이므로
+    # 다른 구역의 지난번 값을 덱 전체에서 찾을 때 이 구역 슬라이드는 빼고 경고만 남긴다.
+    kept_sections: set[str] = field(default_factory=set)
     expect: list[dict[str, Any]] = field(default_factory=list)  # 검증용
 
 
@@ -104,11 +107,18 @@ def load_config(kind: str) -> dict[str, Any]:
 
 
 def worship_ppt_dir() -> Path:
-    """작업 덱이 있는 ■ PPT 폴더. 찬송가 PPT 폴더(■ PPT/찬송가 PPT)의 상위로 정한다.
-    ■ PPT 맨 위에는 작업 덱(주일낮예배·주일찬양예배)만 두고 나머지는 하위 폴더에 둔다."""
+    """작업 덱이 있는 05 PPT 폴더(2026-12-06 ■ PPT에서 옮김). 찬송가 PPT 폴더(05 PPT/찬송가 PPT)의 상위로 정한다.
+    05 PPT 맨 위에는 작업 덱(주일낮예배·주일찬양예배)만 두고 나머지는 하위 폴더에 둔다."""
     from app.config import settings
 
     return Path(settings.hymn_ppt_dir).parent
+
+
+def week_archive_dir(d: date) -> Path:
+    """예배 PPT 날짜 복사본을 두는 곳 — 그 주 설교 원고와 같은 폴더 `<sermon_video_root>/YYYY/YYYYMMDD`."""
+    from app.config import settings
+
+    return Path(settings.sermon_video_root) / f"{d:%Y}" / f"{d:%Y%m%d}"
 
 
 def _norm(text: str) -> str:
@@ -247,14 +257,51 @@ def _year_decks(folder: Path, prefix: str) -> list[Path]:
     return [p for _, p in sorted(found, key=lambda t: t[0], reverse=True)]
 
 
+def _find_moved_deck(name: str) -> list[Path]:
+    """05 PPT 아래 어디로 옮겨졌든 같은 이름의 덱을 찾는다. `_`로 시작하는 폴더(_보관·_이전 등)는 뺀다."""
+    root = worship_ppt_dir()
+    if not root.is_dir():
+        return []
+    return sorted(p for p in root.rglob(name)
+                  if p.is_file() and not any(part.startswith("_") for part in p.relative_to(root).parts[:-1]))
+
+
+def weekly_deck_path(kind: str, year: int) -> tuple[Path, str | None]:
+    """주일 작업 덱(주일낮예배-YYYY.pptx 등)의 경로와, 설정 폴더 밖에서 찾았을 때의 안내.
+    설정 폴더(deck_<kind>.json의 folder)에 있으면 그것을 쓰고, 없으면 05 PPT 전체에서 같은 이름을 찾는다.
+    한 곳에서만 찾으면 그것을 쓰고 안내를 돌려준다. 여러 곳이면 고르지 않고 WorshipPptError."""
+    cfg = load_config(kind)
+    name = cfg["deck_name"].format(year=year)
+    expected = worship_ppt_dir() / cfg.get("folder", "") / name
+    if expected.exists():
+        return expected, None
+    hits = _find_moved_deck(name)
+    if len(hits) > 1:
+        raise WorshipPptError(f"{name}이 05 PPT 안에 여러 개 있습니다 — 어느 것을 쓸지 정할 수 없습니다: "
+                              + ", ".join(str(h) for h in hits)
+                              + f". 하나만 남기거나 app/section_config/deck_{kind}.json의 folder를 고치세요.")
+    if hits:
+        return hits[0], (f"{name}이 설정 폴더({expected.parent})에 없어 {hits[0].parent}에서 찾아 썼습니다. "
+                         f"덱을 옮겼다면 app/section_config/deck_{kind}.json의 folder를 맞춰 주세요.")
+    return expected, None
+
+
 def _weekly_plan(service: str, kind: str, sunday: date) -> ServicePlan:
     cfg = load_config(kind)
-    root = worship_ppt_dir()
-    deck = root / cfg["deck_name"].format(year=sunday.year)
-    prev = root / cfg["deck_name"].format(year=sunday.year - 1)
-    base = deck if deck.exists() else prev
-    copy = root / cfg["archive_dir"] / cfg["archive_name"].format(yyyymmdd=f"{sunday:%Y%m%d}")
-    return ServicePlan(service=service, kind=kind, name=cfg["name"], deck=deck, base=base, copy=copy, in_place=False)
+    deck, moved = weekly_deck_path(kind, sunday.year)
+    warnings = [moved] if moved else []
+    if deck.exists():
+        base = deck
+    else:  # 새해 첫 주: 지난해 덱을 바탕으로 올해 덱을 만든다(같은 폴더에 저장)
+        prev, prev_moved = weekly_deck_path(kind, sunday.year - 1)
+        base = prev
+        if prev.exists():
+            deck = prev.parent / deck.name
+            if prev_moved:
+                warnings.append(prev_moved)
+    copy = week_archive_dir(sunday) / cfg["archive_name"].format(yyyymmdd=f"{sunday:%Y%m%d}")
+    return ServicePlan(service=service, kind=kind, name=cfg["name"], deck=deck, base=base, copy=copy,
+                       in_place=False, warnings=warnings)
 
 
 def _special_plan(service: str, kind: str, prefix: str, sunday: date, label: str) -> ServicePlan | None:
@@ -265,7 +312,7 @@ def _special_plan(service: str, kind: str, prefix: str, sunday: date, label: str
         return None
     deck = decks[0]
     plan = ServicePlan(service=service, kind=kind, name=prefix, deck=deck, base=deck,
-                       copy=folder / f"{prefix}-{sunday:%Y%m%d}.pptx", in_place=True)
+                       copy=week_archive_dir(sunday) / f"{prefix}-{sunday:%Y%m%d}.pptx", in_place=True)
     plan.warnings.append(f"{label}: {cfg['folder']}/{deck.name} 덱으로 만듭니다.")
     return plan
 
@@ -565,20 +612,24 @@ def _pick_responsive(inp: DeckInputs, number: str, title: str, res: DeckResult, 
         err = str(exc)
     if path is not None and (not title or _norm(_resp_title(path)) == _norm(title)):
         return path
+    if path is not None:  # 번호와 본문이 다르면 번호를 따른다(2026-12-12 사용자 확정 — 1309호 84번 히브리서 11장)
+        hits = _resp_by_title(inp.responsive_dir, title)
+        other = f" (본문 '{title}'은 {', '.join(_resp_number(h) + '번' for h in hits)}입니다)" if hits else ""
+        res.warnings.append(f"주보 교독문 {number}번 파일 제목은 '{_resp_title(path)}'인데 주보의 교독문 본문은 "
+                            f"'{title}'입니다{other}. 번호대로 {number}번을 썼습니다. 주보를 확인하세요.")
+        return path
+    # 번호로 파일을 못 찾았을 때만 본문 제목으로 찾는다
     hits = _resp_by_title(inp.responsive_dir, title) if title else []
     if len(hits) == 1:
         alt = _resp_number(hits[0])
-        why = f"제목 '{_resp_title(path)}'" if path else err
-        res.warnings.append(f"주보 교독문 번호 {number}번이 본문 '{title}'과 맞지 않아({why}) {alt}번을 썼습니다. 주보를 확인하세요.")
+        res.warnings.append(f"주보 교독문 {number}번 파일을 찾지 못해({err}) 본문 '{title}'에 맞는 {alt}번을 썼습니다. "
+                            "주보를 확인하세요.")
         return hits[0]
-    if path is None:
-        res.warnings.append(f"'{sec_name}' 구역: {err} 지난번 교독문을 그대로 두었습니다.")
-    elif len(hits) > 1:
-        res.warnings.append(f"'{sec_name}' 구역: 교독문 {number}번 제목 '{_resp_title(path)}'이 본문 '{title}'과 다르고, "
-                            f"본문과 맞는 파일이 여럿입니다({', '.join(p.name for p in hits)}). 지난번 그대로 두었습니다.")
+    if len(hits) > 1:
+        res.warnings.append(f"'{sec_name}' 구역: {err} 본문 '{title}'에 맞는 파일도 여럿입니다"
+                            f"({', '.join(p.name for p in hits)}). 지난번 교독문을 그대로 두었습니다.")
     else:
-        res.warnings.append(f"'{sec_name}' 구역: 교독문 {number}번 제목 '{_resp_title(path)}'이 본문 '{title}'과 다르고, "
-                            "본문과 맞는 교독문 파일이 없습니다. 지난번 그대로 두었습니다.")
+        res.warnings.append(f"'{sec_name}' 구역: {err} 지난번 교독문을 그대로 두었습니다.")
     return None
 
 
@@ -727,6 +778,34 @@ def _sermon_layout(d: _Deck, step: dict[str, Any]) -> dict[str, Any] | None:
     return {"rsec": rsec, "tsec": tsec, "reading": reading, "verses": verses, "title": title}
 
 
+def _switch_title_variant(d: _Deck, lay: dict[str, Any], series: str, mode: str, res: DeckResult) -> None:
+    """설교 제목 슬라이드는 '강해용'(부제에 'OO 강해 (N)')과 '강해 없는 용'이 숨김으로 번갈아 있다.
+    이번 주 강해 표시가 비었으면 강해 없는 용을, 있으면(부제를 바꾸는 덱만) 강해용을 보이고 다른 쪽은 숨긴다.
+    고른 슬라이드를 lay["title"]로 바꾼다. 맞는 슬라이드가 없으면 지금 보이는 것을 그대로 쓴다."""
+    cur = lay["title"]
+    sec = lay["tsec"] or lay["rsec"]
+    if cur is None or sec is None:
+        return
+    skip = {lay["reading"], *lay["verses"]}
+    cands = [i for i in d.slides(sec) if i not in skip and "설교" in _text_of(d.slide(i))]
+    if lay["tsec"] in (None, lay["rsec"]):  # 같은 구역이면 본문 뒤 슬라이드만 제목 후보다
+        after = max([i for i in skip if i] or [0])
+        cands = [i for i in cands if i > after]
+    plain = [i for i in cands if not SUB_SERIES_RE.search(_text_of(d.slide(i)))]
+    with_series = [i for i in cands if i not in plain]
+    want = plain if not series else (with_series if mode == "subtitle" else [])
+    if not want or cur in want:
+        return
+    target = want[-1]
+    d.slide(target).SlideShowTransition.Hidden = 0
+    for i in cands:
+        if i != target and not _hidden(d.slide(i)):
+            d.slide(i).SlideShowTransition.Hidden = -1
+    lay["title"] = target
+    kind = "강해 없는" if not series else "강해"
+    res.warnings.append(f"설교 제목 슬라이드를 {kind} 것({target}번)으로 바꿔 보이고 {cur}번은 숨겼습니다.")
+
+
 def _do_sermon(d: _Deck, cfg: dict[str, Any], step: dict[str, Any], inp: DeckInputs, res: DeckResult) -> None:
     f = inp.fields
     reference = f.get(step["reference_field"], "").strip()
@@ -751,6 +830,9 @@ def _do_sermon(d: _Deck, cfg: dict[str, Any], step: dict[str, Any], inp: DeckInp
     exp: dict[str, Any] = {"type": "sermon", "reading_section": rname, "title_section": tname,
                            "reference": f"{book}{ch}장{vs}절", "page": page.group(0) if page else None,
                            "title": None, "verses": None, "series": None}
+
+    _switch_title_variant(d, lay, series, step.get("series_mode", "warn"), res)
+    exp["no_series"] = not series
 
     # 설교 제목 (아래부터 바꿔야 위 번호가 안 밀린다)
     if lay["title"] is None:
@@ -902,6 +984,7 @@ def _do_outline(d: _Deck, cfg: dict[str, Any], step: dict[str, Any], inp: DeckIn
     series = inp.fields.get(step.get("series_field", ""), "").strip()
     if inp.outline is None:
         res.warnings.append("설교 소제목이 없어 설교목차는 지난번 그대로 두었습니다.")
+        res.kept_sections.add(name)
         return
     if not inp.outline:
         raise WorshipPptError("설교 소제목 목록이 비어 있습니다.")
@@ -1013,6 +1096,7 @@ def _do_references(d: _Deck, cfg: dict[str, Any], step: dict[str, Any], inp: Dec
     sec, name = secs[0], d.names[secs[0] - 1]
     if inp.references is None:
         res.warnings.append(f"참조 구절 목록이 없어 '{name}' 구역은 지난번 참조 구절이 그대로 남아 있습니다. 확인하세요.")
+        res.kept_sections.add(name)
         return
     idx = d.slides(sec)
     if not idx:
@@ -1063,6 +1147,7 @@ def _do_ads(d: _Deck, cfg: dict[str, Any], step: dict[str, Any], inp: DeckInputs
     sec, name = secs[0], d.names[secs[0] - 1]
     if inp.skip_ads:
         res.warnings.append("광고는 지난번 그대로 두었습니다(--skip-ads).")
+        res.kept_sections.add(name)
         return
     if inp.ads_deck is None or not inp.ads_deck.exists():
         raise WorshipPptError(f"광고를 가져올 낮예배 덱이 없습니다: {inp.ads_deck}")
@@ -1277,6 +1362,13 @@ def verify_deck(path: Path, res: DeckResult) -> list[str]:
         # 구역이 깨진 덱이면 지난번 슬라이드가 다른 구역에 남아 보일 수 있다 — 덱 전체 보이는 슬라이드를 본다
         stray = [i for i, s in enumerate(slides, 1)
                  if i not in own and not s.hidden and old in _norm(s.text)]
+        kept = sorted({owner[i] for i in stray if owner.get(i) in res.kept_sections})
+        if kept:  # 일부러 그대로 둔 구역 — 오류가 아니라 2차 반영 때 바뀔 곳이다
+            stray = [i for i in stray if owner.get(i) not in res.kept_sections]
+            note = (f"지난번 값 '{old}'가 그대로 둔 구역({', '.join(kept)})에 남아 있습니다. "
+                    "소제목·참조 구절을 넣어 다시 만들면 바뀝니다.")
+            if note not in res.warnings:
+                res.warnings.append(note)
         if stray:
             runs: list[list[int]] = []  # 연속이고 같은 구역인 슬라이드끼리 묶는다
             for i in stray:

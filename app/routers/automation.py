@@ -3,6 +3,7 @@
 인증은 `AuthMiddleware`가 X-Worship-Api-Key 헤더로 한다(이 경로만). PowerPoint 작업은 몇 분 걸리고
 COM이 서버를 멈추게 하면 안 되므로, 스크립트를 별도 프로세스로 띄우고 작업 상태를 조회하게 한다 (AGENTS §5).
 
+    GET  /api/automation/preflight?date=YYYY-MM-DD → 원본 덱·폴더 경로 점검(ok, items)
     POST /api/automation/weekly-draft   → 202 {job_id}
     GET  /api/automation/jobs/{job_id}  → 상태·단계별 로그·결과(서비스별 results)
     GET  /api/automation/jobs/{job_id}/preview?service=day|praise → 슬라이드 이미지 모음(grid.png)
@@ -73,6 +74,9 @@ class ServiceResult(BaseModel):
 
     deck: str | None = None
     copy_path: str | None = Field(None, alias="copy")  # RESULT_JSON의 "copy"
+    outline_file: str | None = None
+    obs_text: str | None = None
+    title_image: str | None = None  # 만든 설교 영상 타이틀 JPG(낮 예배)  # 쓴 OBS 자막 글자 폴더(06 방송\OBS\오전|오후)  # 바꾼 방송용 설교목차 PPT(06 방송\설교목차)
     draft: str | None = None
     preview: str | None = None
     warnings: list[str] = []
@@ -91,6 +95,7 @@ class Job(BaseModel):
     steps: list[StepLog] = []
     notes: list[str] = []
     results: dict[str, ServiceResult] = {}
+    obs_scenes: str | None = None  # 만든 그 주 OBS 장면 모음 JSON(설교 영상 주차 폴더/OBS)
     deck: str | None = None  # 아래 셋은 찬양 자리 결과(옛 호환)
     copy_path: str | None = None
     preview: str | None = None
@@ -150,6 +155,7 @@ def _apply_build_output(job: Job, step: StepLog, ok: bool) -> None:
         try:
             data: dict[str, Any] = json.loads(m.group(1))
             job.results = {k: ServiceResult(**v) for k, v in (data.get("services") or {}).items()}
+            job.obs_scenes = data.get("obs_scenes")
         except Exception as exc:  # JSON이 깨졌거나 결과 모델과 맞지 않음
             job.results = {}
             job.notes.append(f"결과 요약을 읽지 못했습니다: {type(exc).__name__}: {exc}. "
@@ -177,7 +183,10 @@ def _ads_flag(job: Job, sunday: date) -> list[str]:
         return []  # 낮 덱을 같은 실행에서 먼저 만들면 그 덱의 광고를 쓴다
     from app.engines import worship_ppt as W
 
-    day = W.worship_ppt_dir() / W.load_config("sunday_day")["deck_name"].format(year=sunday.year)
+    try:
+        day, _ = W.weekly_deck_path("sunday_day", sunday.year)
+    except W.WorshipPptError:
+        return ["--skip-ads"]  # 덱 선택 오류는 PPT 단계에서 그대로 보고된다
     got = W.deck_date(day) if day.exists() else None
     if got == (sunday.year, sunday.month, sunday.day):
         return []
@@ -254,6 +263,72 @@ def weekly_draft(body: WeeklyDraftRequest) -> JSONResponse:
     threading.Thread(target=_work, args=(job,), daemon=True, name=f"automation-{job.job_id}").start()
     return JSONResponse(status_code=202, content={"job_id": job.job_id, "sunday": job.sunday,
                                                   "status_url": f"/api/automation/jobs/{job.job_id}"})
+
+
+class PreflightItem(BaseModel):
+    name: str
+    path: str
+    ok: bool
+    note: str | None = None
+
+
+class PreflightResult(BaseModel):
+    sunday: str
+    ok: bool
+    items: list[PreflightItem]
+
+
+def _preflight_items(sunday: date) -> list[PreflightItem]:
+    """weekly-draft 전에 쓸 경로가 다 있는지 본다(폴더를 옮기면 매주 여기서 먼저 잡히게)."""
+    from app.engines import sermon_title as ST
+    from app.engines import worship_ppt as W
+    from app.path_settings import PATH_DEFINITIONS, get_resolved_path
+
+    items: list[PreflightItem] = []
+
+    def add(name: str, path: Path | str | None, ok: bool | None = None, note: str | None = None) -> None:
+        p = str(path or "")
+        items.append(PreflightItem(name=name, path=p, ok=bool(p) and Path(p).exists() if ok is None else ok,
+                                   note=note))
+
+    for kind in ("sunday_day", "sunday_praise"):
+        label = W.load_config(kind)["name"]
+        try:
+            deck, moved = W.weekly_deck_path(kind, sunday.year)
+            if not deck.exists():  # 새해 첫 주면 지난해 덱이 원본이다
+                prev, moved = W.weekly_deck_path(kind, sunday.year - 1)
+                if prev.exists():
+                    deck, moved = prev, (moved or f"{sunday.year}년 덱이 없어 {prev.name}을 바탕으로 만듭니다.")
+            add(f"원본 덱 {label}", deck, note=moved)
+        except W.WorshipPptError as exc:
+            add(f"원본 덱 {label}", "", ok=False, note=str(exc))
+    for kind in ("feast_day", "devotion"):
+        cfg = W.load_config(kind)
+        add(f"{cfg['name']} 덱 폴더", W.worship_ppt_dir() / cfg["folder"])
+    for key in ("bulletin_edit_dir", "hymn_ppt_dir", "responsive_ppt_dir", "bible_nkrv_csv"):
+        add(PATH_DEFINITIONS[key]["label"], get_resolved_path(key))
+    edit = get_resolved_path("bulletin_edit_dir")
+    add("주보 메일머지 xlsx", Path(edit) / "주보_메일머지필드.xlsx" if edit else None)
+    add("설교 영상 폴더(SERMON_VIDEO_ROOT)", settings.sermon_video_root)
+    add("설교 원고 폴더", settings.sermon_source_dir,
+        ok=Path(settings.sermon_source_dir).exists() or Path(settings.sermon_source_fallback_dir or "").exists())
+    if (settings.sermon_title_psd or "").strip():
+        try:
+            add("설교 타이틀 PSD", ST.find_template(settings.sermon_title_psd, sunday.year))
+        except ST.SermonTitleError as exc:
+            add("설교 타이틀 PSD", settings.sermon_title_psd, ok=False, note=str(exc))
+    for name, folder in (("방송 설교목차 폴더", settings.broadcast_outline_dir), ("OBS 자막 폴더", settings.obs_text_dir)):
+        if (folder or "").strip():
+            add(name, folder)
+    return items
+
+
+@router.get("/preflight", response_model=PreflightResult)
+def preflight(date: str | None = None) -> PreflightResult:
+    """weekly-draft·설교 원고 단계가 쓸 경로 점검. ok=false 항목이 있으면 path·note를 그대로 보고한다."""
+    sunday = _sunday(date)
+    items = _preflight_items(sunday)
+    return PreflightResult(sunday=sunday.isoformat(), ok=all(i.ok for i in items), items=items)
 
 
 @router.get("/jobs/{job_id}", response_model=Job)

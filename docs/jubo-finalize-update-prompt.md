@@ -52,7 +52,7 @@ cd C:\Users\churchCom\Documents\Develop\newpeoplech-worship-admin
 .venv\Scripts\python.exe scripts\rotate_automation_key.py
 ```
 
-- 새 키를 `.env`와 `.env`의 `AUTOMATION_KEY_FILES`에 적힌 파일들(맥이 읽는 NAS `…\03 주보\Claude outputs\.secrets\worship_api_key` 포함)에 쓰고 서버를 다시 띄운다. 맥의 스킬은 같은 NAS 파일을 읽으므로 따로 할 일이 없다.
+- 새 키를 `.env`와 `.env`의 `AUTOMATION_KEY_FILES`에 적힌 파일들(맥이 읽는 NAS `…\03 주보\_Claude outputs\.secrets\worship_api_key` 포함)에 쓰고 서버를 다시 띄운다. 맥의 스킬은 같은 NAS 파일을 읽으므로 따로 할 일이 없다.
 - 예배·PPT 작업 중에는 `--no-restart`로 하고 나중에 재시작한다(재시작해야 새 키가 적용된다).
 - 키가 유출됐다고 의심되면 바로 실행한다. 키는 화면에 출력되지 않는다.
 
@@ -67,7 +67,7 @@ jubo-finalize 스킬을 고쳐줘. 기존 단계(PDF·인쇄용 hwpx·JPG·홈�
 
 ## 0. 경로·값 표에 추가
 | 예배 관리 API | https://worship.newpeoplech.com/api/automation (헤더 X-Worship-Api-Key) |
-| 비밀값 | 03 주보/Claude outputs/.secrets/worship_api_key (한 줄) |
+| 비밀값 | 03 주보/_Claude outputs/.secrets/worship_api_key (한 줄) |
 
 ## 예배 PPT·설교 원고 — 공통 규칙
 - 교회 PC(예배 관리 프로그램)에 API로 요청한다. PowerPoint·한글·D: 드라이브는 교회 PC에만 있다.

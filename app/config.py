@@ -1,5 +1,7 @@
 """환경 설정 및 경로 검증."""
 
+import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -40,7 +42,32 @@ class Settings(BaseSettings):
     # 원고 검색에서 뺄 하위 폴더(루트 기준, 쉼표 구분)
     sermon_exclude_dirs: str = r"_설교원고정리,★원고 타이핑\설교 외 문서"
     # 그 주 원고 hwpx를 두는 곳: <루트>\YYYY\YYYYMMDD
-    sermon_video_root: str = r"D:\설교 영상"
+    # 예배 PPT 날짜 복사본(주일낮예배-YYYYMMDD.pptx 등)도 같은 주 폴더에 둔다.
+    sermon_video_root: str = "/Volumes/ARCHIVE/설교 자료/설교 영상" if sys.platform == "darwin" else r"D:\설교 영상"
+    # 방송용 설교목차 PPT 폴더(설교목차-주일낮예배.pptx·설교목차-주일찬양예배.pptx). 예배 PPT를 만들 때
+    # 소제목이 있으면 이 파일들도 그 자리에서 바꾼다(날짜 복사본 없음). 비우면 하지 않는다.
+    broadcast_outline_dir: str = ("/Volumes/ARCHIVE/교회 문서/06 방송/설교목차" if sys.platform == "darwin"
+                                  else r"C:\Users\churchCom\Documents\churchCloud\교회 문서\06 방송\설교목차")
+    broadcast_outline_day: str = "설교목차-주일낮예배.pptx"
+    broadcast_outline_praise: str = "설교목차-주일찬양예배.pptx"
+    # OBS 방송 자막 글자 파일 폴더. 예배 PPT를 만들 때 주보 목차 값으로 <폴더>/오전·오후/*.txt를 쓴다.
+    # OBS 텍스트 소스는 <폴더>/현재/*.txt를 읽고, 현재로 복사는 <폴더>/obs-start.ps1이 한다. 비우면 하지 않는다.
+    obs_text_dir: str = ("/Volumes/ARCHIVE/교회 문서/06 방송/OBS" if sys.platform == "darwin"
+                         else r"C:\Users\churchCom\Documents\churchCloud\교회 문서\06 방송\OBS")
+    # 주차별 OBS 장면 모음: 이 장면 모음(OBS가 저장하는 JSON)을 본보기로 그 주 목차 값을 넣어
+    # <SERMON_VIDEO_ROOT>/YYYY/YYYYMMDD/OBS/에 만들고, OBS 켜기 때 OBS 설정 폴더에 넣어 연다. 비우면 안 만든다.
+    obs_scene_template: str = "" if sys.platform == "darwin" else str(
+        Path(os.environ.get("APPDATA", "")) / "obs-studio" / "basic" / "scenes" / "예배_스트리밍_2027.json")
+    obs_profile: str = "주일낮예배 스트리밍"  # OBS 프로파일 이름(--profile)
+    obs_start_scene: str = "예배준비"  # OBS를 켤 때 처음 보일 장면
+    obs_keep_weeks: int = 6  # OBS 설정 폴더에 남겨 둘 주차별 장면 모음 수(주차 폴더 원본은 지우지 않는다)
+    # 설교 영상 타이틀 JPG: Photoshop 템플릿 PSD({year} 자리에 연도, 그 해 파일이 없으면 최근 연도).
+    # 낮 예배 PPT를 만들 때 <SERMON_VIDEO_ROOT>/YYYY/YYYYMMDD/YYYYMMDD-주일낮예배 설교-Title.jpg로 저장한다. 비우면 안 만든다.
+    sermon_title_psd: str = r"D:\설교 영상\(Footage)\{year}\{year}-주일낮예배 설교-Title.psd"
+    # 제목이 이 글자 수(공백 포함) 이하면 "제목 1줄", 넘으면 "제목 2줄" 그룹
+    sermon_title_line_chars: int = 14
+    # 방송용 설교목차 글자 크기 상한(pt). 넘치면 2pt씩 줄인다(이 크기의 70%까지).
+    broadcast_outline_max_pt: float = 66
     # 원고 색인(문서 첫머리의 제목·본문)을 다시 훑는 주기(분). 0이면 자동으로 훑지 않는다(refresh API로만).
     sermon_index_interval_minutes: int = 10
 

@@ -5,7 +5,7 @@
 1) 검색: 낮·찬양 1위 후보 출력
 2) 빈 폴더에서 prepare(hwp→hwpx 한글 변환) → zip·mimetype·텍스트 확인
 3) 다시 prepare → existing=true
-4) GET file / PUT file → 백업 생성, _원본 그대로
+4) GET file / PUT file → 백업은 _원본 하나만(다른 백업 없음), _원본 그대로
 5) 경로 탈출(..\\) 거부
 한글(COM)이 필요하다. 실제 폴더는 건드리지 않는다.
 """
@@ -165,8 +165,8 @@ def main() -> int:
             time.sleep(1.1)
         names = sorted(p.name for p in work.parent.iterdir())
         print(f"  폴더: {names}")
-        check(any(n.endswith("_형광펜전백업.hwpx") for n in names), "_형광펜전백업 생성")
-        check(any("_백업-" in n for n in names), "두 번째는 _백업-HHMMSS")
+        check(not any(n.endswith("_형광펜전백업.hwpx") or "_백업-" in n for n in names), "_원본 외 백업 없음")
+        check(r2.json().get("backup") == str(SF.original_of(work)), "backup = _원본 경로")
         check(sha(SF.original_of(work)) == orig_hash, "_원본 그대로")
         r3 = client.put("/api/automation/sermons/file", params={"date": args.date, "service": "praise"},
                         content=b"not a zip")

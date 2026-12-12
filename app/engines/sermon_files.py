@@ -39,7 +39,7 @@ TOP_N = 5
 MIN_SCORE = 0.25
 UNC_CHECK_TIMEOUT = 8.0
 ORIGINAL_SUFFIX = "_원본"
-HIGHLIGHT_BACKUP_SUFFIX = "_형광펜전백업"
+HIGHLIGHT_BACKUP_SUFFIX = "_형광펜전백업"  # 예전 업로드가 만든 백업 — 작업본 찾기에서 빼려고만 남겨 둔다
 # 작업본이 아닌 파일(원본·백업) 표시
 _NON_WORK_RE = re.compile(r"(_원본|_형광펜전백업|_백업(-\d{6})?)$")
 _WIN_FORBIDDEN_RE = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
@@ -513,18 +513,14 @@ def upload_work_file(work: Path, data: bytes) -> str:
 
 
 def _upload_work_file(work: Path, data: bytes) -> str:
-    """작업본을 덮어쓴다. 먼저 <제목>_형광펜전백업.hwpx(있으면 _백업-HHMMSS)로 복사. 백업 경로를 돌려준다."""
+    """작업본을 덮어쓴다. 백업은 <제목>_원본.hwpx 하나만 둔다(prepare가 만든 것).
+    _원본이 없을 때만(작업본을 손으로 넣은 경우) 덮어쓰기 전 작업본을 _원본으로 복사한다. _원본 경로를 돌려준다."""
     check_hwpx_bytes(data)
     if not is_work_name(work.stem):
         raise SermonFileError(f"원본·백업 파일은 바꿀 수 없습니다: {work.name}", status=403)
-    backup = work.with_name(f"{work.stem}{HIGHLIGHT_BACKUP_SUFFIX}{work.suffix}")
-    if backup.exists():
-        stamp, n = f"{datetime.now():%H%M%S}", 1
-        backup = work.with_name(f"{work.stem}_백업-{stamp}{work.suffix}")
-        while backup.exists():  # 같은 초에 여러 번 올려도 백업이 덮이지 않게
-            n += 1
-            backup = work.with_name(f"{work.stem}_백업-{stamp}-{n}{work.suffix}")
-    shutil.copy2(work, backup)
+    backup = original_of(work)
+    if not backup.exists():
+        shutil.copy2(work, backup)
     tmp = work.with_name(f"~${work.name}.{uuid.uuid4().hex[:8]}.tmp")
     tmp.write_bytes(data)
     try:

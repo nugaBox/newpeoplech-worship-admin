@@ -4,7 +4,7 @@ import re
 import zipfile
 from pathlib import Path
 
-pptx = Path(r"C:\Users\churchCom\Documents\churchCloud\교회 문서\■ PPT\주일낮예배-2026-템플릿.pptx")
+pptx = Path(r"C:\Users\churchCom\Documents\churchCloud\교회 문서\05 PPT\예배 PPT\_보관\주일낮예배-2026-템플릿.pptx")
 out = Path(__file__).resolve().parents[1] / "app" / "data" / "ppt_template_texts.json"
 results = []
 

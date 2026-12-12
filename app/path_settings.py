@@ -36,7 +36,7 @@ PATH_DEFINITIONS: dict[str, PathDefinition] = {
     "hwp_template": {
         "label": "주보 hwpx 템플릿",
         "kind": "file",
-        "default": r"C:\Users\churchCom\Documents\churchCloud\교회 문서\03 주보\광주새백성교회_주보_2026_메일머지.hwpx",
+        "default": r"C:\Users\churchCom\Documents\churchCloud\교회 문서\03 주보\새백성교회보\편집\광주새백성교회_주보_2026_메일머지.hwpx",
         "env_key": "HWP_TEMPLATE_PATH",
         "group": "document",
         "hint": "",
@@ -44,23 +44,23 @@ PATH_DEFINITIONS: dict[str, PathDefinition] = {
     "bulletin_issues_root": {
         "label": "주보 완성본 폴더",
         "kind": "dir",
-        "default": r"C:\Users\churchCom\Documents\churchCloud\교회 문서\03 주보\■ 새백성교회보",
+        "default": r"C:\Users\churchCom\Documents\churchCloud\교회 문서\03 주보\새백성교회보",
         "env_key": "BULLETIN_ISSUES_ROOT",
         "group": "document",
-        "hint": "■ 새백성교회보 · 연도 폴더/YYYYMMDD-호수.hwpx로 저장",
+        "hint": "새백성교회보 · 연도 폴더/YYYYMMDD-호수.hwpx로 저장",
     },
     "bulletin_edit_dir": {
         "label": "주보 편집 폴더",
         "kind": "dir",
-        "default": r"C:\Users\churchCom\Documents\churchCloud\교회 문서\03 주보\■ 새백성교회보\편집",
+        "default": r"C:\Users\churchCom\Documents\churchCloud\교회 문서\03 주보\새백성교회보\편집",
         "env_key": "BULLETIN_EDIT_DIR",
         "group": "document",
-        "hint": "■ 새백성교회보/편집 · 주보_메일머지필드.xlsx",
+        "hint": "새백성교회보/편집 · 주보_메일머지필드.xlsx",
     },
     "meditation_dir": {
         "label": "1분 묵상 폴더",
         "kind": "dir",
-        "default": r"C:\Users\churchCom\Documents\churchCloud\교회 문서\03 주보\1분 묵상\콰이어트툰",
+        "default": r"C:\Users\churchCom\Documents\churchCloud\교회 문서\03 주보\_1분 묵상\콰이어트툰",
         "env_key": "MEDITATION_DIR",
         "group": "document",
         "hint": "콰이어트툰 그림(YYMMDD.png/jpg)과 말씀.txt",
@@ -68,7 +68,7 @@ PATH_DEFINITIONS: dict[str, PathDefinition] = {
     "day_ppt_template": {
         "label": "주일낮예배 PPT 템플릿",
         "kind": "file",
-        "default": r"C:\Users\churchCom\Documents\churchCloud\교회 문서\■ PPT\주일낮예배-2026-템플릿.pptx",
+        "default": r"C:\Users\churchCom\Documents\churchCloud\교회 문서\05 PPT\예배 PPT\_보관\주일낮예배-2026-템플릿.pptx",
         "env_key": "DAY_PPT_TEMPLATE_PATH",
         "group": "document",
         "hint": "",
@@ -76,7 +76,7 @@ PATH_DEFINITIONS: dict[str, PathDefinition] = {
     "hymn_ppt_dir": {
         "label": "찬송가 PPT 폴더",
         "kind": "dir",
-        "default": r"C:\Users\churchCom\Documents\churchCloud\교회 문서\■ PPT\찬송가 PPT",
+        "default": r"C:\Users\churchCom\Documents\churchCloud\교회 문서\05 PPT\찬송가 PPT",
         "env_key": "HYMN_PPT_DIR",
         "group": "document",
         "hint": "주일낮예배 PPT 생성 시 사용",
@@ -84,7 +84,7 @@ PATH_DEFINITIONS: dict[str, PathDefinition] = {
     "responsive_ppt_dir": {
         "label": "교독문 PPT 폴더",
         "kind": "dir",
-        "default": r"C:\Users\churchCom\Documents\churchCloud\교회 문서\■ PPT\교독문 PPT",
+        "default": r"C:\Users\churchCom\Documents\churchCloud\교회 문서\05 PPT\교독문 PPT",
         "env_key": "RESPONSIVE_PPT_DIR",
         "group": "document",
         "hint": "주일낮예배 PPT 생성 시 사용",
@@ -108,7 +108,7 @@ PATH_DEFINITIONS: dict[str, PathDefinition] = {
     "responsive_slideshow_dir": {
         "label": "교독문 슬라이드쇼 폴더",
         "kind": "dir",
-        "default": r"C:\Users\churchCom\Documents\churchCloud\교회 문서\■ PPT\교독문 PPT",
+        "default": r"C:\Users\churchCom\Documents\churchCloud\교회 문서\05 PPT\교독문 PPT",
         "env_key": "RESPONSIVE_SLIDESHOW_DIR",
         "group": "quick_start",
         "hint": "홈 빠른 시작 · 교독문001_…ppsx",
@@ -179,8 +179,38 @@ def _seed_value(key: str) -> str:
     return defn["default"]
 
 
+# 옮긴 폴더(이전 → 새 위치). 저장된 경로가 이전 위치를 가리키고 새 위치에 실제로 있으면 시작할 때 바꾼다.
+MOVED_FOLDERS: list[tuple[str, str]] = [
+    ("\\교회 문서\\■ PPT\\주일낮예배-2026-템플릿.pptx", "\\교회 문서\\05 PPT\\예배 PPT\\_보관\\주일낮예배-2026-템플릿.pptx"),
+    ("\\교회 문서\\■ PPT\\", "\\교회 문서\\05 PPT\\"),  # 2026-12-06 ■ PPT → 05 PPT
+    ("\\03 주보\\■ 새백성교회보", "\\03 주보\\새백성교회보"),  # ■ 새백성교회보 → 새백성교회보
+    ("\\03 주보\\1분 묵상\\", "\\03 주보\\_1분 묵상\\"),  # 1분 묵상 → _1분 묵상
+]
+
+# 저장된 파일이 없어졌으면 기본값으로 되돌리는 키 (기본값이 실제로 있을 때만)
+RESET_TO_DEFAULT_IF_MISSING: tuple[str, ...] = ("scripture_ppt_template",)
+
+
+def _migrate_moved_paths(conn: sqlite3.Connection) -> None:
+    for row in conn.execute("SELECT key, path FROM path_settings").fetchall():
+        old = str(row["path"])
+        if row["key"] in RESET_TO_DEFAULT_IF_MISSING and old and not Path(old).exists():
+            default = PATH_DEFINITIONS[row["key"]]["default"]
+            if default != old and Path(default).exists():
+                conn.execute("UPDATE path_settings SET path = ?, updated_at = ? WHERE key = ?",
+                             (default, _now(), row["key"]))
+            continue
+        for before, after in MOVED_FOLDERS:
+            if before in old:
+                new = old.replace(before, after, 1)
+                if Path(new).exists() and not Path(old).exists():
+                    conn.execute("UPDATE path_settings SET path = ?, updated_at = ? WHERE key = ?",
+                                 (new, _now(), row["key"]))
+                break
+
+
 def init_path_db() -> None:
-    """DB 테이블 생성 및 누락된 경로 키 시드."""
+    """DB 테이블 생성 및 누락된 경로 키 시드. 옮긴 폴더를 가리키는 저장값은 새 위치로 바꾼다."""
     with _connect() as conn:
         conn.execute(
             """
@@ -201,6 +231,7 @@ def init_path_db() -> None:
                     "INSERT INTO path_settings (key, path, updated_at) VALUES (?, ?, ?)",
                     (key, _seed_value(key), _now()),
                 )
+        _migrate_moved_paths(conn)
         conn.commit()
 
 

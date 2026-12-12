@@ -1,9 +1,9 @@
 {
   "kind": "sunday_day",
   "name": "주일낮예배",
-  "_comment": "주일낮예배 작업 덱(■ PPT/주일낮예배-YYYY.pptx)을 PPT 구역 이름으로 찾아 단계 순서대로 바꾼다(실행은 아래 단계부터). 구역 이름은 정확히 같거나 '이름(…)' 꼴이면 맞는다. 없는 구역은 경고 후 건너뛴다.",
+  "_comment": "주일낮예배 작업 덱(05 PPT/예배 PPT/주일예배/주일낮예배-YYYY.pptx, 2026-12-12 옮김)을 PPT 구역 이름으로 찾아 단계 순서대로 바꾼다(실행은 아래 단계부터). 구역 이름은 정확히 같거나 '이름(…)' 꼴이면 맞는다. 없는 구역은 경고 후 건너뛴다.",
+  "folder": "예배 PPT/주일예배",
   "deck_name": "주일낮예배-{year}.pptx",
-  "archive_dir": "예배 PPT",
   "archive_name": "주일낮예배-{yyyymmdd}.pptx",
   "date_field": "F_날짜",
   "verses_per_slide": 2,

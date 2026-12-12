@@ -39,6 +39,8 @@ def main() -> int:
         return 1
 
     LOG_DIR.mkdir(parents=True, exist_ok=True)
+    # 어떤 방법으로 켜든(배치·트레이·감시) 켰으면 '일부러 중지함' 표시는 지운다 — 감시가 다시 지켜 준다
+    (ROOT / "app" / "data" / "server.paused").unlink(missing_ok=True)
 
     env = os.environ.copy()
     env["PYTHONPATH"] = str(ROOT)

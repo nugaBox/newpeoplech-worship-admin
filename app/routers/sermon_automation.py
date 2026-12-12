@@ -6,6 +6,9 @@
     POST /api/automation/sermons/prepare                  → 주 폴더에 <제목>.hwpx·<제목>_원본.hwpx, 원고 텍스트
     GET  /api/automation/sermons/file?date=&service=      → 작업본 hwpx 내려받기
     PUT  /api/automation/sermons/file?date=&service=      → 작업본 올리기(덮어쓰기 전 백업)
+    GET  /api/automation/sermons/title-image?date=        → 설교 영상 타이틀 JPG(낮 예배) 내려받기
+    POST /api/automation/sermons/title-image?date=&force= → 타이틀 JPG 만들기(Photoshop, scripts/make_sermon_title.py)
+    POST /api/automation/sermons/video-post?date=&dry_run= → 홈페이지 설교 영상 글 올리기(scripts/upload_sermon_video.py)
 
 원고 색인(문서 첫머리의 제목·본문, 10분마다 자동 갱신):
 
@@ -270,6 +273,64 @@ def download_sermon_file(date: str = Query(...), service: Service = Query(...)) 
     _, work = _work_file(date, service)
     return FileResponse(work, media_type="application/octet-stream",
                         headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(work.name)}"})
+
+
+@router.get("/title-image")
+def download_title_image(date: str = Query(..., description="주일 YYYY-MM-DD")) -> FileResponse:
+    """그 주 설교 원고 폴더의 YYYYMMDD-주일낮예배 설교-Title.jpg (예배 PPT를 만들 때 생기거나 사람이 넣은 것)."""
+    from app.config import settings
+    from app.engines import sermon_title as ST
+
+    sunday = _parse_date(date)
+    path = ST.output_path(Path(settings.sermon_video_root), sunday)
+    if not path.is_file():
+        raise HTTPException(404, f"설교 타이틀 JPG가 없습니다: {path}")
+    return FileResponse(path, media_type="image/jpeg",
+                        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(path.name)}"})
+
+
+class ScriptRun(BaseModel):
+    returncode: int
+    output: str
+
+
+def _run_script(args: list[str], timeout: int) -> ScriptRun:
+    """scripts/*.py 를 이 PC의 python.exe로 돌리고 출력을 돌려준다(서버는 pythonw로 떠 있을 수 있음)."""
+    import subprocess
+    import sys
+
+    root = Path(__file__).resolve().parents[2]
+    exe = Path(sys.executable)
+    if exe.name.lower() == "pythonw.exe" and (exe.parent / "python.exe").is_file():
+        exe = exe.parent / "python.exe"
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    try:
+        p = subprocess.run([str(exe), "-X", "utf8", *args], cwd=str(root), capture_output=True,
+                           timeout=timeout, creationflags=flags)
+    except subprocess.TimeoutExpired:
+        raise HTTPException(504, f"{args[0]} 이(가) {timeout}초 안에 끝나지 않았습니다.")
+    out = (p.stdout + p.stderr).decode("utf-8", errors="replace")
+    return ScriptRun(returncode=p.returncode, output=out[-8000:])
+
+
+@router.post("/title-image", response_model=ScriptRun)
+def make_title_image(date: str = Query(..., description="주일 YYYY-MM-DD"),
+                     force: bool = Query(False, description="사람이 만든 JPG도 덮어쓰기")) -> ScriptRun:
+    """설교 영상 타이틀 JPG를 PSD로 만든다(Photoshop COM). 결과는 GET /title-image 로 받는다."""
+    _parse_date(date)
+    args = ["scripts/make_sermon_title.py", "--date", date] + (["--force"] if force else [])
+    return _run_script(args, timeout=300)
+
+
+@router.post("/video-post", response_model=ScriptRun)
+def post_sermon_video(date: str = Query(..., description="주일 YYYY-MM-DD"),
+                      dry_run: bool = Query(True, description="true면 보낼 값만 보여 줌"),
+                      no_image: bool = Query(False), force: bool = Query(False)) -> ScriptRun:
+    """홈페이지 '설교 영상' 게시판에 낮 예배 글을 올린다(승인대기). 키는 이 PC 환경변수 SIIRU_API_KEY."""
+    _parse_date(date)
+    args = ["scripts/upload_sermon_video.py", "--date", date]
+    args += (["--dry-run"] if dry_run else []) + (["--no-image"] if no_image else []) + (["--force"] if force else [])
+    return _run_script(args, timeout=120)
 
 
 @router.put("/file", response_model=UploadResponse)
