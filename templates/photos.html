@@ -8,67 +8,74 @@
   </div>
   <div class="page-actions">
     <button type="button" class="btn-dark-pill" id="photo-btn-scan">
-      <i class="fa-solid fa-folder-open me-1"></i>폴더 스캔
+      <i class="fa-solid fa-magnifying-glass"></i>폴더 스캔
     </button>
   </div>
 </div>
 
-<div class="card-lite photo-problems d-none" id="photo-problems">
-  <div class="card-lite-h"><h2>폴더명을 확인해 주세요</h2></div>
-  <ul id="photo-problem-list"></ul>
-</div>
+<div class="photo-layout">
+  <section class="card-lite photo-side">
+    <div class="card-lite-h">
+      <h2><i class="fa-regular fa-folder"></i>행사 폴더</h2>
+      <span class="card-lite-hint photo-count" id="photo-event-count"></span>
+    </div>
+    <div id="photo-event-list" class="photo-empty">폴더 스캔 버튼을 눌러 주세요.</div>
+    <div class="photo-problems d-none" id="photo-problems">
+      <div class="photo-problems-title">폴더명을 확인해 주세요</div>
+      <ul id="photo-problem-list"></ul>
+    </div>
+  </section>
 
-<div class="card-lite">
-  <div class="card-lite-h"><h2>행사 폴더 <span class="photo-count" id="photo-event-count"></span></h2></div>
-  <div id="photo-event-list" class="photo-empty">폴더 스캔 버튼을 눌러 주세요.</div>
-</div>
+  <section class="card-lite photo-upload-panel" id="photo-upload-panel" aria-labelledby="photo-modal-title">
+    <div class="card-lite-h">
+      <h2 id="photo-modal-title"><i class="fa-solid fa-arrow-up-from-bracket"></i>공동체 앨범에 올리기</h2>
+      <span class="card-lite-hint">교회공동체앨범 게시판</span>
+    </div>
 
-<div class="modal fade photo-upload-modal" id="photo-upload-modal" tabindex="-1" aria-labelledby="photo-modal-title" aria-hidden="true" data-bs-backdrop="static">
-  <div class="modal-dialog modal-xl modal-dialog-scrollable">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 class="modal-title" id="photo-modal-title">교회공동체앨범 게시판에 업로드하기</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="닫기"></button>
-      </div>
-      <div class="modal-body">
-        <div class="photo-form-row">
-          <div class="photo-form-title">
-            <label class="form-label" for="photo-title">행사명 (게시글 제목)</label>
-            <input type="text" class="form-control" id="photo-title" maxlength="200">
-          </div>
-          <div class="photo-form-date">
-            <label class="form-label" for="photo-date">행사일자</label>
-            <input type="date" class="form-control" id="photo-date">
-          </div>
+    <div class="photo-upload-empty" id="photo-upload-empty">
+      <i class="fa-regular fa-images"></i>
+      <p>왼쪽에서 행사 폴더를 고르면 사진이 여기에 나옵니다.</p>
+    </div>
+
+    <div class="photo-upload-body d-none" id="photo-upload-body">
+      <div class="photo-form-row">
+        <div class="photo-form-title">
+          <label class="form-label" for="photo-title">행사명 (게시글 제목) <span class="field-key">제목</span></label>
+          <input type="text" class="form-control" id="photo-title" maxlength="200">
         </div>
-        <div class="photo-folder-label" id="photo-folder-label"></div>
-        <div id="photo-notices"></div>
-        <div class="photo-select-bar">
-          <span id="photo-selected-count"></span>
-          <span class="photo-select-actions">
-            <button type="button" class="btn-ghost" id="photo-btn-all">전체 선택</button>
-            <button type="button" class="btn-ghost" id="photo-btn-none">전체 해제</button>
-          </span>
+        <div class="photo-form-date">
+          <label class="form-label" for="photo-date">행사일자 <span class="field-key">날짜</span></label>
+          <input type="date" class="form-control" id="photo-date">
         </div>
-        <div class="photo-grid" id="photo-grid"></div>
-        <div class="photo-excluded d-none" id="photo-excluded"></div>
       </div>
-      <div class="modal-footer">
+      <div class="photo-folder-label" id="photo-folder-label"></div>
+      <div id="photo-notices"></div>
+      <div class="photo-select-bar">
+        <span id="photo-selected-count"></span>
+        <span class="photo-select-actions">
+          <button type="button" class="btn-ghost" id="photo-btn-all">전체 선택</button>
+          <button type="button" class="btn-ghost" id="photo-btn-none">전체 해제</button>
+        </span>
+      </div>
+      <div class="photo-grid" id="photo-grid"></div>
+      <div class="photo-excluded d-none" id="photo-excluded"></div>
+      <div class="photo-upload-footer">
         <div class="photo-progress" id="photo-progress" role="status"></div>
-        <button type="button" class="btn-ghost" data-bs-dismiss="modal" id="photo-btn-close">닫기</button>
+        <button type="button" class="btn-ghost" id="photo-btn-close">닫기</button>
         <button type="button" class="btn-dark-pill" id="photo-btn-upload" disabled>
-          <i class="fa-solid fa-cloud-arrow-up me-1"></i>선택한 사진 업로드
+          <i class="fa-solid fa-arrow-up-from-bracket"></i><span id="photo-upload-label">올리기</span>
         </button>
       </div>
     </div>
-  </div>
-  <div class="photo-lightbox d-none" id="photo-lightbox" role="dialog" aria-label="사진 크게 보기">
-    <button type="button" class="photo-lightbox-close" id="photo-lightbox-close" aria-label="닫기">&times;</button>
-    <img alt="" id="photo-lightbox-img">
-  </div>
+  </section>
+</div>
+
+<div class="photo-lightbox d-none" id="photo-lightbox" role="dialog" aria-label="사진 크게 보기">
+  <button type="button" class="photo-lightbox-close" id="photo-lightbox-close" aria-label="닫기">&times;</button>
+  <img alt="" id="photo-lightbox-img">
 </div>
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/js/photos.js"></script>
+<script src="/static/js/photos.js?v=20261212"></script>
 {% endblock %}

@@ -28,6 +28,24 @@ async function readJson(res) {
   }
 }
 
+/** 결과 목록 한 줄 — ok(초록 체크) / warn(빨간 알림) */
+function logRow(kind, text) {
+  const icon = kind === "ok" ? "fa-circle-check" : "fa-circle-exclamation";
+  const time = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
+  return `<li class="is-${kind}"><i class="fa-solid ${icon}"></i><span>${escapeHtml(text)}</span><time>${time}</time></li>`;
+}
+
+/** 카드 아래 '마지막 생성' 줄 */
+function setCardStatus(endpoint, ok, text) {
+  const id = { "/api/bulletin/hwp": "status-hwp", "/api/bulletin/ppt/day": "status-ppt-day" }[endpoint];
+  const el = id && document.getElementById(id);
+  if (!el) return;
+  const now = new Date();
+  const stamp = `${now.getMonth() + 1}월 ${now.getDate()}일 ${now.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false })}`;
+  el.className = `action-status ${ok ? "is-ok" : "is-bad"}`;
+  el.innerHTML = `<i class="fa-solid ${ok ? "fa-check" : "fa-circle-exclamation"}"></i><span>${escapeHtml(`${stamp} ${text}`)}</span>`;
+}
+
 function setResult(html) {
   document.getElementById("worship-result").innerHTML = html;
 }
@@ -119,7 +137,7 @@ function renderExists(data) {
 function renderOpenFolder(data) {
   if (!data.folder_path) return "";
   return `<button type="button" class="btn-ghost" data-open-folder="${escapeHtml(data.folder_path)}">
-    <i class="fa-solid fa-folder-open me-1"></i>폴더 열기</button>`;
+    <i class="fa-regular fa-folder-open"></i>폴더 열기</button>`;
 }
 
 async function openFolder(path) {
@@ -172,6 +190,10 @@ async function submitGeneration(endpoint, label, { files = {}, extra = {} } = {}
   setGenerating(true);
   try {
     await requestGeneration(endpoint, label, files, extra);
+  } catch (err) {
+    setCardStatus(endpoint, false, "생성 실패");
+    setResult(`<ul class="result-log">${logRow("warn", err.message)}</ul>`);
+    throw err;
   } finally {
     setGenerating(false);
   }
@@ -201,16 +223,18 @@ async function requestGeneration(endpoint, label, files, extra) {
 
   // 서버가 버린 선택(파일이 없어졌거나 후보에서 빠짐)은 다음 요청에 보내지 않는다
   for (const field of data.rejected_overrides || []) delete chosenFiles[field];
-  let html = `<p class="mb-2">${escapeHtml(data.message)}</p>`;
+  const rows = [logRow("ok", data.message)]
+    .concat((data.warnings || []).map((w) => logRow("warn", w)));
+  let html = `<ul class="result-log">${rows.join("")}</ul>`;
+  const links = [];
   if (data.download_url) {
-    html += `<a class="download-link" href="${escapeHtml(data.download_url)}" download><i class="fa-solid fa-download me-1"></i>${escapeHtml(data.filename)}</a>`;
+    links.push(`<a class="btn-ghost download-link" href="${escapeHtml(data.download_url)}" download><i class="fa-solid fa-download"></i>${escapeHtml(data.filename)}</a>`);
   }
   const folderBtn = renderOpenFolder(data);
-  if (folderBtn) html += `<div class="mt-2">${folderBtn}</div>`;
-  if (data.warnings?.length) {
-    html += `<ul class="mt-2 mb-0">${data.warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join("")}</ul>`;
-  }
+  if (folderBtn) links.push(folderBtn);
+  if (links.length) html += `<div class="result-actions">${links.join("")}</div>`;
   html += renderChoices(data.choices);
+  setCardStatus(endpoint, true, data.choices?.length ? "생성 (파일 선택 필요)" : "생성");
   setResult(html);
   bindResultButtons();
   notify(`${label} 완료`, { type: data.choices?.length ? "warning" : "success" });

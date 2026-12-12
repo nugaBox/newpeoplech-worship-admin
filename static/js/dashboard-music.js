@@ -41,6 +41,11 @@
     const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = String(s % 60).padStart(2, "0");
     return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
   };
+  /** 얇은 range 의 흰 채움(--p) — 값이 코드로 바뀌면 input 이벤트가 없어서 직접 칠한다 */
+  const paint = (el) => {
+    const min = Number(el.min) || 0, max = Number(el.max) || 100;
+    el.style.setProperty("--p", `${((Number(el.value) - min) / (max - min || 1)) * 100}%`);
+  };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   function renderModes() {
@@ -130,9 +135,10 @@
   shuffleBtn.addEventListener("click", () => { shuffle = !shuffle; renderModes(); save(); });
   volEl.value = Number.isFinite(saved.vol) ? saved.vol : 80;
   audio.volume = volEl.value / 100;
-  volEl.addEventListener("input", () => { audio.volume = volEl.value / 100; save(); });
+  paint(volEl);
+  volEl.addEventListener("input", () => { audio.volume = volEl.value / 100; paint(volEl); save(); });
 
-  seekEl.addEventListener("input", () => { seeking = true; });
+  seekEl.addEventListener("input", () => { seeking = true; paint(seekEl); });
   seekEl.addEventListener("change", () => {
     if (Number.isFinite(audio.duration)) audio.currentTime = (seekEl.value / 1000) * audio.duration;
     seeking = false;
@@ -141,9 +147,14 @@
     timeEl.textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
     if (!seeking && Number.isFinite(audio.duration) && audio.duration > 0) {
       seekEl.value = Math.round((audio.currentTime / audio.duration) * 1000);
+      paint(seekEl);
     }
   });
-  audio.addEventListener("loadedmetadata", () => { timeEl.textContent = `0:00 / ${fmt(audio.duration)}`; });
+  audio.addEventListener("loadedmetadata", () => {
+    timeEl.textContent = `0:00 / ${fmt(audio.duration)}`;
+    seekEl.value = 0;
+    paint(seekEl);
+  });
   audio.addEventListener("play", renderPlay);
   audio.addEventListener("pause", renderPlay);
   audio.addEventListener("ended", () => {

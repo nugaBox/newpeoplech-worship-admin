@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#10A37F">
+  <meta name="theme-color" content="#0B0C0F">
   <title>광주새백성교회 예배 준비실</title>
   <link rel="icon" href="/static/images/favicon/favicon.ico" sizes="any">
   <link rel="icon" href="/static/images/favicon/favicon.svg" type="image/svg+xml">
@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="/static/admin/css/bootstrap.min.css">
   <link rel="stylesheet" href="/static/admin/css/bootstrap-icons.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="/static/admin/css/admin.css">
-  <link rel="stylesheet" href="/static/css/worship-admin.css">
+  <link rel="stylesheet" href="/static/admin/css/admin.css?v=20261212">
+  <link rel="stylesheet" href="/static/css/worship-admin.css?v=20261212">
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -53,8 +53,14 @@
     </nav>
 
     <div class="nav-bottom">
-      <div class="b-item" data-open-modal="settings">설정</div>
-      <div class="b-item" data-open-modal="system">시스템</div>
+      <a class="nav-item" href="#" data-open-modal="settings">
+        <span class="ic"><i class="fa-solid fa-sliders"></i></span>
+        설정
+      </a>
+      <a class="nav-item" href="#" data-open-modal="system">
+        <span class="ic"><i class="fa-solid fa-server"></i></span>
+        시스템
+      </a>
     </div>
 
     <div class="side-footer">
@@ -86,15 +92,16 @@
         </button>
         <div class="crumbs">
           <span class="root">예배 준비실</span>
-          <span class="sep">/</span>
+          <span class="sep"><i class="fa-solid fa-chevron-right"></i></span>
           <span class="cur" id="crumb">{{ page_title }}</span>
         </div>
         <div class="actions">
+          <span class="server-chip" title="서버 상태">
+            <span class="server-dot" id="nav-server-dot"></span>
+            <span id="nav-server-text">서버 확인 중</span>
+          </span>
           <button type="button" class="icon-btn" id="btnRefresh" title="새로고침">
             <i class="fa-solid fa-rotate-right"></i>
-          </button>
-          <button type="button" class="icon-btn" id="themeToggle" title="다크/라이트 전환">
-            <i class="fa-solid fa-moon" id="themeIcon"></i>
           </button>
         </div>
       </header>
@@ -110,12 +117,13 @@
 {% include "partials/system_modal.html" %}
 
 <script src="/static/admin/js/bootstrap.bundle.min.js"></script>
-<script src="/static/js/toast.js"></script>
-<script src="/static/js/worship-admin.js"></script>
-<script src="/static/js/server-controls.js"></script>
-<script src="/static/js/auth.js"></script>
-<script src="/static/js/settings-modal.js"></script>
-<script src="/static/js/system-modal.js"></script>
+<script src="/static/js/toast.js?v=20261212"></script>
+<script src="/static/js/worship-admin.js?v=20261212"></script>
+<script src="/static/js/server-status.js?v=20261212"></script>
+<script src="/static/js/server-controls.js?v=20261212"></script>
+<script src="/static/js/auth.js?v=20261212"></script>
+<script src="/static/js/settings-modal.js?v=20261212"></script>
+<script src="/static/js/system-modal.js?v=20261212"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

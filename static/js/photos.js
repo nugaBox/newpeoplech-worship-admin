@@ -7,7 +7,20 @@ let selected = new Set();
 let uploading = false;
 
 const $ = (id) => document.getElementById(id);
-const uploadModal = new bootstrap.Modal($("photo-upload-modal"));
+
+/** 오른쪽 업로드 패널을 보이거나 숨긴다 (예전 모달 대신) */
+function showUploadPanel(show) {
+  $("photo-upload-body").classList.toggle("d-none", !show);
+  $("photo-upload-empty").classList.toggle("d-none", show);
+  if (!show) current = null;
+  markActiveEvent();
+}
+
+function markActiveEvent() {
+  document.querySelectorAll("#photo-event-list .photo-event-row").forEach((row) => {
+    row.classList.toggle("is-active", Boolean(current) && row.dataset.eventId === current.event_id);
+  });
+}
 
 async function apiErrorMessage(res, fallback) {
   try {
@@ -34,7 +47,14 @@ function renderEvents(data) {
   const problems = $("photo-problems");
   problems.classList.toggle("d-none", data.problems.length === 0);
   $("photo-problem-list").innerHTML = data.problems
-    .map((p) => `<li><strong>${escapeHtml(p.folder)}</strong> — ${escapeHtml(p.reason)}</li>`)
+    .map((p) => `<li class="photo-problem-row">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      <div class="photo-event-main">
+        <div class="photo-event-title">${escapeHtml(p.folder)}</div>
+        <div class="photo-muted">${escapeHtml(p.reason)}</div>
+      </div>
+      <span class="photo-badge is-bad">이름 규칙 다름</span>
+    </li>`)
     .join("");
 
   const list = $("photo-event-list");
@@ -46,22 +66,23 @@ function renderEvents(data) {
   list.className = "photo-event-list";
   list.innerHTML = data.events.map((ev) => {
     const status = ev.post
-      ? `<span class="photo-badge is-posted"><i class="fa-solid fa-check me-1"></i>게시됨</span> ${postLink(ev.post)}`
-      : '<span class="photo-badge">미게시</span>';
+      ? `<span class="photo-badge is-posted"><i class="fa-solid fa-check"></i>올림 완료</span>`
+      : `<span class="photo-badge">${ev.photo_count ? "올리기 전" : "사진 없음"}</span>`;
     const excluded = ev.excluded_count ? ` · 제외 ${ev.excluded_count}개` : "";
-    const action = ev.photo_count
-      ? `<button type="button" class="btn-ghost" data-event-id="${escapeHtml(ev.event_id)}">교회공동체앨범 게시판에 업로드하기</button>`
-      : '<span class="photo-muted">사진 없음</span>';
-    return `<div class="photo-event-row">
-      <div class="photo-event-date">${escapeHtml(ev.date)}</div>
+    const link = ev.post ? ` · ${postLink(ev.post)}` : "";
+    const open = ev.photo_count
+      ? ` data-event-id="${escapeHtml(ev.event_id)}" role="button" tabindex="0" title="오른쪽에서 사진을 골라 올립니다"`
+      : "";
+    return `<div class="photo-event-row${ev.photo_count ? "" : " is-empty"}"${open}>
+      <i class="fa-regular fa-folder"></i>
       <div class="photo-event-main">
-        <div class="photo-event-title">${escapeHtml(ev.title)}</div>
-        <div class="photo-muted">사진 ${ev.photo_count}장${excluded}</div>
+        <div class="photo-event-title">${escapeHtml(ev.date)} ${escapeHtml(ev.title)}</div>
+        <div class="photo-muted">사진 ${ev.photo_count}장${excluded}${link}</div>
       </div>
       <div class="photo-event-status">${status}</div>
-      <div class="photo-event-action">${action}</div>
     </div>`;
   }).join("");
+  markActiveEvent();
 }
 
 async function scan() {
@@ -129,6 +150,7 @@ function syncSelection() {
     tile.classList.toggle("is-selected", selected.has(tile.dataset.name));
   });
   $("photo-btn-upload").disabled = uploading || !selected.size || over || Boolean(current.post);
+  $("photo-upload-label").textContent = selected.size ? `${selected.size}장 올리기` : "올리기";
 }
 
 function setProgress(message, kind = "") {
@@ -163,14 +185,13 @@ async function openEvent(eventId) {
     : "";
 
   syncSelection();
-  uploadModal.show();
+  showUploadPanel(true);
 }
 
 function setUploading(active) {
   uploading = active;
-  document.querySelectorAll("#photo-btn-close, #photo-upload-modal .btn-close").forEach((btn) => {
-    btn.disabled = active;
-  });
+  $("photo-btn-close").disabled = active;
+  $("photo-btn-scan").disabled = active;
   syncSelection();
 }
 
@@ -228,8 +249,21 @@ $("photo-btn-scan").addEventListener("click", scan);
 $("photo-btn-upload").addEventListener("click", upload);
 
 $("photo-event-list").addEventListener("click", (e) => {
-  const btn = e.target.closest("[data-event-id]");
-  if (btn) openEvent(btn.dataset.eventId);
+  if (e.target.closest("a") || uploading) return;
+  const row = e.target.closest("[data-event-id]");
+  if (row) openEvent(row.dataset.eventId);
+});
+
+$("photo-event-list").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const row = e.target.closest("[data-event-id]");
+  if (!row || uploading) return;
+  e.preventDefault();
+  openEvent(row.dataset.eventId);
+});
+
+$("photo-btn-close").addEventListener("click", () => {
+  if (!uploading) showUploadPanel(false);
 });
 
 $("photo-grid").addEventListener("change", (e) => {
@@ -262,6 +296,3 @@ function setAll(checked) {
 $("photo-btn-all").addEventListener("click", () => setAll(true));
 $("photo-btn-none").addEventListener("click", () => setAll(false));
 
-$("photo-upload-modal").addEventListener("hide.bs.modal", (e) => {
-  if (uploading) e.preventDefault();
-});

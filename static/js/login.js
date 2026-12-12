@@ -1,22 +1,5 @@
 /** 로그인 · 최초 비밀번호 설정 */
 
-const themeBtn = document.getElementById("themeToggle");
-const themeIcon = document.getElementById("themeIcon");
-
-function setTheme(t) {
-  document.documentElement.setAttribute("data-theme", t);
-  if (themeIcon) themeIcon.className = t === "dark" ? "fa-solid fa-sun" : "fa-solid fa-moon";
-  try { localStorage.setItem("admin-theme", t); } catch (e) {}
-}
-themeBtn?.addEventListener("click", () => {
-  const cur = document.documentElement.getAttribute("data-theme") || "light";
-  setTheme(cur === "dark" ? "light" : "dark");
-});
-try {
-  const saved = localStorage.getItem("admin-theme");
-  if (saved) setTheme(saved);
-} catch (e) {}
-
 function getNextUrl() {
   const params = new URLSearchParams(location.search);
   const next = params.get("next");

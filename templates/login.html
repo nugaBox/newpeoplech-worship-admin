@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#10A37F">
+  <meta name="theme-color" content="#0B0C0F">
   <title>예배 준비실 · 로그인</title>
   <link rel="icon" href="/static/images/favicon/favicon.ico" sizes="any">
   <link rel="icon" href="/static/images/favicon/favicon.svg" type="image/svg+xml">
@@ -12,16 +12,12 @@
   <link rel="stylesheet" href="/static/admin/css/bootstrap.min.css">
   <link rel="stylesheet" href="/static/admin/css/bootstrap-icons.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="/static/admin/css/admin.css">
-  <link rel="stylesheet" href="/static/css/worship-admin.css">
+  <link rel="stylesheet" href="/static/admin/css/admin.css?v=20261212">
+  <link rel="stylesheet" href="/static/css/worship-admin.css?v=20261212">
 </head>
 <body class="login-page"
       data-password-configured="{{ 'true' if password_configured else 'false' }}"
       data-username="{{ username }}">
-
-<button type="button" class="login-theme-toggle" id="themeToggle" aria-label="다크/라이트 전환" title="다크/라이트 전환">
-  <i class="fa-solid fa-moon" id="themeIcon"></i>
-</button>
 
 <main class="login-stage">
 
@@ -104,7 +100,7 @@
 
 </main>
 
-<script src="/static/js/toast.js"></script>
-<script src="/static/js/login.js"></script>
+<script src="/static/js/toast.js?v=20261212"></script>
+<script src="/static/js/login.js?v=20261212"></script>
 </body>
 </html>

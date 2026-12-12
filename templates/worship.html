@@ -4,40 +4,34 @@
 <div class="page-head">
   <div>
     <h1>예배 관리</h1>
-    <p class="sub">목차를 선택한 뒤 주보·PPT를 생성합니다.</p>
+    <p class="sub">목차를 고른 뒤 주보와 예배 PPT를 만듭니다.</p>
   </div>
 </div>
 
-<div class="card-lite mb-4">
-  <div class="card-lite-h"><h2>목차 선택</h2></div>
-  <div class="row g-3 align-items-end">
-    <div class="col-md-8">
-      <label class="form-label small text-muted">저장된 목차</label>
-      <select class="form-select" id="worship-outline-select">
-        <option value="">— 목차를 선택하세요 —</option>
-      </select>
-    </div>
-    <div class="col-md-4 d-flex gap-2">
-      <a href="/outline" class="btn-ghost w-100 text-center">목차 관리</a>
-      <button type="button" class="btn-ghost" id="worship-reload-outlines" title="새로고침">
-        <i class="fa-solid fa-rotate"></i>
-      </button>
-    </div>
+<section class="card-lite">
+  <div class="card-lite-h"><h2><i class="fa-solid fa-list-ul"></i>목차 선택</h2></div>
+  <div class="worship-select-row">
+    <select class="form-select" id="worship-outline-select" aria-label="저장된 목차">
+      <option value="">— 목차를 선택하세요 —</option>
+    </select>
+    <a href="/outline" class="btn-ghost"><i class="fa-solid fa-bars-staggered"></i>목차 관리</a>
+    <button type="button" class="icon-btn bordered" id="worship-reload-outlines" title="새로고침">
+      <i class="fa-solid fa-rotate-right"></i>
+    </button>
   </div>
   <div id="worship-outline-summary" class="outline-summary mt-3 d-none"></div>
-</div>
+</section>
 
-<div class="grid-3" id="worship-actions">
+<div class="grid-3 worship-actions" id="worship-actions">
   <div class="action-card disabled" id="card-hwp">
-    <div class="action-ic"><i class="fa-solid fa-file-lines"></i></div>
+    <div class="action-ic"><i class="fa-regular fa-file-lines"></i></div>
     <h3>주보 생성</h3>
-    <p>■ 새백성교회보/연도 폴더에 <code>YYYYMMDD-호수.hwpx</code>로 만듭니다.</p>
-    <div class="form-check small text-start mb-2">
+    <p>선택한 목차로 ■ 새백성교회보/연도 폴더에 <code>YYYYMMDD-호수.hwpx</code>를 만듭니다.</p>
+    <div class="form-check action-check">
       <input class="form-check-input" type="checkbox" id="hwp-sync-xlsx">
       <label class="form-check-label" for="hwp-sync-xlsx">편집 폴더의 주보_메일머지필드.xlsx도 덮어쓰기</label>
     </div>
-    <button type="button" class="btn-dark-pill w-100" id="btn-hwp" disabled>주보 생성</button>
-    <details class="small text-start mt-2 text-muted">
+    <details class="action-advanced">
       <summary>고급</summary>
       <label class="form-label small mt-1" for="hwp-engine">생성 방식</label>
       <select class="form-select form-select-sm" id="hwp-engine">
@@ -45,45 +39,52 @@
         <option value="com">예비 (한글 메일머지 · 출력 폴더에 저장)</option>
       </select>
     </details>
+    <div class="action-status" id="status-hwp"><i class="fa-regular fa-clock"></i><span>아직 만들지 않음</span></div>
+    <button type="button" class="btn-dark-pill w-100" id="btn-hwp" disabled><i class="fa-solid fa-bolt"></i>주보 생성</button>
   </div>
   <div class="action-card disabled" id="card-ppt-day">
     <div class="action-ic"><i class="fa-solid fa-display"></i></div>
     <h3>낮예배 PPT</h3>
-    <p>주일낮예배 PPT를 생성합니다.</p>
-    <button type="button" class="btn-dark-pill w-100" id="btn-ppt-day" disabled>낮예배 PPT 생성</button>
+    <p>순서·찬송·성경 구절 슬라이드로 주일낮예배 PPT를 만듭니다.</p>
+    <div class="action-status" id="status-ppt-day"><i class="fa-regular fa-clock"></i><span>아직 만들지 않음</span></div>
+    <button type="button" class="btn-dark-pill w-100" id="btn-ppt-day" disabled><i class="fa-solid fa-bolt"></i>낮예배 PPT 생성</button>
   </div>
-  <div class="action-card disabled opacity-50" id="card-ppt-praise">
+  <div class="action-card disabled" id="card-ppt-praise">
     <div class="action-ic"><i class="fa-solid fa-music"></i></div>
     <h3>찬양예배 PPT</h3>
-    <p class="text-muted">2단계에서 지원 예정</p>
+    <p>주일찬양예배 순서로 PPT를 만듭니다. 이 화면에서는 2단계에서 지원 예정입니다.</p>
+    <div class="action-status"><i class="fa-regular fa-clock"></i><span>준비 중</span></div>
     <button type="button" class="btn-ghost w-100" disabled>준비 중</button>
   </div>
 </div>
 
-<div class="card-lite mt-4">
-  <div class="card-lite-h"><h2>첨부 파일 (PPT 생성용)</h2></div>
-  <div class="row g-3">
-    <div class="col-md-4">
-      <label class="form-label small">대표기도 PPT</label>
-      <input type="file" class="form-control form-control-sm" id="prayer-file" accept=".ppt,.pptx">
+<section class="card-lite">
+  <div class="card-lite-h">
+    <h2><i class="fa-solid fa-paperclip"></i>첨부 파일</h2>
+    <span class="card-lite-hint">PPT를 만들 때 함께 넣습니다</span>
+  </div>
+  <div class="attach-grid">
+    <div class="attach-field">
+      <label class="form-label" for="prayer-file">대표기도 PPT</label>
+      <input type="file" class="form-control" id="prayer-file" accept=".ppt,.pptx">
     </div>
-    <div class="col-md-4">
-      <label class="form-label small">설교 PPT</label>
-      <input type="file" class="form-control form-control-sm" id="sermon-file" accept=".ppt,.pptx">
+    <div class="attach-field">
+      <label class="form-label" for="sermon-file">설교 PPT</label>
+      <input type="file" class="form-control" id="sermon-file" accept=".ppt,.pptx">
     </div>
-    <div class="col-md-4">
-      <label class="form-label small">광고 PPT</label>
-      <input type="file" class="form-control form-control-sm" id="ad-file" accept=".ppt,.pptx">
+    <div class="attach-field">
+      <label class="form-label" for="ad-file">광고 PPT</label>
+      <input type="file" class="form-control" id="ad-file" accept=".ppt,.pptx">
     </div>
   </div>
-</div>
+</section>
 
-<div class="card-lite mt-4">
-  <div class="card-lite-h"><h2>생성 결과</h2></div>
-  <div id="worship-result" class="small text-muted">목차를 선택한 뒤 생성 버튼을 누르세요.</div>
-</div>
+<section class="card-lite mt-section">
+  <div class="card-lite-h"><h2><i class="fa-solid fa-list-check"></i>생성 결과</h2></div>
+  <div id="worship-result" class="worship-result"><span class="text-muted">목차를 선택한 뒤 생성 버튼을 누르세요.</span></div>
+</section>
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/js/worship.js"></script>
+<script src="/static/js/worship.js?v=20261212"></script>
 {% endblock %}

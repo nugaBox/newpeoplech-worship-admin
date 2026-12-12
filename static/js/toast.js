@@ -3,10 +3,10 @@
 const TOAST_DURATION_MS = 3200;
 const TOAST_BG = {
   success: "#10A37F",
-  danger: "#dc3545",
-  error: "#dc3545",
-  warning: "#f0ad4e",
-  info: "#111114",
+  danger: "#E05252",
+  error: "#E05252",
+  warning: "#3A3F4B",
+  info: "#252932",
 };
 
 let lastToastKey = "";

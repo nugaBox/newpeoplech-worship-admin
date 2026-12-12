@@ -41,6 +41,31 @@ function groupCount(group) {
   return `${filled}/${usable.length}`;
 }
 
+/** 그룹 머리의 개수 배지 — 필수 칸이 다 차면 초록 체크, 비면 빨간 글자 */
+function countBadge(group) {
+  const usable = group.fields.filter((n) => fieldSpec(n)?.in_template);
+  const isFilled = (n) => (currentFields[n] || "").trim();
+  const filled = usable.filter(isFilled).length;
+  const required = usable.filter((n) => fieldSpec(n)?.required);
+  const ok = '<i class="fa-solid fa-check"></i>';
+  if (required.length) {
+    const missing = required.filter((n) => !isFilled(n)).length;
+    return missing
+      ? { cls: "is-missing", html: `필수 ${missing}개 비어 있음` }
+      : { cls: "is-complete", html: `${ok}${required.length}/${required.length} 필수` };
+  }
+  return filled === usable.length
+    ? { cls: "is-complete", html: `${ok}${filled}/${usable.length}` }
+    : { cls: "", html: `${filled}/${usable.length}` };
+}
+
+function paintCount(el, group) {
+  const { cls, html } = countBadge(group);
+  el.className = `group-count${cls ? ` ${cls}` : ""}`;
+  el.innerHTML = html;
+  el.title = `입력 ${groupCount(group)}`;
+}
+
 function renderField(spec) {
   const val = currentFields[spec.field] || "";
   const id = `of-${spec.field}`;
@@ -56,7 +81,7 @@ function renderField(spec) {
     : `<input type="text" class="form-control form-control-sm" id="${id}" data-field="${spec.field}" value="${esc(val)}" placeholder="${esc(ph)}">`;
   const wide = spec.multipara || spec.field.startsWith("F_광고") || spec.field.startsWith("R_문제") && spec.field !== "R_문제호수";
   return `<div class="outline-field${wide ? " wide" : ""}${spec.in_template ? "" : " is-unused"}" data-wrap="${spec.field}">
-    <label for="${id}">${esc(spec.label)} ${req}<span class="fname">${esc(spec.field)}</span></label>
+    <label for="${id}"><span class="flabel">${esc(spec.label)} ${req}</span><span class="fname">${esc(spec.field)}</span></label>
     ${control}
     ${notes.length ? `<div class="fnote">${esc(notes.join(" · "))}</div>` : ""}
     <div class="fissue" data-issue="${spec.field}"></div>
@@ -77,7 +102,7 @@ function renderFields() {
           data-bs-target="#og-${i}" aria-expanded="${open}">
           <span>${esc(g.label)}</span>
           ${check ? `<span class="group-check-badge">${esc(check)}</span>` : ""}
-          <span class="group-count" data-count="${esc(g.key)}">${groupCount(g)}</span>
+          <span class="group-count" data-count="${esc(g.key)}"></span>
         </button>
       </h2>
       <div id="og-${i}" class="accordion-collapse collapse${open ? " show" : ""}" data-group-key="${esc(g.key)}">
@@ -88,6 +113,10 @@ function renderFields() {
     </div>`;
   }).join("");
 
+  schema.group_list.forEach((g) => {
+    const badge = acc.querySelector(`[data-count="${CSS.escape(g.key)}"]`);
+    if (badge) paintCount(badge, g);
+  });
   acc.querySelectorAll(".accordion-collapse").forEach((el) => {
     el.addEventListener("shown.bs.collapse", () => openGroups.add(el.dataset.groupKey));
     el.addEventListener("hidden.bs.collapse", () => openGroups.delete(el.dataset.groupKey));
@@ -97,7 +126,7 @@ function renderFields() {
       currentFields[el.dataset.field] = el.value;
       const g = schema.group_list.find((x) => x.fields.includes(el.dataset.field));
       const badge = g && acc.querySelector(`[data-count="${CSS.escape(g.key)}"]`);
-      if (badge) badge.textContent = groupCount(g);
+      if (badge) paintCount(badge, g);
     });
   });
   // SKILL §2: 기도자 칸에 '목양기도' → '장 실 목사', 기도 구분 맞추기
@@ -409,8 +438,9 @@ async function loadOutlineList() {
   list.innerHTML = data.outlines.length
     ? data.outlines.map((o) => `
       <div class="outline-list-item${o.id === activeId ? " active" : ""}" data-id="${esc(o.id)}">
-        <div>
-          <div>${esc(o.title)}</div>
+        <i class="fa-regular fa-calendar"></i>
+        <div class="outline-list-text">
+          <div class="title">${esc(o.title)}</div>
           <div class="date">${esc(o.date || o.updated_at.slice(0, 10))}</div>
         </div>
         <button type="button" class="icon-btn btn-del" data-del="${esc(o.id)}" title="삭제"><i class="fa-solid fa-trash-can"></i></button>

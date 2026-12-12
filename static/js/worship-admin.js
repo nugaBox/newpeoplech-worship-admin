@@ -1,28 +1,8 @@
-/** 관리자 공통 UI (테마, 사이드바, 모달) */
-
-const themeBtn = document.getElementById("themeToggle");
-const themeIcon = document.getElementById("themeIcon");
-
-function setTheme(t) {
-  document.documentElement.setAttribute("data-theme", t);
-  if (themeIcon) themeIcon.className = t === "dark" ? "fa-solid fa-sun" : "fa-solid fa-moon";
-  try { localStorage.setItem("admin-theme", t); } catch (e) {}
-}
-window.setAdminTheme = setTheme;
-
-themeBtn?.addEventListener("click", () => {
-  const cur = document.documentElement.getAttribute("data-theme") || "light";
-  setTheme(cur === "dark" ? "light" : "dark");
-});
+/** 관리자 공통 UI (사이드바, 모달) — 화면은 항상 다크 */
 
 document.getElementById("btnRefresh")?.addEventListener("click", () => {
   location.reload();
 });
-try {
-  const saved = localStorage.getItem("admin-theme");
-  if (saved) setTheme(saved);
-} catch (e) {}
-
 const sb = document.getElementById("sidebar");
 const sc = document.getElementById("scrim");
 const appEl = document.getElementById("adminApp");

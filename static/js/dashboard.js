@@ -28,24 +28,61 @@
     if (!text) return;
     const type = options.type || (options.error ? "danger" : "info");
     if (msgEl) {
-      msgEl.textContent = text;
+      msgEl.innerHTML = `<span class="dash-msg-text">${QS.escapeHtml(text)}</span>`;
       msgEl.title = text;
       msgEl.className = `dash-msg is-${type}`;
     }
     if (type === "danger" || type === "warning") toastNotify(text, options);
   };
 
-  // ── 후보 선택 (매칭 파일이 여러 개) ─────────────────────────────────
+  // ── 후보 선택 (매칭 파일이 여러 개) — '이번 주 순서' 자리를 덮는다 ──────────
+  const UNITS = { hymn: "장", responsive: "번" };
+
   function closeCandidates() {
     QS.hideCandidates(candEl);
   }
 
+  /** 파일 확장자로 짧은 설명: ppsx → 슬라이드쇼, pptx → 편집 파일 */
+  function candidateMeta(name) {
+    const ext = (String(name).match(/\.([A-Za-z0-9]+)$/)?.[1] || "").toLowerCase();
+    if (ext === "ppsx" || ext === "pps" || ext === "ppsm") return "슬라이드쇼";
+    if (ext === "pptx" || ext === "ppt" || ext === "pptm") return "편집 파일";
+    return ext ? ext.toUpperCase() : "파일";
+  }
+
   function openCandidates(kind, number, message, candidates, onDone) {
-    QS.showCandidates(candEl, `${message}`, candidates, async (file) => {
+    const label = QS.KINDS[kind]?.label || "";
+    const title = label
+      ? `${label} ${number}${UNITS[kind] || ""} 파일이 ${candidates.length}개 있습니다. 띄울 파일을 고르세요.`
+      : message;
+    candEl.innerHTML = `
+      <div class="dash-cand-head">
+        <p class="dash-cand-title" title="${QS.escapeHtml(message || title)}">${QS.escapeHtml(title)}</p>
+        <button type="button" class="dash-cand-cancel">취소</button>
+      </div>
+      <div class="dash-cand-list">
+        ${candidates.map((name) => `
+          <button type="button" class="dash-cand" data-file="${QS.escapeHtml(name)}" title="${QS.escapeHtml(name)}">
+            <i class="fa-solid fa-display"></i>
+            <span class="dash-cand-text">
+              <span class="dash-cand-name">${QS.escapeHtml(name)}</span>
+              <span class="dash-cand-meta">${QS.escapeHtml(candidateMeta(name))}</span>
+            </span>
+          </button>`).join("")}
+      </div>`;
+    candEl.hidden = false;
+    candEl.querySelector(".dash-cand-cancel")?.addEventListener("click", () => {
       closeCandidates();
-      const result = await QS.runNumber(kind, number, { filename: file });
-      if (result.status === "success") onDone?.();
-    }, { closable: true });
+      notify("파일 고르기를 취소했습니다.", { type: "info" });
+    });
+    candEl.querySelectorAll(".dash-cand").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        closeCandidates();
+        const result = await QS.runNumber(kind, number, { filename: btn.dataset.file });
+        if (result.status === "success") onDone?.();
+      });
+    });
+    candEl.querySelector(".dash-cand")?.focus();
   }
 
   document.addEventListener("keydown", (e) => {
@@ -70,21 +107,12 @@
     if (result.status === "success") onDone?.();
   }
 
-  function renderRecent(kind) {
-    QS.renderRecentChips(document.getElementById(`dash-${kind}-recent`), kind, (number, file) => {
-      runKind(kind, number, { filename: file, fromRecent: true });
-    }, { label: "" });
-  }
-
-  window.addEventListener("quickstart:recent", (e) => renderRecent(e.detail.kind));
-
   Object.keys(INPUTS).forEach((kind) => {
     document.getElementById(`dash-${kind}-form`)?.addEventListener("submit", (e) => {
       e.preventDefault();
       const input = document.getElementById(INPUTS[kind]);
       runKind(kind, QS.normalizeNumber(input?.value)).then(() => input?.select());
     });
-    renderRecent(kind);
   });
 
   // ── 성경 ──────────────────────────────────────────────────────────
@@ -102,13 +130,35 @@
 
   // ── OBS + Snaz ────────────────────────────────────────────────────
   const broadcastBtns = document.querySelectorAll(".dash-broadcast[data-broadcast-slot]");
+
+  /** 이번 주일(오늘이 주일이면 오늘) YYYYMMDD — 서버 obs_scenes.this_sunday 와 같은 규칙 */
+  function thisSundayYmd() {
+    const d = new Date();
+    d.setDate(d.getDate() + ((7 - d.getDay()) % 7));
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  broadcastBtns.forEach((btn) => {
+    const sub = btn.querySelector(".dash-broadcast-sub");
+    if (sub?.dataset.defaultSub) sub.textContent = sub.dataset.defaultSub.replace("{ymd}", thisSundayYmd());
+  });
+
+  /** 실행 결과를 누른 버튼의 작은 글씨에 한 줄로 (전체 내용은 툴팁) */
+  function showBroadcastResult(btn, programs) {
+    const sub = btn.querySelector(".dash-broadcast-sub");
+    if (!sub || !programs.length) return;
+    const failed = programs.filter((p) => p.status === "failed");
+    const shown = failed.length ? failed : programs;
+    sub.textContent = shown.map((p) => p.message).join(" / ");
+    sub.title = programs.map((p) => `${p.label}: ${p.message}`).join("\n");
+    sub.className = `dash-broadcast-sub ${failed.length ? "is-failed" : "is-success"}`;
+  }
+
   broadcastBtns.forEach((btn) => btn.addEventListener("click", async () => {
     broadcastBtns.forEach((b) => { b.disabled = true; });
     try {
       const result = await QS.runBroadcast(btn.dataset.broadcastSlot);
-      if (result.programs.length) {
-        QS.renderBroadcastStatus(document.getElementById("dash-broadcast-status"), result.programs, { settingsHref: "/" });
-      }
+      showBroadcastResult(btn, result.programs);
     } finally {
       broadcastBtns.forEach((b) => { b.disabled = false; });
     }
@@ -176,6 +226,16 @@
       // 무시
     }
     orderEl.querySelector(`[data-key="${CSS.escape(key)}"]`)?.classList.add("is-done");
+    markNext();
+  }
+
+  /** 아직 안 켠 첫 순서에 초록 테두리 */
+  function markNext() {
+    const steps = [...orderEl.querySelectorAll(".dash-step")];
+    steps.forEach((el) => el.classList.remove("is-next"));
+    const next = steps.find((el) => !el.classList.contains("is-done"));
+    next?.classList.add("is-next");
+    next?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
 
   /**
@@ -243,22 +303,26 @@
       return;
     }
     const done = loadDone(outline.id);
-    const html = orderGroups.map((group) => {
-      const buttons = buildButtons(group, outline.fields);
-      if (!buttons.length) return "";
-      return `<div class="dash-group">
-        <span class="dash-group-label">${QS.escapeHtml(group.label)}</span>
+    const filled = orderGroups
+      .map((group) => ({ group, buttons: buildButtons(group, outline.fields) }))
+      .filter((g) => g.buttons.length);
+    // 구역이 하나뿐이면 구역 이름은 생략, 둘 이상이면 칩 앞에 작게 (두 번째부터 세로선)
+    const html = filled.map(({ group, buttons }, gi) => {
+      const groupLabel = filled.length > 1
+        ? `<span class="dash-group-label${gi ? " has-divider" : ""}">${QS.escapeHtml(group.label)}</span>`
+        : "";
+      return `${groupLabel}
         ${buttons.map((b) => `
           <button type="button" class="dash-step${done.has(b.key) ? " is-done" : ""}" data-key="${QS.escapeHtml(b.key)}"
             data-type="${b.type}" data-number="${b.number || ""}" data-value="${QS.escapeHtml(b.value || "")}"
             title="${QS.escapeHtml(`${group.label} ${b.label}: ${b.note || b.value || b.display}`)}">
             <span class="dash-step-label">${QS.escapeHtml(b.label)}<i class="fa-solid fa-check dash-step-done"></i></span>
             <span class="dash-step-value">${QS.escapeHtml(b.display)}</span>
-          </button>`).join("")}
-      </div>`;
+          </button>`).join("")}`;
     }).join("");
     orderEl.innerHTML = html || `<p class="dash-order-empty">이 목차에는 바로 켤 찬송·교독문·본문이 비어 있습니다.</p>`;
 
+    markNext();
     orderEl.querySelectorAll(".dash-step").forEach((btn) => {
       btn.addEventListener("click", () => {
         const onDone = () => markDone(outline.id, btn.dataset.key);
@@ -323,6 +387,13 @@
       orderEl.innerHTML = `<p class="dash-order-empty is-error">${QS.escapeHtml(err.message)}</p>`;
     }
   }
+
+  // 칩 줄은 가로로만 넘친다 — 마우스 휠(세로)도 가로로 굴린다
+  orderEl.addEventListener("wheel", (e) => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || orderEl.scrollWidth <= orderEl.clientWidth) return;
+    orderEl.scrollLeft += e.deltaY;
+    e.preventDefault();
+  }, { passive: false });
 
   outlineSelect?.addEventListener("change", () => {
     remember(outlineSelect.value);

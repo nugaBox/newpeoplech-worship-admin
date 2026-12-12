@@ -3,101 +3,149 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#10A37F">
+  <meta name="theme-color" content="#0B0C0F">
+  <meta name="color-scheme" content="dark">
   <!-- 제목은 app/engines/dashboard_window.py DASHBOARD_TITLE 과 같아야 창을 찾을 수 있다 -->
   <title>예배 대시보드 · 예배 준비실</title>
   <link rel="icon" href="/static/images/favicon/favicon.ico" sizes="any">
   <link rel="icon" href="/static/images/favicon/favicon.svg" type="image/svg+xml">
-  <script>
-    try { const t = localStorage.getItem("admin-theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
-  </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="/static/admin/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <link rel="stylesheet" href="/static/admin/css/admin.css">
-  <link rel="stylesheet" href="/static/css/worship-admin.css">
-  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <!-- 대시보드는 다크 전용 — 관리자 화면 CSS(admin.css 등)는 쓰지 않고 dashboard.css 하나로 그린다 -->
+  <link rel="stylesheet" href="/static/css/dashboard.css?v=20261212d">
   <script id="dash-order-groups" type="application/json">{{ order_groups_json | safe }}</script>
 </head>
 <body class="dash-body">
 <div class="dash">
-  <section class="dash-controls">
-    <div class="dash-runs">
-      <form class="dash-row" id="dash-hymn-form" autocomplete="off">
-        <label class="dash-label" for="dash-hymn-num">찬송가</label>
-        <input type="number" class="form-control dash-num" id="dash-hymn-num" min="1" max="645" inputmode="numeric" placeholder="장">
-        <button type="submit" class="btn-dark-pill dash-run"><i class="fa-solid fa-display"></i>켜기</button>
-        <div class="quick-start-recent dash-recent" id="dash-hymn-recent"></div>
-      </form>
-      <form class="dash-row" id="dash-responsive-form" autocomplete="off">
-        <label class="dash-label" for="dash-responsive-num">교독문</label>
-        <input type="number" class="form-control dash-num" id="dash-responsive-num" min="1" max="999" inputmode="numeric" placeholder="번">
-        <button type="submit" class="btn-dark-pill dash-run"><i class="fa-solid fa-display"></i>켜기</button>
-        <div class="quick-start-recent dash-recent" id="dash-responsive-recent"></div>
-      </form>
-      <form class="dash-row" id="dash-scripture-form" autocomplete="off">
-        <label class="dash-label" for="dash-scripture-ref">성경</label>
-        <input type="text" class="form-control dash-ref" id="dash-scripture-ref" maxlength="120" placeholder="예: 요 3:16-18 · 마태복음 6장 9~13절">
-        <button type="submit" class="btn-dark-pill dash-run"><i class="fa-solid fa-book-bible"></i>켜기</button>
-      </form>
-    </div>
-
-    <aside class="dash-side">
-      <div class="dash-broadcast-row">
-        <button type="button" class="btn-dark-pill dash-broadcast" data-broadcast-slot="am" title="이번 주 장면 모음으로 OBS를 켜고 주일낮예배 자막을 넣습니다(Snaz도 켬). OBS가 켜져 있으면 자막만 바꿉니다.">
-          <i class="fa-solid fa-tower-broadcast"></i>낮예배 OBS
-        </button>
-        <button type="button" class="btn-dark-pill dash-broadcast" data-broadcast-slot="pm" title="이번 주 장면 모음으로 OBS를 켜고 주일찬양예배 자막을 넣습니다(Snaz도 켬). OBS가 켜져 있으면 자막만 바꿉니다.">
-          <i class="fa-solid fa-tower-broadcast"></i>찬양예배 OBS
-        </button>
-      </div>
-      <ul class="quick-broadcast-status dash-broadcast-status" id="dash-broadcast-status" hidden></ul>
-      <div class="dash-msg" id="dash-msg" role="status" aria-live="polite">번호를 넣고 Enter 를 누르면 바로 켜집니다.</div>
-    </aside>
-  </section>
-
-  <section class="dash-order">
-    <div class="dash-order-head">
-      <span class="dash-order-title">이번 주 순서</span>
-      <select class="form-select dash-outline" id="dash-outline" aria-label="목차 선택">
+  <!-- 1. 머리줄: 목차 선택 + 상태 -->
+  <header class="dash-head">
+    <span class="dash-head-label">예배 대시보드</span>
+    <div class="dash-select-wrap dash-outline-wrap">
+      <select class="dash-select dash-outline" id="dash-outline" aria-label="목차 선택">
         <option value="">목차 불러오는 중...</option>
       </select>
-      <button type="button" class="dash-icon-btn" id="dash-outline-reload" title="목차 다시 불러오기" aria-label="목차 다시 불러오기">
-        <i class="fa-solid fa-rotate-right"></i>
-      </button>
-      <a class="dash-admin-link" href="/" target="_blank" rel="noopener" title="전체 관리자 화면 열기">
-        관리자 화면 <i class="fa-solid fa-arrow-up-right-from-square"></i>
-      </a>
+      <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
     </div>
-    <div class="dash-order-body" id="dash-order"></div>
+    <a class="dash-admin-link" href="/" target="_blank" rel="noopener" title="전체 관리자 화면 열기" aria-label="관리자 화면 열기">
+      <i class="fa-solid fa-arrow-up-right-from-square"></i>
+    </a>
+    <div class="dash-msg is-info" id="dash-msg" role="status" aria-live="polite"><span class="dash-msg-text">번호를 넣고 Enter 를 누르면 바로 켜집니다.</span></div>
+  </header>
+
+  <!-- 2. 실행줄: 찬송가 / 교독문 / 성경봉독 + OBS -->
+  <section class="dash-runs">
+    <form class="dash-card dash-run-card dash-run-num" id="dash-hymn-form" autocomplete="off">
+      <div class="dash-card-head">
+        <label class="dash-card-title" for="dash-hymn-num"><i class="fa-solid fa-music"></i>찬송가</label>
+        <span class="dash-card-hint">번호</span>
+      </div>
+      <div class="dash-run-body">
+        <label class="dash-field">
+          <input type="number" class="dash-num" id="dash-hymn-num" min="1" max="645" inputmode="numeric" aria-label="찬송가 번호">
+          <span class="dash-unit">장</span>
+        </label>
+        <button type="submit" class="dash-run"><i class="fa-solid fa-display"></i>켜기</button>
+      </div>
+    </form>
+    <form class="dash-card dash-run-card dash-run-num" id="dash-responsive-form" autocomplete="off">
+      <div class="dash-card-head">
+        <label class="dash-card-title" for="dash-responsive-num"><i class="fa-solid fa-book-open"></i>교독문</label>
+        <span class="dash-card-hint">번호</span>
+      </div>
+      <div class="dash-run-body">
+        <label class="dash-field">
+          <input type="number" class="dash-num" id="dash-responsive-num" min="1" max="999" inputmode="numeric" aria-label="교독문 번호">
+          <span class="dash-unit">번</span>
+        </label>
+        <button type="submit" class="dash-run"><i class="fa-solid fa-display"></i>켜기</button>
+      </div>
+    </form>
+    <form class="dash-card dash-run-card dash-run-ref" id="dash-scripture-form" autocomplete="off">
+      <div class="dash-card-head">
+        <label class="dash-card-title" for="dash-scripture-ref"><i class="fa-solid fa-book-open"></i>성경봉독</label>
+        <span class="dash-card-hint">책 장:절</span>
+      </div>
+      <div class="dash-run-body">
+        <label class="dash-field">
+          <input type="text" class="dash-ref" id="dash-scripture-ref" maxlength="120" placeholder="요 3:16-18" aria-label="성경 구절" title="예: 요 3:16-18 · 마태복음 6장 9~13절">
+        </label>
+        <button type="submit" class="dash-run"><i class="fa-solid fa-display"></i>켜기</button>
+      </div>
+    </form>
+
+    <div class="dash-obs">
+      <button type="button" class="dash-broadcast" data-broadcast-slot="am" title="이번 주 장면 모음으로 OBS를 켜고 주일낮예배 자막을 넣습니다(Snaz도 켬). OBS가 켜져 있으면 자막만 바꿉니다.">
+        <i class="fa-solid fa-tower-broadcast dash-broadcast-icon"></i>
+        <span class="dash-broadcast-text">
+          <span class="dash-broadcast-label">낮예배 OBS</span>
+          <span class="dash-broadcast-sub" data-default-sub="예배 스트리밍 {ymd}">예배 스트리밍</span>
+        </span>
+        <i class="fa-solid fa-arrow-up-right-from-square dash-broadcast-ext" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="dash-broadcast" data-broadcast-slot="pm" title="이번 주 장면 모음으로 OBS를 켜고 주일찬양예배 자막을 넣습니다(Snaz도 켬). OBS가 켜져 있으면 자막만 바꿉니다.">
+        <i class="fa-solid fa-tower-broadcast dash-broadcast-icon"></i>
+        <span class="dash-broadcast-text">
+          <span class="dash-broadcast-label">찬양예배 OBS</span>
+          <span class="dash-broadcast-sub" data-default-sub="찬양예배 {ymd}">찬양예배</span>
+        </span>
+        <i class="fa-solid fa-arrow-up-right-from-square dash-broadcast-ext" aria-hidden="true"></i>
+      </button>
+    </div>
   </section>
 
-  <section class="dash-music" id="dash-music" aria-label="예배 준비 음악">
-    <button type="button" class="dash-icon-btn" id="music-prev" title="이전 곡" aria-label="이전 곡"><i class="fa-solid fa-backward-step"></i></button>
-    <button type="button" class="dash-music-play" id="music-play" title="재생/일시정지" aria-label="재생"><i class="fa-solid fa-play"></i></button>
-    <button type="button" class="dash-icon-btn" id="music-next" title="다음 곡" aria-label="다음 곡"><i class="fa-solid fa-forward-step"></i></button>
-    <select class="form-select dash-music-list" id="music-list" aria-label="곡 선택">
-      <option value="">음악 목록 불러오는 중...</option>
-    </select>
-    <span class="dash-music-time" id="music-time">0:00 / 0:00</span>
-    <input type="range" class="form-range dash-music-seek" id="music-seek" min="0" max="1000" value="0" aria-label="재생 위치">
-    <button type="button" class="dash-icon-btn" id="music-repeat" title="반복: 목록 전체" aria-label="반복 방식"><i class="fa-solid fa-repeat"></i></button>
-    <button type="button" class="dash-icon-btn" id="music-shuffle" title="섞어 듣기 끔" aria-label="섞어 듣기"><i class="fa-solid fa-shuffle"></i></button>
-    <i class="fa-solid fa-volume-low dash-music-vol-icon" aria-hidden="true"></i>
-    <input type="range" class="form-range dash-music-vol" id="music-vol" min="0" max="100" value="80" aria-label="음량">
+  <!-- 3. 이번 주 순서 (파일 고르기가 뜨면 같은 자리를 덮는다) -->
+  <section class="dash-stage">
+    <div class="dash-card dash-order">
+      <span class="dash-order-title">이번 주 순서</span>
+      <div class="dash-order-body" id="dash-order"></div>
+      <button type="button" class="dash-icon-btn dash-order-reload" id="dash-outline-reload" title="목차 다시 불러오기" aria-label="목차 다시 불러오기">
+        <i class="fa-solid fa-rotate-right"></i>
+      </button>
+    </div>
+    <div class="dash-card dash-candidates" id="dash-candidates" hidden></div>
+  </section>
+
+  <!-- 4. 예배 준비 음악 -->
+  <section class="dash-card dash-music" id="dash-music" aria-label="예배 준비 음악">
+    <div class="dash-music-ctrls">
+      <button type="button" class="dash-icon-btn" id="music-prev" title="이전 곡" aria-label="이전 곡"><i class="fa-solid fa-backward-step"></i></button>
+      <button type="button" class="dash-icon-btn dash-music-play" id="music-play" title="재생/일시정지" aria-label="재생"><i class="fa-solid fa-play"></i></button>
+      <button type="button" class="dash-icon-btn" id="music-next" title="다음 곡" aria-label="다음 곡"><i class="fa-solid fa-forward-step"></i></button>
+    </div>
+    <div class="dash-music-track">
+      <div class="dash-music-top">
+        <i class="fa-solid fa-music dash-music-note" aria-hidden="true"></i>
+        <div class="dash-select-wrap dash-music-list-wrap">
+          <select class="dash-select dash-music-list" id="music-list" aria-label="곡 선택">
+            <option value="">음악 목록 불러오는 중...</option>
+          </select>
+          <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+        </div>
+        <span class="dash-music-time" id="music-time">0:00 / 0:00</span>
+      </div>
+      <input type="range" class="dash-range dash-music-seek" id="music-seek" min="0" max="1000" value="0" aria-label="재생 위치">
+    </div>
+    <div class="dash-music-modes">
+      <button type="button" class="dash-icon-btn" id="music-repeat" title="반복: 목록 전체" aria-label="반복 방식"><i class="fa-solid fa-repeat"></i></button>
+      <button type="button" class="dash-icon-btn" id="music-shuffle" title="섞어 듣기 끔" aria-label="섞어 듣기"><i class="fa-solid fa-shuffle"></i></button>
+    </div>
+    <div class="dash-music-volume">
+      <i class="fa-solid fa-volume-low" aria-hidden="true"></i>
+      <input type="range" class="dash-range dash-music-vol" id="music-vol" min="0" max="100" value="80" aria-label="음량">
+    </div>
+    <span class="dash-divider" aria-hidden="true"></span>
     <form class="dash-music-yt" id="music-yt-form" autocomplete="off">
-      <input type="url" class="form-control" id="music-yt-url" maxlength="500" placeholder="유튜브 주소 붙여넣기" aria-label="유튜브 주소">
-      <button type="submit" class="dash-icon-btn" id="music-yt-add" title="유튜브 소리 받아서 목록에 추가" aria-label="유튜브 추가"><i class="fa-brands fa-youtube"></i></button>
+      <button type="submit" class="dash-music-yt-btn" id="music-yt-add" title="유튜브 소리 받아서 목록에 추가" aria-label="유튜브 추가"><i class="fa-brands fa-youtube"></i></button>
+      <input type="url" id="music-yt-url" maxlength="500" placeholder="유튜브 주소 붙여넣기" aria-label="유튜브 주소">
     </form>
     <audio id="music-audio" preload="metadata"></audio>
   </section>
-
-  <div class="dash-candidates" id="dash-candidates" hidden></div>
 </div>
 
 <script src="/static/js/toast.js"></script>
 <script src="/static/js/quick-start-core.js"></script>
-<script src="/static/js/dashboard.js"></script>
-<script src="/static/js/dashboard-music.js"></script>
+<script src="/static/js/dashboard.js?v=20261212d"></script>
+<script src="/static/js/dashboard-music.js?v=20261212d"></script>
 </body>
 </html>

@@ -16,6 +16,8 @@ function formatUptime(seconds) {
 function updateServerBadge(data) {
   const dot = document.getElementById("nav-server-dot");
   const label = document.getElementById("side-server-label");
+  const text = document.getElementById("nav-server-text");
+  if (text) text.textContent = data ? "서버 정상" : "연결 끊김";
   if (dot) {
     dot.className = `server-dot ${data ? "online" : "offline"}`;
     dot.title = data ? `실행 중 (${data.mode_label})` : "연결 끊김";

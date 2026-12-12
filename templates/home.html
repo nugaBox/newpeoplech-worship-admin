@@ -8,64 +8,96 @@
 <div class="page-head">
   <div>
     <h1>홈</h1>
+    <p class="sub">이번 주 예배에 필요한 화면을 바로 띄웁니다.</p>
+  </div>
+  <div class="page-actions">
+    <a href="/dashboard" class="btn-ghost" target="_blank" rel="noopener" title="이 브라우저에서 대시보드 열기">
+      <i class="fa-solid fa-gauge"></i>대시보드 보기
+    </a>
+    <button type="button" class="btn-ghost" id="quick-dashboard-window" title="1번 모니터 좌측 하단에 작은 앱 창으로 열기 (열려 있으면 제자리로)">
+      <i class="fa-regular fa-window-restore"></i>대시보드 창 열기
+    </button>
   </div>
 </div>
 
 <section class="card-lite home-section">
   <div class="card-lite-h">
-    <h2><i class="fa-solid fa-bolt me-2"></i>빠른 시작</h2>
+    <h2><i class="fa-solid fa-bolt"></i>빠른 시작</h2>
   </div>
-  <div class="quick-start-grid">
-    <div class="quick-start-cell">
-      <form class="quick-start-form" id="quick-hymn-form">
-        <label class="quick-start-label" for="quick-hymn-num">찬송가</label>
-        <input
-          type="number"
-          class="form-control quick-start-input"
-          id="quick-hymn-num"
-          min="1"
-          max="645"
-          inputmode="numeric"
-          autocomplete="off"
-        >
-        <span class="quick-start-suffix">장</span>
-        <button type="button" class="quick-start-btn-reset" id="quick-hymn-reset" title="초기화" aria-label="초기화">
-          <i class="fa-solid fa-arrow-rotate-left"></i>
-        </button>
-        <button type="submit" class="btn-dark-pill quick-start-btn-output" id="quick-hymn-run">
-          <i class="fa-solid fa-display"></i>화면출력
-        </button>
-      </form>
-      <div class="quick-start-candidates" id="quick-hymn-candidates" hidden></div>
-      <div class="quick-start-recent" id="quick-hymn-recent"></div>
-    </div>
-    <div class="quick-start-cell">
-      <form class="quick-start-form" id="quick-responsive-form">
-        <label class="quick-start-label" for="quick-responsive-num">교독문</label>
-        <input
-          type="number"
-          class="form-control quick-start-input"
-          id="quick-responsive-num"
-          min="1"
-          max="999"
-          inputmode="numeric"
-          autocomplete="off"
-        >
-        <span class="quick-start-suffix">장</span>
-        <button type="button" class="quick-start-btn-reset" id="quick-responsive-reset" title="초기화" aria-label="초기화">
-          <i class="fa-solid fa-arrow-rotate-left"></i>
-        </button>
-        <button type="submit" class="btn-dark-pill quick-start-btn-output" id="quick-responsive-run">
-          <i class="fa-solid fa-display"></i>화면출력
-        </button>
-      </form>
-      <div class="quick-start-candidates" id="quick-responsive-candidates" hidden></div>
-      <div class="quick-start-recent" id="quick-responsive-recent"></div>
-    </div>
-    <form class="quick-start-form quick-start-form-scripture" id="quick-scripture-form">
-      <label class="quick-start-label" for="quick-scripture-book">성경본문</label>
-      <select class="form-select quick-start-select" id="quick-scripture-book">
-        <option value="" disabled selected hidden>성경</option>
+  <div class="quick-start-layout">
+    <div class="quick-start-grid">
+      <div class="quick-start-cell">
+        <form class="quick-start-form" id="quick-hymn-form">
+          <div class="quick-start-head">
+            <label class="quick-start-label" for="quick-hymn-num"><i class="fa-solid fa-music"></i>찬송가</label>
+            <button type="button" class="quick-start-btn-reset" id="quick-hymn-reset" title="초기화" aria-label="초기화">
+              <i class="fa-solid fa-arrow-rotate-left"></i>
+            </button>
+          </div>
+          <div class="quick-start-row">
+            <div class="quick-start-field">
+              <input
+                type="number"
+                class="form-control quick-start-input"
+                id="quick-hymn-num"
+                min="1"
+                max="645"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="번호"
+              >
+              <span class="quick-start-suffix">장</span>
+            </div>
+            <button type="submit" class="btn-dark-pill quick-start-btn-output" id="quick-hymn-run">
+              <i class="fa-solid fa-display"></i>켜기
+            </button>
+          </div>
+        </form>
+        <div class="quick-start-candidates" id="quick-hymn-candidates" hidden></div>
+        <div class="quick-start-recent" id="quick-hymn-recent"></div>
+      </div>
+      <div class="quick-start-cell">
+        <form class="quick-start-form" id="quick-responsive-form">
+          <div class="quick-start-head">
+            <label class="quick-start-label" for="quick-responsive-num"><i class="fa-solid fa-book-open"></i>교독문</label>
+            <button type="button" class="quick-start-btn-reset" id="quick-responsive-reset" title="초기화" aria-label="초기화">
+              <i class="fa-solid fa-arrow-rotate-left"></i>
+            </button>
+          </div>
+          <div class="quick-start-row">
+            <div class="quick-start-field">
+              <input
+                type="number"
+                class="form-control quick-start-input"
+                id="quick-responsive-num"
+                min="1"
+                max="999"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="번호"
+              >
+              <span class="quick-start-suffix">번</span>
+            </div>
+            <button type="submit" class="btn-dark-pill quick-start-btn-output" id="quick-responsive-run">
+              <i class="fa-solid fa-display"></i>켜기
+            </button>
+          </div>
+        </form>
+        <div class="quick-start-candidates" id="quick-responsive-candidates" hidden></div>
+        <div class="quick-start-recent" id="quick-responsive-recent"></div>
+      </div>
+      <div class="quick-start-cell">
+        <form class="quick-start-form quick-start-form-scripture" id="quick-scripture-form">
+          <div class="quick-start-head">
+            <label class="quick-start-label" for="quick-scripture-book"><i class="fa-solid fa-book-bible"></i>성경본문</label>
+            <button type="button" class="quick-start-btn-reset" id="quick-scripture-reset" title="초기화" aria-label="초기화">
+              <i class="fa-solid fa-arrow-rotate-left"></i>
+            </button>
+          </div>
+          <div class="quick-start-row">
+            <div class="quick-start-field quick-start-field-scripture">
+              <select class="form-select quick-start-select" id="quick-scripture-book">
+                <option value="" disabled selected hidden>성경</option>
         <option value="__ot__" disabled>--구약--</option>
         <option value="창">창세기</option>
         <option value="출">출애굽기</option>
@@ -134,41 +166,43 @@
         <option value="요삼">요한삼서</option>
         <option value="유">유다서</option>
         <option value="계">요한계시록</option>
-      </select>
-      <select class="form-select quick-start-select quick-start-select-verse" id="quick-scripture-chapter" disabled>
-        <option value="" disabled selected hidden>장</option>
-      </select>
-      <select class="form-select quick-start-select quick-start-select-verse" id="quick-scripture-verse" disabled>
-        <option value="" disabled selected hidden>절</option>
-      </select>
-      <button type="button" class="quick-start-btn-reset" id="quick-scripture-reset" title="초기화" aria-label="초기화">
-        <i class="fa-solid fa-arrow-rotate-left"></i>
+              </select>
+              <select class="form-select quick-start-select quick-start-select-verse" id="quick-scripture-chapter" disabled>
+                <option value="" disabled selected hidden>장</option>
+              </select>
+              <select class="form-select quick-start-select quick-start-select-verse" id="quick-scripture-verse" disabled>
+                <option value="" disabled selected hidden>절</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-dark-pill quick-start-btn-output" id="quick-scripture-run">
+              <i class="fa-solid fa-display"></i>켜기
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="quick-broadcast">
+      <button type="button" class="quick-broadcast-btn" data-broadcast-slot="am" title="이번 주 장면 모음으로 OBS를 켜고 주일낮예배 자막을 넣습니다(Snaz도 켬)">
+        <i class="fa-solid fa-tower-broadcast"></i>
+        <span class="quick-broadcast-text"><strong>낮예배 OBS</strong><small>주일낮예배 자막 · Snaz</small></span>
+        <i class="fa-solid fa-arrow-up-right-from-square quick-broadcast-go"></i>
       </button>
-      <button type="submit" class="btn-dark-pill quick-start-btn-output" id="quick-scripture-run">
-        <i class="fa-solid fa-display"></i>화면출력
+      <button type="button" class="quick-broadcast-btn" data-broadcast-slot="pm" title="이번 주 장면 모음으로 OBS를 켜고 주일찬양예배 자막을 넣습니다(Snaz도 켬)">
+        <i class="fa-solid fa-tower-broadcast"></i>
+        <span class="quick-broadcast-text"><strong>찬양예배 OBS</strong><small>주일찬양예배 자막 · Snaz</small></span>
+        <i class="fa-solid fa-arrow-up-right-from-square quick-broadcast-go"></i>
       </button>
-    </form>
-  </div>
-  <div class="quick-broadcast">
-    <button type="button" class="btn-dark-pill quick-broadcast-btn" data-broadcast-slot="am" title="이번 주 장면 모음으로 OBS를 켜고 주일낮예배 자막을 넣습니다(Snaz도 켬)">
-      <i class="fa-solid fa-tower-broadcast"></i>낮예배 OBS
-    </button>
-    <button type="button" class="btn-dark-pill quick-broadcast-btn" data-broadcast-slot="pm" title="이번 주 장면 모음으로 OBS를 켜고 주일찬양예배 자막을 넣습니다(Snaz도 켬)">
-      <i class="fa-solid fa-tower-broadcast"></i>찬양예배 OBS
-    </button>
-    <ul class="quick-broadcast-status" id="quick-broadcast-status" hidden></ul>
-    <span class="quick-dashboard-links">
-      <a href="/dashboard" class="quick-dashboard-link" target="_blank" rel="noopener" title="이 브라우저에서 대시보드 열기">대시보드 보기</a>
-      <button type="button" class="btn-ghost quick-dashboard-btn" id="quick-dashboard-window" title="1번 모니터 좌측 하단에 작은 앱 창으로 열기 (열려 있으면 제자리로)">
-        <i class="fa-regular fa-window-restore"></i>대시보드 창 열기
-      </button>
-    </span>
+      <ul class="quick-broadcast-status" id="quick-broadcast-status" hidden></ul>
+    </div>
   </div>
 </section>
 
 <section class="card-lite home-section">
   <div class="card-lite-h">
-    <h2><i class="fa-solid fa-star me-2"></i>즐겨찾기</h2>
+    <h2><i class="fa-regular fa-star"></i>즐겨찾기</h2>
+    <button type="button" class="btn-ghost btn-sm" data-open-modal="settings" data-ms="favorites">
+      <i class="fa-solid fa-pen"></i>편집
+    </button>
   </div>
 
   <div class="fav-grid-2">
@@ -186,6 +220,6 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/js/quick-start-core.js"></script>
-<script src="/static/js/home.js"></script>
+<script src="/static/js/quick-start-core.js?v=20261212"></script>
+<script src="/static/js/home.js?v=20261212"></script>
 {% endblock %}
