@@ -1,0 +1,2783 @@
+{
+  "uploaded": {
+    "2010-05-16_찬양팀 인도": {
+      "date": "2010-05-16",
+      "eventName": "찬양팀 인도",
+      "photoCount": 9,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:00:14.788Z"
+    },
+    "2010-08-29_8월 생일자 축하": {
+      "date": "2010-08-29",
+      "eventName": "8월 생일자 축하",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:00:57.623Z"
+    },
+    "2010-08-29_주일오후예배": {
+      "date": "2010-08-29",
+      "eventName": "주일오후예배",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:01:15.304Z"
+    },
+    "2010-10-24_청대학생회 헌신예배": {
+      "date": "2010-10-24",
+      "eventName": "청대학생회 헌신예배",
+      "photoCount": 8,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:01:35.737Z"
+    },
+    "2010-10-31_10월 생일자 축하": {
+      "date": "2010-10-31",
+      "eventName": "10월 생일자 축하",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:01:54.697Z"
+    },
+    "2010-12-25_성탄절 감사예배": {
+      "date": "2010-12-25",
+      "eventName": "성탄절 감사예배",
+      "photoCount": 4,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:02:13.737Z"
+    },
+    "2010-12-26_연말시상식, 12월 생일자 축하": {
+      "date": "2010-12-26",
+      "eventName": "연말시상식, 12월 생일자 축하",
+      "photoCount": 13,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:02:36.774Z"
+    },
+    "2010-12-26_주일오후예배": {
+      "date": "2010-12-26",
+      "eventName": "주일오후예배",
+      "photoCount": 8,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:02:57.299Z"
+    },
+    "2010-12-26_청장년회 송별식": {
+      "date": "2010-12-26",
+      "eventName": "청장년회 송별식",
+      "photoCount": 53,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:03:40.528Z"
+    },
+    "2011-05-29_5월 생일자 축하": {
+      "date": "2011-05-29",
+      "eventName": "5월 생일자 축하",
+      "photoCount": 4,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:03:59.353Z"
+    },
+    "2011-06-26_6월 생일자 축하": {
+      "date": "2011-06-26",
+      "eventName": "6월 생일자 축하",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:04:16.863Z"
+    },
+    "2011-11-13_교회설립 축하 감사예배": {
+      "date": "2011-11-13",
+      "eventName": "교회설립 축하 감사예배",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:04:36.712Z"
+    },
+    "2011-11-27_11월 생일자 축하": {
+      "date": "2011-11-27",
+      "eventName": "11월 생일자 축하",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:04:54.114Z"
+    },
+    "2012-05-05_임직예배": {
+      "date": "2012-05-05",
+      "eventName": "임직예배",
+      "photoCount": 68,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:05:43.777Z"
+    },
+    "2012-06-17_전도 선교를 위한 헌신예배": {
+      "date": "2012-06-17",
+      "eventName": "전도 선교를 위한 헌신예배",
+      "photoCount": 3,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:06:02.447Z"
+    },
+    "2012-06-24_6월 생일자 축하": {
+      "date": "2012-06-24",
+      "eventName": "6월 생일자 축하",
+      "photoCount": 6,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:06:22.000Z"
+    },
+    "2012-11-18_청대학생회 헌신예배": {
+      "date": "2012-11-18",
+      "eventName": "청대학생회 헌신예배",
+      "photoCount": 3,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:06:40.438Z"
+    },
+    "2012-12-31_2012년 송구영신예배": {
+      "date": "2012-12-31",
+      "eventName": "2012년 송구영신예배",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:06:57.850Z"
+    },
+    "2013-02-24_2월 생일자 축하": {
+      "date": "2013-02-24",
+      "eventName": "2월 생일자 축하",
+      "photoCount": 3,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:07:15.992Z"
+    },
+    "2013-03-24_여전도회 헌신예배": {
+      "date": "2013-03-24",
+      "eventName": "여전도회 헌신예배",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:07:33.238Z"
+    },
+    "2013-04-29_호남노회 광주시찰 연합제직회 총회": {
+      "date": "2013-04-29",
+      "eventName": "호남노회 광주시찰 연합제직회 총회",
+      "photoCount": 4,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:07:52.099Z"
+    },
+    "2013-05-19_주일학교 교사 헌신예배": {
+      "date": "2013-05-19",
+      "eventName": "주일학교 교사 헌신예배",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:08:08.965Z"
+    },
+    "2013-06-30_6월 생일자 축하": {
+      "date": "2013-06-30",
+      "eventName": "6월 생일자 축하",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:08:25.832Z"
+    },
+    "2013-08-11_찬양팀 인도": {
+      "date": "2013-08-11",
+      "eventName": "찬양팀 인도",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:08:42.632Z"
+    },
+    "2013-10-20_주일학교 교사 헌신예배": {
+      "date": "2013-10-20",
+      "eventName": "주일학교 교사 헌신예배",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:08:59.079Z"
+    },
+    "2013-11-10_교회설립 축하 감사예배": {
+      "date": "2013-11-10",
+      "eventName": "교회설립 축하 감사예배",
+      "photoCount": 16,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:09:23.720Z"
+    },
+    "2013-11-10_주일오후예배": {
+      "date": "2013-11-10",
+      "eventName": "주일오후예배",
+      "photoCount": 16,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:09:48.024Z"
+    },
+    "2013-11-17_청대학생회 헌신예배": {
+      "date": "2013-11-17",
+      "eventName": "청대학생회 헌신예배",
+      "photoCount": 53,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:10:31.695Z"
+    },
+    "2013-11-17_추수감사 주일예배": {
+      "date": "2013-11-17",
+      "eventName": "추수감사 주일예배",
+      "photoCount": 53,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:11:14.955Z"
+    },
+    "2013-12-31_2013년 송구영신예배": {
+      "date": "2013-12-31",
+      "eventName": "2013년 송구영신예배",
+      "photoCount": 65,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:12:03.810Z"
+    },
+    "2013-12-31_청대학생회 송구영신예배 준비": {
+      "date": "2013-12-31",
+      "eventName": "청대학생회 송구영신예배 준비",
+      "photoCount": 65,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:12:52.728Z"
+    },
+    "2014-01-19_제직회 헌신예배": {
+      "date": "2014-01-19",
+      "eventName": "제직회 헌신예배",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:13:09.517Z"
+    },
+    "2014-01-26_1월 생일자 축하": {
+      "date": "2014-01-26",
+      "eventName": "1월 생일자 축하",
+      "photoCount": 4,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:13:27.632Z"
+    },
+    "2014-03-23_여전도회 헌신예배": {
+      "date": "2014-03-23",
+      "eventName": "여전도회 헌신예배",
+      "photoCount": 7,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:13:47.678Z"
+    },
+    "2014-05-04_어린이주일 예배, 유아세례": {
+      "date": "2014-05-04",
+      "eventName": "어린이주일 예배, 유아세례",
+      "photoCount": 32,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:14:20.112Z"
+    },
+    "2014-05-11_어버이주일": {
+      "date": "2014-05-11",
+      "eventName": "어버이주일",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:14:37.563Z"
+    },
+    "2014-05-18_청대학생회 헌신예배": {
+      "date": "2014-05-18",
+      "eventName": "청대학생회 헌신예배",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:14:54.393Z"
+    },
+    "2014-07-06_주일오후예배": {
+      "date": "2014-07-06",
+      "eventName": "주일오후예배",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:15:10.935Z"
+    },
+    "2014-08-15_전교인 일일 야유회": {
+      "date": "2014-08-15",
+      "eventName": "전교인 일일 야유회",
+      "photoCount": 34,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:15:44.458Z"
+    },
+    "2014-09-21_여전도회 헌신예배": {
+      "date": "2014-09-21",
+      "eventName": "여전도회 헌신예배",
+      "photoCount": 4,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:16:02.713Z"
+    },
+    "2014-11-16_추수감사 주일예배": {
+      "date": "2014-11-16",
+      "eventName": "추수감사 주일예배",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:16:19.593Z"
+    },
+    "2014-12-31_2014년 송구영신예배": {
+      "date": "2014-12-31",
+      "eventName": "2014년 송구영신예배",
+      "photoCount": 73,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:17:12.661Z"
+    },
+    "2015-02-01_주일오후예배 (송강호 선교사)": {
+      "date": "2015-02-01",
+      "eventName": "주일오후예배 (송강호 선교사)",
+      "photoCount": 11,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:17:34.409Z"
+    },
+    "2015-02-01_청대학생회 송별식": {
+      "date": "2015-02-01",
+      "eventName": "청대학생회 송별식",
+      "photoCount": 11,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:17:56.578Z"
+    },
+    "2015-02-27_전교인 저녁식사": {
+      "date": "2015-02-27",
+      "eventName": "전교인 저녁식사",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:18:13.892Z"
+    },
+    "2015-03-02_특별 새벽기도회": {
+      "date": "2015-03-02",
+      "eventName": "특별 새벽기도회",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:18:30.401Z"
+    },
+    "2015-03-29_3월 생일자 축하": {
+      "date": "2015-03-29",
+      "eventName": "3월 생일자 축하",
+      "photoCount": 9,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:18:51.623Z"
+    },
+    "2015-03-29_종려주일 및 고난주간 (성례식)": {
+      "date": "2015-03-29",
+      "eventName": "종려주일 및 고난주간 (성례식)",
+      "photoCount": 9,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:19:12.717Z"
+    },
+    "2015-04-04_교회 봄맞이 대청소": {
+      "date": "2015-04-04",
+      "eventName": "교회 봄맞이 대청소",
+      "photoCount": 9,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:19:33.643Z"
+    },
+    "2015-04-05_부활절 감사예배": {
+      "date": "2015-04-05",
+      "eventName": "부활절 감사예배",
+      "photoCount": 9,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:19:54.903Z"
+    },
+    "2015-04-19_청대학생회 헌신예배": {
+      "date": "2015-04-19",
+      "eventName": "청대학생회 헌신예배",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:20:13.440Z"
+    },
+    "2015-04-26_4월 생일자 축하": {
+      "date": "2015-04-26",
+      "eventName": "4월 생일자 축하",
+      "photoCount": 21,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:20:41.095Z"
+    },
+    "2015-04-26_영유아 기도": {
+      "date": "2015-04-26",
+      "eventName": "영유아 기도",
+      "photoCount": 21,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:21:08.017Z"
+    },
+    "2015-05-03_어린이주일 예배 및 유아세례": {
+      "date": "2015-05-03",
+      "eventName": "어린이주일 예배 및 유아세례",
+      "photoCount": 34,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:21:42.322Z"
+    },
+    "2015-05-03_찬양팀 인도": {
+      "date": "2015-05-03",
+      "eventName": "찬양팀 인도",
+      "photoCount": 34,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:22:16.155Z"
+    },
+    "2015-06-28_선교구제를 위한 헌신예배": {
+      "date": "2015-06-28",
+      "eventName": "선교구제를 위한 헌신예배",
+      "photoCount": 43,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:22:53.980Z"
+    },
+    "2015-06-28_전체성도출석 주일예배": {
+      "date": "2015-06-28",
+      "eventName": "전체성도출석 주일예배",
+      "photoCount": 43,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:23:31.979Z"
+    },
+    "2015-07-26_7월 생일자 축하": {
+      "date": "2015-07-26",
+      "eventName": "7월 생일자 축하",
+      "photoCount": 8,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:23:51.887Z"
+    },
+    "2015-08-15_전교인 일일 야유회": {
+      "date": "2015-08-15",
+      "eventName": "전교인 일일 야유회",
+      "photoCount": 44,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:24:30.673Z"
+    },
+    "2015-08-16_공동의회": {
+      "date": "2015-08-16",
+      "eventName": "공동의회",
+      "photoCount": 24,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:24:59.111Z"
+    },
+    "2015-09-27_영유아 기도": {
+      "date": "2015-09-27",
+      "eventName": "영유아 기도",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:25:16.609Z"
+    },
+    "2015-10-25_10월 생일자 축하": {
+      "date": "2015-10-25",
+      "eventName": "10월 생일자 축하",
+      "photoCount": 3,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:25:34.100Z"
+    },
+    "2015-10-31_전도대회": {
+      "date": "2015-10-31",
+      "eventName": "전도대회",
+      "photoCount": 18,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:25:59.793Z"
+    },
+    "2015-11-01_새백성 탁구대회": {
+      "date": "2015-11-01",
+      "eventName": "새백성 탁구대회",
+      "photoCount": 58,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:26:45.159Z"
+    },
+    "2015-11-01_청대학생회 헌신예배": {
+      "date": "2015-11-01",
+      "eventName": "청대학생회 헌신예배",
+      "photoCount": 58,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:27:30.732Z"
+    },
+    "2015-11-08_성례식(입교)": {
+      "date": "2015-11-08",
+      "eventName": "성례식(입교)",
+      "photoCount": 8,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:27:50.556Z"
+    },
+    "2015-11-15_추수감사주일예배": {
+      "date": "2015-11-15",
+      "eventName": "추수감사주일예배",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:28:07.911Z"
+    },
+    "2015-12-25_임직예배": {
+      "date": "2015-12-25",
+      "eventName": "임직예배",
+      "photoCount": 10,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:28:28.903Z"
+    },
+    "2015-12-27_연말시상식 및 12월 생일자 축하": {
+      "date": "2015-12-27",
+      "eventName": "연말시상식 및 12월 생일자 축하",
+      "photoCount": 25,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:28:58.030Z"
+    },
+    "2015-12-31_2015년 송구영신예배": {
+      "date": "2015-12-31",
+      "eventName": "2015년 송구영신예배",
+      "photoCount": 36,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:29:31.670Z"
+    },
+    "2016-01-31_1월 생일자 축하": {
+      "date": "2016-01-31",
+      "eventName": "1월 생일자 축하",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:29:50.092Z"
+    },
+    "2016-02-26_전교인 야유회": {
+      "date": "2016-02-26",
+      "eventName": "전교인 야유회",
+      "photoCount": 17,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:30:14.567Z"
+    },
+    "2016-03-20_성례식(세례)": {
+      "date": "2016-03-20",
+      "eventName": "성례식(세례)",
+      "photoCount": 46,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:30:53.877Z"
+    },
+    "2016-03-20_여전도회 헌신예배": {
+      "date": "2016-03-20",
+      "eventName": "여전도회 헌신예배",
+      "photoCount": 46,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:31:32.877Z"
+    },
+    "2016-03-26_전도대회": {
+      "date": "2016-03-26",
+      "eventName": "전도대회",
+      "photoCount": 3,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:31:50.158Z"
+    },
+    "2016-04-24_4월 생일자 축하": {
+      "date": "2016-04-24",
+      "eventName": "4월 생일자 축하",
+      "photoCount": 3,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:32:07.445Z"
+    },
+    "2016-06-04_청년회 군장병 송별식": {
+      "date": "2016-06-04",
+      "eventName": "청년회 군장병 송별식",
+      "photoCount": 13,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:32:29.942Z"
+    },
+    "2016-06-05_청년회 모임": {
+      "date": "2016-06-05",
+      "eventName": "청년회 모임",
+      "photoCount": 4,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:32:47.828Z"
+    },
+    "2016-06-19_선교구제를 위한 헌신예배": {
+      "date": "2016-06-19",
+      "eventName": "선교구제를 위한 헌신예배",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:33:07.032Z"
+    },
+    "2016-06-26_6월 생일자 축하": {
+      "date": "2016-06-26",
+      "eventName": "6월 생일자 축하",
+      "photoCount": 4,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:33:24.980Z"
+    },
+    "2016-07-24_제직회 헌신예배": {
+      "date": "2016-07-24",
+      "eventName": "제직회 헌신예배",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:33:41.670Z"
+    },
+    "2016-07-31_7월 생일자 축하": {
+      "date": "2016-07-31",
+      "eventName": "7월 생일자 축하",
+      "photoCount": 15,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:34:04.852Z"
+    },
+    "2016-08-15_전교인 야유회": {
+      "date": "2016-08-15",
+      "eventName": "전교인 야유회",
+      "photoCount": 26,
+      "skippedFiles": [
+        {
+          "file": "IMG_8117.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_8138.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_8139.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_8142.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_8143.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T00:34:34.146Z"
+    },
+    "2016-08-21_찬양팀 인도": {
+      "date": "2016-08-21",
+      "eventName": "찬양팀 인도",
+      "photoCount": 3,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:34:51.618Z"
+    },
+    "2016-08-28_8월 생일자 축하": {
+      "date": "2016-08-28",
+      "eventName": "8월 생일자 축하",
+      "photoCount": 31,
+      "skippedFiles": [
+        {
+          "file": "00077.MTS",
+          "reason": "not_image_ext"
+        }
+      ],
+      "uploadedAt": "2026-07-13T00:35:22.921Z"
+    },
+    "2016-08-28_남전도회 헌신예배": {
+      "date": "2016-08-28",
+      "eventName": "남전도회 헌신예배",
+      "photoCount": 31,
+      "skippedFiles": [
+        {
+          "file": "00077.MTS",
+          "reason": "not_image_ext"
+        }
+      ],
+      "uploadedAt": "2026-07-13T00:35:54.212Z"
+    },
+    "2016-09-11_제2회 새백성 탁구대회": {
+      "date": "2016-09-11",
+      "eventName": "제2회 새백성 탁구대회",
+      "photoCount": 56,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:36:38.368Z"
+    },
+    "2016-09-12_특별 새벽기도회": {
+      "date": "2016-09-12",
+      "eventName": "특별 새벽기도회",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:36:55.027Z"
+    },
+    "2016-09-18_여전도회 헌신예배": {
+      "date": "2016-09-18",
+      "eventName": "여전도회 헌신예배",
+      "photoCount": 15,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:37:18.454Z"
+    },
+    "2016-10-15_전도대회": {
+      "date": "2016-10-15",
+      "eventName": "전도대회",
+      "photoCount": 26,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:37:47.311Z"
+    },
+    "2016-10-16_청년회 헌신예배": {
+      "date": "2016-10-16",
+      "eventName": "청년회 헌신예배",
+      "photoCount": 18,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:38:12.337Z"
+    },
+    "2016-10-29_전도대회": {
+      "date": "2016-10-29",
+      "eventName": "전도대회",
+      "photoCount": 6,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:38:31.159Z"
+    },
+    "2016-10-30_종교개혁 기념주일": {
+      "date": "2016-10-30",
+      "eventName": "종교개혁 기념주일",
+      "photoCount": 3,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:38:48.378Z"
+    },
+    "2016-11-06_교회설립 기념 성찬식": {
+      "date": "2016-11-06",
+      "eventName": "교회설립 기념 성찬식",
+      "photoCount": 18,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:39:13.271Z"
+    },
+    "2016-11-20_추수감사 주일예배": {
+      "date": "2016-11-20",
+      "eventName": "추수감사 주일예배",
+      "photoCount": 9,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:39:33.894Z"
+    },
+    "2016-12-25_성탄절 감사예배 및 연말시상식": {
+      "date": "2016-12-25",
+      "eventName": "성탄절 감사예배 및 연말시상식",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:39:50.367Z"
+    },
+    "2016-12-31_2016년 송구영신예배": {
+      "date": "2016-12-31",
+      "eventName": "2016년 송구영신예배",
+      "photoCount": 69,
+      "skippedFiles": [
+        {
+          "file": "00047.MTS",
+          "reason": "not_image_ext"
+        }
+      ],
+      "uploadedAt": "2026-07-13T00:40:41.367Z"
+    },
+    "2017-01-01_신년감사주일": {
+      "date": "2017-01-01",
+      "eventName": "신년감사주일",
+      "photoCount": 9,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:41:01.945Z"
+    },
+    "2017-01-22_1월 생일자 축하": {
+      "date": "2017-01-22",
+      "eventName": "1월 생일자 축하",
+      "photoCount": 12,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:41:24.024Z"
+    },
+    "2017-01-22_제직회 헌신예배": {
+      "date": "2017-01-22",
+      "eventName": "제직회 헌신예배",
+      "photoCount": 12,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:41:46.258Z"
+    },
+    "2017-02-19_남전도회 헌신예배": {
+      "date": "2017-02-19",
+      "eventName": "남전도회 헌신예배",
+      "photoCount": 58,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:42:31.185Z"
+    },
+    "2017-02-19_전교인 모임": {
+      "date": "2017-02-19",
+      "eventName": "전교인 모임",
+      "photoCount": 58,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:43:16.912Z"
+    },
+    "2017-02-27_2월 생일자 축하": {
+      "date": "2017-02-27",
+      "eventName": "2월 생일자 축하",
+      "photoCount": 4,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:43:35.768Z"
+    },
+    "2017-03-27_3월 생일자 축하": {
+      "date": "2017-03-27",
+      "eventName": "3월 생일자 축하",
+      "photoCount": 12,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:43:57.919Z"
+    },
+    "2017-03-27_여전도회 헌신예배": {
+      "date": "2017-03-27",
+      "eventName": "여전도회 헌신예배",
+      "photoCount": 12,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:44:19.887Z"
+    },
+    "2017-04-24_4월 생일자 축하": {
+      "date": "2017-04-24",
+      "eventName": "4월 생일자 축하",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:44:39.130Z"
+    },
+    "2017-04-24_중직자 헌신예배": {
+      "date": "2017-04-24",
+      "eventName": "중직자 헌신예배",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:44:57.633Z"
+    },
+    "2017-05-15_성경퀴즈대회, 찬양대회": {
+      "date": "2017-05-15",
+      "eventName": "성경퀴즈대회, 찬양대회",
+      "photoCount": 65,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:45:46.251Z"
+    },
+    "2017-05-21_청년회 헌신예배": {
+      "date": "2017-05-21",
+      "eventName": "청년회 헌신예배",
+      "photoCount": 6,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:46:05.099Z"
+    },
+    "2017-05-28_5월 생일자 축하": {
+      "date": "2017-05-28",
+      "eventName": "5월 생일자 축하",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:46:21.417Z"
+    },
+    "2017-06-25_6월 생일자 축하": {
+      "date": "2017-06-25",
+      "eventName": "6월 생일자 축하",
+      "photoCount": 4,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:46:39.498Z"
+    },
+    "2017-07-02_재정보고(제직회)": {
+      "date": "2017-07-02",
+      "eventName": "재정보고(제직회)",
+      "photoCount": 6,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:46:58.780Z"
+    },
+    "2017-07-15_찬양팀 주간연습": {
+      "date": "2017-07-15",
+      "eventName": "찬양팀 주간연습",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:47:15.757Z"
+    },
+    "2017-07-23_제직회 헌신예배": {
+      "date": "2017-07-23",
+      "eventName": "제직회 헌신예배",
+      "photoCount": 20,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:47:41.760Z"
+    },
+    "2017-07-30_7월 생일자 축하": {
+      "date": "2017-07-30",
+      "eventName": "7월 생일자 축하",
+      "photoCount": 9,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:48:02.353Z"
+    },
+    "2017-08-15_전교인 야유회": {
+      "date": "2017-08-15",
+      "eventName": "전교인 야유회",
+      "photoCount": 59,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:48:47.883Z"
+    },
+    "2017-08-20_주일 점심 교제": {
+      "date": "2017-08-20",
+      "eventName": "주일 점심 교제",
+      "photoCount": 3,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:49:05.528Z"
+    },
+    "2017-08-27_8월 생일자 축하": {
+      "date": "2017-08-27",
+      "eventName": "8월 생일자 축하",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:49:22.878Z"
+    },
+    "2017-09-17_남전도회 헌신예배": {
+      "date": "2017-09-17",
+      "eventName": "남전도회 헌신예배",
+      "photoCount": 7,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:49:42.425Z"
+    },
+    "2017-09-24_9월 생일자 축하": {
+      "date": "2017-09-24",
+      "eventName": "9월 생일자 축하",
+      "photoCount": 8,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:50:02.440Z"
+    },
+    "2017-10-22_10월 생일자 축하": {
+      "date": "2017-10-22",
+      "eventName": "10월 생일자 축하",
+      "photoCount": 8,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:50:22.635Z"
+    },
+    "2017-10-22_여전도회 헌신예배": {
+      "date": "2017-10-22",
+      "eventName": "여전도회 헌신예배",
+      "photoCount": 8,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:50:43.039Z"
+    },
+    "2017-10-29_종교개혁 기념주일": {
+      "date": "2017-10-29",
+      "eventName": "종교개혁 기념주일",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:50:59.511Z"
+    },
+    "2017-11-05_교회설립 기념 성찬식": {
+      "date": "2017-11-05",
+      "eventName": "교회설립 기념 성찬식",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:51:17.939Z"
+    },
+    "2017-11-19_추수감사 주일예배": {
+      "date": "2017-11-19",
+      "eventName": "추수감사 주일예배",
+      "photoCount": 4,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:51:35.892Z"
+    },
+    "2017-11-26_11월 생일자 축하": {
+      "date": "2017-11-26",
+      "eventName": "11월 생일자 축하",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:51:54.497Z"
+    },
+    "2017-12-18_청년회 헌신예배": {
+      "date": "2017-12-18",
+      "eventName": "청년회 헌신예배",
+      "photoCount": 13,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:52:17.312Z"
+    },
+    "2017-12-25_성탄절 축하예배": {
+      "date": "2017-12-25",
+      "eventName": "성탄절 축하예배",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:52:35.626Z"
+    },
+    "2017-12-31_12월 생일자 축하 및 연말시상식": {
+      "date": "2017-12-31",
+      "eventName": "12월 생일자 축하 및 연말시상식",
+      "photoCount": 22,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:53:02.464Z"
+    },
+    "2017-12-31_2017년 송구영신예배": {
+      "date": "2017-12-31",
+      "eventName": "2017년 송구영신예배",
+      "photoCount": 22,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:53:29.239Z"
+    },
+    "2018-01-07_신년감사예배": {
+      "date": "2018-01-07",
+      "eventName": "신년감사예배",
+      "photoCount": 9,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:53:49.490Z"
+    },
+    "2018-01-21_제직회 헌신예배": {
+      "date": "2018-01-21",
+      "eventName": "제직회 헌신예배",
+      "photoCount": 9,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:54:09.871Z"
+    },
+    "2018-01-28_1월 생일자 축하": {
+      "date": "2018-01-28",
+      "eventName": "1월 생일자 축하",
+      "photoCount": 6,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:54:28.998Z"
+    },
+    "2018-02-04_성례식(세례)": {
+      "date": "2018-02-04",
+      "eventName": "성례식(세례)",
+      "photoCount": 4,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:54:47.072Z"
+    },
+    "2018-02-18_남전도회 헌신예배": {
+      "date": "2018-02-18",
+      "eventName": "남전도회 헌신예배",
+      "photoCount": 3,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:55:04.860Z"
+    },
+    "2018-02-25_2월 생일자 축하": {
+      "date": "2018-02-25",
+      "eventName": "2월 생일자 축하",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:55:21.655Z"
+    },
+    "2018-03-18_여전도회 헌신예배": {
+      "date": "2018-03-18",
+      "eventName": "여전도회 헌신예배",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:55:38.638Z"
+    },
+    "2018-04-01_부활절 감사예배": {
+      "date": "2018-04-01",
+      "eventName": "부활절 감사예배",
+      "photoCount": 10,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:55:59.840Z"
+    },
+    "2018-04-01_재정보고(제직회)": {
+      "date": "2018-04-01",
+      "eventName": "재정보고(제직회)",
+      "photoCount": 10,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:56:20.970Z"
+    },
+    "2018-04-29_4월 생일자 축하": {
+      "date": "2018-04-29",
+      "eventName": "4월 생일자 축하",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:56:38.280Z"
+    },
+    "2018-05-20_중직자 헌신예배": {
+      "date": "2018-05-20",
+      "eventName": "중직자 헌신예배",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:56:56.740Z"
+    },
+    "2018-05-27_5월 생일자 축하": {
+      "date": "2018-05-27",
+      "eventName": "5월 생일자 축하",
+      "photoCount": 12,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:57:18.631Z"
+    },
+    "2018-05-27_성령강림절 기념 성찬식": {
+      "date": "2018-05-27",
+      "eventName": "성령강림절 기념 성찬식",
+      "photoCount": 12,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:57:40.567Z"
+    },
+    "2018-07-01_재정보고(제직회)": {
+      "date": "2018-07-01",
+      "eventName": "재정보고(제직회)",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:57:57.680Z"
+    },
+    "2018-07-22_제직회 헌신예배": {
+      "date": "2018-07-22",
+      "eventName": "제직회 헌신예배",
+      "photoCount": 7,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:58:17.465Z"
+    },
+    "2018-08-19_전교인 야유회": {
+      "date": "2018-08-19",
+      "eventName": "전교인 야유회",
+      "photoCount": 29,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:58:48.045Z"
+    },
+    "2018-08-26_8월 생일자 축하": {
+      "date": "2018-08-26",
+      "eventName": "8월 생일자 축하",
+      "photoCount": 8,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:59:08.286Z"
+    },
+    "2018-09-30_9월 생일자 축하": {
+      "date": "2018-09-30",
+      "eventName": "9월 생일자 축하",
+      "photoCount": 17,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:59:32.854Z"
+    },
+    "2018-10-14_주일낮예배": {
+      "date": "2018-10-14",
+      "eventName": "주일낮예배",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T00:59:49.293Z"
+    },
+    "2018-10-28_여전도회 헌신예배": {
+      "date": "2018-10-28",
+      "eventName": "여전도회 헌신예배",
+      "photoCount": 6,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:00:08.472Z"
+    },
+    "2018-11-11_교회설립 기념 성찬식": {
+      "date": "2018-11-11",
+      "eventName": "교회설립 기념 성찬식",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:00:26.078Z"
+    },
+    "2018-11-18_추수감사 주일예배": {
+      "date": "2018-11-18",
+      "eventName": "추수감사 주일예배",
+      "photoCount": 3,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:00:43.862Z"
+    },
+    "2018-11-25_중직자 헌신예배": {
+      "date": "2018-11-25",
+      "eventName": "중직자 헌신예배",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:01:00.735Z"
+    },
+    "2018-12-30_12월 생일자 축하 및 연말시상식": {
+      "date": "2018-12-30",
+      "eventName": "12월 생일자 축하 및 연말시상식",
+      "photoCount": 9,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:01:26.191Z",
+      "seq": "4849896",
+      "syncedAt": "2026-11-01T05:49:18.767Z"
+    },
+    "2018-12-31_2018년 송구영신예배": {
+      "date": "2018-12-31",
+      "eventName": "2018년 송구영신예배",
+      "photoCount": 35,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:01:59.441Z"
+    },
+    "2019-01-06_신년감사예배": {
+      "date": "2019-01-06",
+      "eventName": "신년감사예배",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:02:18.145Z"
+    },
+    "2019-01-20_제직회 헌신예배": {
+      "date": "2019-01-20",
+      "eventName": "제직회 헌신예배",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:02:35.267Z"
+    },
+    "2019-02-17_남전도회 헌신예배": {
+      "date": "2019-02-17",
+      "eventName": "남전도회 헌신예배",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:02:52.335Z"
+    },
+    "2019-02-24_2월 생일자 축하": {
+      "date": "2019-02-24",
+      "eventName": "2월 생일자 축하",
+      "photoCount": 3,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:03:10.059Z"
+    },
+    "2019-03-31_3월 생일자 축하": {
+      "date": "2019-03-31",
+      "eventName": "3월 생일자 축하",
+      "photoCount": 13,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:03:32.441Z"
+    },
+    "2019-03-31_여전도회 헌신예배": {
+      "date": "2019-03-31",
+      "eventName": "여전도회 헌신예배",
+      "photoCount": 13,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:03:55.073Z"
+    },
+    "2019-04-21_부활절 감사예배": {
+      "date": "2019-04-21",
+      "eventName": "부활절 감사예배",
+      "photoCount": 13,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:04:18.151Z"
+    },
+    "2019-04-28_4월 생일자 축하": {
+      "date": "2019-04-28",
+      "eventName": "4월 생일자 축하",
+      "photoCount": 11,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:04:39.806Z"
+    },
+    "2019-05-26_5월 생일자 축하": {
+      "date": "2019-05-26",
+      "eventName": "5월 생일자 축하",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:04:57.411Z"
+    },
+    "2019-06-23_중직자 헌신예배": {
+      "date": "2019-06-23",
+      "eventName": "중직자 헌신예배",
+      "photoCount": 8,
+      "skippedFiles": [
+        {
+          "file": "00647.MTS",
+          "reason": "not_image_ext"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:05:17.394Z"
+    },
+    "2019-06-30_6월 생일자 축하": {
+      "date": "2019-06-30",
+      "eventName": "6월 생일자 축하",
+      "photoCount": 3,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:05:35.024Z"
+    },
+    "2019-07-28_7월 생일자 축하": {
+      "date": "2019-07-28",
+      "eventName": "7월 생일자 축하",
+      "photoCount": 26,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:06:03.954Z"
+    },
+    "2019-07-28_청년회 헌신예배": {
+      "date": "2019-07-28",
+      "eventName": "청년회 헌신예배",
+      "photoCount": 26,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:06:32.904Z"
+    },
+    "2019-08-18_전교인 야유회": {
+      "date": "2019-08-18",
+      "eventName": "전교인 야유회",
+      "photoCount": 25,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:07:01.464Z"
+    },
+    "2019-08-18_제직회 헌신예배": {
+      "date": "2019-08-18",
+      "eventName": "제직회 헌신예배",
+      "photoCount": 25,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:07:30.058Z"
+    },
+    "2019-09-29_9월 생일자 축하": {
+      "date": "2019-09-29",
+      "eventName": "9월 생일자 축하",
+      "photoCount": 3,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:07:47.499Z"
+    },
+    "2019-10-27_여전도회 헌신예배": {
+      "date": "2019-10-27",
+      "eventName": "여전도회 헌신예배",
+      "photoCount": 6,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:08:07.082Z"
+    },
+    "2019-11-17_추수감사 주일예배": {
+      "date": "2019-11-17",
+      "eventName": "추수감사 주일예배",
+      "photoCount": 34,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:08:40.528Z"
+    },
+    "2019-11-24_아이들과 함께": {
+      "date": "2019-11-24",
+      "eventName": "아이들과 함께",
+      "photoCount": 12,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:09:03.182Z"
+    },
+    "2019-12-31_2019년 송구영신예배": {
+      "date": "2019-12-31",
+      "eventName": "2019년 송구영신예배",
+      "photoCount": 72,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:09:55.122Z"
+    },
+    "2020-01-05_신년감사예배": {
+      "date": "2020-01-05",
+      "eventName": "신년감사예배",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:10:11.622Z"
+    },
+    "2020-01-19_제직회 헌신예배": {
+      "date": "2020-01-19",
+      "eventName": "제직회 헌신예배",
+      "photoCount": 11,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:10:33.599Z"
+    },
+    "2020-02-23_2월 생일자 축하": {
+      "date": "2020-02-23",
+      "eventName": "2월 생일자 축하",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:10:57.916Z",
+      "seq": "7799008",
+      "syncedAt": "2026-11-01T05:49:18.826Z"
+    },
+    "2020-04-11_부활절 감사예배": {
+      "date": "2020-04-11",
+      "eventName": "부활절 감사예배",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:11:14.555Z"
+    },
+    "2020-05-31_5월 생일자 축하": {
+      "date": "2020-05-31",
+      "eventName": "5월 생일자 축하",
+      "photoCount": 31,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:11:46.279Z"
+    },
+    "2020-05-31_성령강림절 기념 성찬식": {
+      "date": "2020-05-31",
+      "eventName": "성령강림절 기념 성찬식",
+      "photoCount": 31,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:12:18.097Z"
+    },
+    "2020-05-31_여전도회 헌신예배": {
+      "date": "2020-05-31",
+      "eventName": "여전도회 헌신예배",
+      "photoCount": 31,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:12:49.761Z"
+    },
+    "2020-06-14_청년회 헌신예배": {
+      "date": "2020-06-14",
+      "eventName": "청년회 헌신예배",
+      "photoCount": 26,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:13:19.124Z"
+    },
+    "2020-07-19_코로나로 인한 온라인 예배": {
+      "date": "2020-07-19",
+      "eventName": "코로나로 인한 온라인 예배",
+      "photoCount": 4,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:13:37.375Z"
+    },
+    "2020-11-15_추수감사 주일예배": {
+      "date": "2020-11-15",
+      "eventName": "추수감사 주일예배",
+      "photoCount": 1,
+      "skippedFiles": [
+        {
+          "file": "IMG_0681.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:13:54.022Z"
+    },
+    "2020-12-25_성탄절 축하예배": {
+      "date": "2020-12-25",
+      "eventName": "성탄절 축하예배",
+      "photoCount": 4,
+      "skippedFiles": [
+        {
+          "file": "IMG_1098.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_1099.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_1100.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:14:12.210Z"
+    },
+    "2021-01-03_신년감사예배": {
+      "date": "2021-01-03",
+      "eventName": "신년감사예배",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:14:28.806Z"
+    },
+    "2021-03-07_제직회(재정보고)": {
+      "date": "2021-03-07",
+      "eventName": "제직회(재정보고)",
+      "photoCount": 5,
+      "skippedFiles": [
+        {
+          "file": "IMG_1750.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_1751.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_1753.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_1754.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_1755.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:14:47.398Z"
+    },
+    "2021-05-09_공동의회": {
+      "date": "2021-05-09",
+      "eventName": "공동의회",
+      "photoCount": 23,
+      "skippedFiles": [
+        {
+          "file": "IMG_2551.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2552.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2553.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2554.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2555.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2556.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2557.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2558.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:15:15.040Z"
+    },
+    "2021-05-09_어버이주일": {
+      "date": "2021-05-09",
+      "eventName": "어버이주일",
+      "photoCount": 23,
+      "skippedFiles": [
+        {
+          "file": "IMG_2551.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2552.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2553.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2554.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2555.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2556.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2557.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2558.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:15:42.306Z"
+    },
+    "2021-11-29_광주시찰 교역자회": {
+      "date": "2021-11-29",
+      "eventName": "광주시찰 교역자회",
+      "photoCount": 7,
+      "skippedFiles": [
+        {
+          "file": "IMG_6729.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6730.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6731.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6732.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6733.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:16:10.520Z",
+      "seq": "7340239",
+      "syncedAt": "2026-11-01T05:49:18.856Z"
+    },
+    "2021-12-11_설립 20주년 축하 임직식": {
+      "date": "2021-12-11",
+      "eventName": "설립 20주년 축하 임직식",
+      "photoCount": 51,
+      "skippedFiles": [
+        {
+          "file": "IMG_6905.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6906.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6907.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6908.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6916.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6917.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6918.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6919.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6924.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6925.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6926.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6927.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6928.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6929.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6930.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6931.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6932.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6933.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6934.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6935.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6936.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6937.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6938.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6939.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6940.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6941.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6942.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6943.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:16:53.642Z"
+    },
+    "2021-12-26_12월 생일자 축하 및 연말시상식": {
+      "date": "2021-12-26",
+      "eventName": "12월 생일자 축하 및 연말시상식",
+      "photoCount": 14,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:17:17.375Z"
+    },
+    "2022-01-02_제직회(재정보고)": {
+      "date": "2022-01-02",
+      "eventName": "제직회(재정보고)",
+      "photoCount": 4,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:17:35.904Z"
+    },
+    "2022-06-05_성령강림절 기념 성찬식": {
+      "date": "2022-06-05",
+      "eventName": "성령강림절 기념 성찬식",
+      "photoCount": 13,
+      "skippedFiles": [
+        {
+          "file": "IMG_8740.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_8741.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_8742.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_8743.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_8744.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_8745.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_8746.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_8747.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_8748.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_8749.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_8750.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_8751.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_8752.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:17:59.194Z"
+    },
+    "2022-07-03_제직회(재정보고)": {
+      "date": "2022-07-03",
+      "eventName": "제직회(재정보고)",
+      "photoCount": 6,
+      "skippedFiles": [
+        {
+          "file": "IMG_9137.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_9138.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_9139.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:18:18.503Z"
+    },
+    "2022-08-28_8월 생일자 축하": {
+      "date": "2022-08-28",
+      "eventName": "8월 생일자 축하",
+      "photoCount": 6,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:18:38.316Z"
+    },
+    "2022-09-25_아이들과 함께": {
+      "date": "2022-09-25",
+      "eventName": "아이들과 함께",
+      "photoCount": 7,
+      "skippedFiles": [
+        {
+          "file": "IMG_0100.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_0319.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:18:58.461Z",
+      "seq": "393402",
+      "syncedAt": "2026-11-01T05:49:18.871Z"
+    },
+    "2022-12-11_중직자회": {
+      "date": "2022-12-11",
+      "eventName": "중직자회",
+      "photoCount": 4,
+      "skippedFiles": [
+        {
+          "file": "IMG_1630.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_1631.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:19:16.797Z"
+    },
+    "2022-12-25_성탄절 축하예배 및 연말시상식": {
+      "date": "2022-12-25",
+      "eventName": "성탄절 축하예배 및 연말시상식",
+      "photoCount": 7,
+      "skippedFiles": [
+        {
+          "file": "IMG_1862.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_1863.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:19:36.558Z"
+    },
+    "2023-01-01_신년감사예배": {
+      "date": "2023-01-01",
+      "eventName": "신년감사예배",
+      "photoCount": 13,
+      "skippedFiles": [
+        {
+          "file": "IMG_2238.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2239.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2240.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2241.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2242.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2243.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2244.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2245.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2246.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2247.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:19:59.503Z"
+    },
+    "2023-01-29_1월 생일자 축하": {
+      "date": "2023-01-29",
+      "eventName": "1월 생일자 축하",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:20:16.493Z"
+    },
+    "2023-02-05_주일 점심식사 교제": {
+      "date": "2023-02-05",
+      "eventName": "주일 점심식사 교제",
+      "photoCount": 1,
+      "skippedFiles": [
+        {
+          "file": "IMG_2761.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:20:33.476Z"
+    },
+    "2023-02-19_제직회 헌신예배": {
+      "date": "2023-02-19",
+      "eventName": "제직회 헌신예배",
+      "photoCount": 2,
+      "skippedFiles": [
+        {
+          "file": "IMG_2761.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2927.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:20:50.726Z"
+    },
+    "2023-02-26_아이들과 함께": {
+      "date": "2023-02-26",
+      "eventName": "아이들과 함께",
+      "photoCount": 6,
+      "skippedFiles": [
+        {
+          "file": "IMG_2966.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2967.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2968.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2969.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2970.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_2971.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:21:10.969Z",
+      "seq": "5243129",
+      "syncedAt": "2026-11-01T05:49:18.881Z"
+    },
+    "2023-03-26_찬양팀 인도": {
+      "date": "2023-03-26",
+      "eventName": "찬양팀 인도",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:21:31.297Z",
+      "seq": "1769639",
+      "syncedAt": "2026-11-01T05:49:18.882Z"
+    },
+    "2023-04-02_성찬식(입교)": {
+      "date": "2023-04-02",
+      "eventName": "성찬식(입교)",
+      "photoCount": 34,
+      "skippedFiles": [
+        {
+          "file": "IMG_3263.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3264.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3265.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3266.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3268.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3269.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3270.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3271.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3272.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3275.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3276.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3277.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3278.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3279.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3280.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3281.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3282.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3283.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3284.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3285.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3286.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3287.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3288.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3289.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3290.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3291.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3292.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3293.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3294.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3295.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3296.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:22:05.375Z"
+    },
+    "2023-04-09_부활절 감사예배": {
+      "date": "2023-04-09",
+      "eventName": "부활절 감사예배",
+      "photoCount": 4,
+      "skippedFiles": [
+        {
+          "file": "IMG_3322.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3323.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3324.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3325.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:22:23.714Z"
+    },
+    "2023-04-16_송강호 선교사 보고": {
+      "date": "2023-04-16",
+      "eventName": "송강호 선교사 보고",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:22:40.376Z"
+    },
+    "2023-04-23_여전도회 헌신예배": {
+      "date": "2023-04-23",
+      "eventName": "여전도회 헌신예배",
+      "photoCount": 8,
+      "skippedFiles": [
+        {
+          "file": "IMG_3407.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3408.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3411.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3412.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3413.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3414.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:23:00.590Z"
+    },
+    "2023-05-14_어버이주일": {
+      "date": "2023-05-14",
+      "eventName": "어버이주일",
+      "photoCount": 9,
+      "skippedFiles": [
+        {
+          "file": "IMG_3530.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3531.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3532.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3533.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3534.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3535.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3536.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3537.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:23:21.388Z"
+    },
+    "2023-05-14_청년회 헌신예배": {
+      "date": "2023-05-14",
+      "eventName": "청년회 헌신예배",
+      "photoCount": 9,
+      "skippedFiles": [
+        {
+          "file": "IMG_3530.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3531.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3532.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3533.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3534.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3535.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3536.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3537.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:23:42.226Z"
+    },
+    "2023-05-28_부활절 기념 성찬식": {
+      "date": "2023-05-28",
+      "eventName": "부활절 기념 성찬식",
+      "photoCount": 3,
+      "skippedFiles": [
+        {
+          "file": "IMG_3656.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3658.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:24:00.016Z"
+    },
+    "2023-06-09_청년회 야유회": {
+      "date": "2023-06-09",
+      "eventName": "청년회 야유회",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:24:17.299Z"
+    },
+    "2023-06-18_중직자 헌신예배": {
+      "date": "2023-06-18",
+      "eventName": "중직자 헌신예배",
+      "photoCount": 2,
+      "skippedFiles": [
+        {
+          "file": "IMG_4007.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:24:34.593Z"
+    },
+    "2023-07-02_제직회(재정보고)": {
+      "date": "2023-07-02",
+      "eventName": "제직회(재정보고)",
+      "photoCount": 6,
+      "skippedFiles": [
+        {
+          "file": "IMG_4254.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_4255.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_4256.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_4257.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:24:53.938Z"
+    },
+    "2023-07-16_제직회 헌신예배": {
+      "date": "2023-07-16",
+      "eventName": "제직회 헌신예배",
+      "photoCount": 1,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:25:10.659Z"
+    },
+    "2023-09-10_예배당 바닥 교체공사": {
+      "date": "2023-09-10",
+      "eventName": "예배당 바닥 교체공사",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:25:29.429Z"
+    },
+    "2023-09-17_여전도회 헌신예배": {
+      "date": "2023-09-17",
+      "eventName": "여전도회 헌신예배",
+      "photoCount": 6,
+      "skippedFiles": [
+        {
+          "file": "IMG_6727.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6728.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6729.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6731.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6732.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6735.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:25:48.608Z"
+    },
+    "2023-09-25_광주시찰 교역자회": {
+      "date": "2023-09-25",
+      "eventName": "광주시찰 교역자회",
+      "photoCount": 5,
+      "skippedFiles": [
+        {
+          "file": "IMG_7236.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_7237.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:26:07.332Z"
+    },
+    "2023-10-08_제직회(재정보고)": {
+      "date": "2023-10-08",
+      "eventName": "제직회(재정보고)",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:26:24.626Z"
+    },
+    "2023-10-15_청년회 헌신예배": {
+      "date": "2023-10-15",
+      "eventName": "청년회 헌신예배",
+      "photoCount": 10,
+      "skippedFiles": [
+        {
+          "file": "IMG_7818.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_7819.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_7820.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_7821.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_7822.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_7823.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_7824.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_7825.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_7826.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_7827.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:26:45.963Z"
+    },
+    "2023-10-29_10월 생일자 축하": {
+      "date": "2023-10-29",
+      "eventName": "10월 생일자 축하",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:27:02.995Z"
+    },
+    "2023-11-12_교회설립 기념 성찬식": {
+      "date": "2023-11-12",
+      "eventName": "교회설립 기념 성찬식",
+      "photoCount": 2,
+      "skippedFiles": [
+        {
+          "file": "IMG_8576.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-07-13T01:27:20.029Z"
+    },
+    "2024-05-12_어버이주일": {
+      "date": "2024-05-12",
+      "eventName": "어버이주일",
+      "photoCount": 3,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:27:37.778Z"
+    },
+    "2024-05-19_성령강림절 기념 성찬식": {
+      "date": "2024-05-19",
+      "eventName": "성령강림절 기념 성찬식",
+      "photoCount": 11,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:27:59.987Z"
+    },
+    "2024-05-19_중직자 헌신예배": {
+      "date": "2024-05-19",
+      "eventName": "중직자 헌신예배",
+      "photoCount": 11,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-13T01:28:22.342Z"
+    },
+    "2013-11-03_교회설립 기념 성례식": {
+      "date": "2013-11-03",
+      "eventName": "교회설립 기념 성례식",
+      "photoCount": 15,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:40:27.496Z"
+    },
+    "2013-12-15_장학구제를 위한 헌신예배": {
+      "date": "2013-12-15",
+      "eventName": "장학구제를 위한 헌신예배",
+      "photoCount": 4,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:40:46.995Z"
+    },
+    "2013-12-29_연말시상식, 12월 생일자 축하": {
+      "date": "2013-12-29",
+      "eventName": "연말시상식, 12월 생일자 축하",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:41:05.562Z"
+    },
+    "2014-12-25_성탄절 감사예배": {
+      "date": "2014-12-25",
+      "eventName": "성탄절 감사예배",
+      "photoCount": 13,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:41:29.371Z"
+    },
+    "2014-12-28_선교구제를 위한 헌신예배": {
+      "date": "2014-12-28",
+      "eventName": "선교구제를 위한 헌신예배",
+      "photoCount": 6,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:41:49.285Z"
+    },
+    "2014-12-28_연말시상식 및 12월 생일자 축하": {
+      "date": "2014-12-28",
+      "eventName": "연말시상식 및 12월 생일자 축하",
+      "photoCount": 13,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:42:12.381Z"
+    },
+    "2014-12-28_영유아 기도": {
+      "date": "2014-12-28",
+      "eventName": "영유아 기도",
+      "photoCount": 14,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:42:36.505Z"
+    },
+    "2014-12-28_주일낮예배": {
+      "date": "2014-12-28",
+      "eventName": "주일낮예배",
+      "photoCount": 3,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:42:55.312Z"
+    },
+    "2015-05-10_어버이주일": {
+      "date": "2015-05-10",
+      "eventName": "어버이주일",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:43:15.059Z"
+    },
+    "2015-06-28_6월 생일자 축하": {
+      "date": "2015-06-28",
+      "eventName": "6월 생일자 축하",
+      "photoCount": 6,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:43:35.281Z"
+    },
+    "2015-09-20_9월 생일자 축하": {
+      "date": "2015-09-20",
+      "eventName": "9월 생일자 축하",
+      "photoCount": 4,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:43:54.416Z"
+    },
+    "2015-09-20_여전도회 헌신예배": {
+      "date": "2015-09-20",
+      "eventName": "여전도회 헌신예배",
+      "photoCount": 16,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:44:19.510Z"
+    },
+    "2016-02-21_남전도회 헌신예배": {
+      "date": "2016-02-21",
+      "eventName": "남전도회 헌신예배",
+      "photoCount": 13,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:44:43.001Z"
+    },
+    "2016-03-05_청년회 교육": {
+      "date": "2016-03-05",
+      "eventName": "청년회 교육",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:45:00.803Z"
+    },
+    "2016-05-01_어린이주일 및 유아세례식": {
+      "date": "2016-05-01",
+      "eventName": "어린이주일 및 유아세례식",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:45:20.613Z"
+    },
+    "2016-05-07_문화공간 공사": {
+      "date": "2016-05-07",
+      "eventName": "문화공간 공사",
+      "photoCount": 4,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:45:39.127Z"
+    },
+    "2016-05-14_청년회 교육": {
+      "date": "2016-05-14",
+      "eventName": "청년회 교육",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:45:57.212Z"
+    },
+    "2016-05-22_성령강림절(성찬식)": {
+      "date": "2016-05-22",
+      "eventName": "성령강림절(성찬식)",
+      "photoCount": 13,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:46:20.517Z"
+    },
+    "2016-05-22_전교우 찬양대회": {
+      "date": "2016-05-22",
+      "eventName": "전교우 찬양대회",
+      "photoCount": 38,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:46:55.498Z"
+    },
+    "2016-05-22_청년회 헌신예배": {
+      "date": "2016-05-22",
+      "eventName": "청년회 헌신예배",
+      "photoCount": 6,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:47:15.332Z"
+    },
+    "2016-08-11_청년회 수련회 참가": {
+      "date": "2016-08-11",
+      "eventName": "청년회 수련회 참가",
+      "photoCount": 32,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:47:47.482Z"
+    },
+    "2016-12-04_영유아 기도": {
+      "date": "2016-12-04",
+      "eventName": "영유아 기도",
+      "photoCount": 9,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:48:08.816Z"
+    },
+    "2016-12-17_여전도회 교회 김장": {
+      "date": "2016-12-17",
+      "eventName": "여전도회 교회 김장",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-07-19T05:48:26.368Z"
+    },
+    "2026-05-10_5월 가정의 달 예배": {
+      "date": "2026-05-10",
+      "eventName": "5월 가정의 달 예배",
+      "photoCount": 3,
+      "skippedFiles": [],
+      "uploadedAt": "2026-09-20T05:24:28.658Z"
+    },
+    "2026-06-28_6월 생일자 축하": {
+      "date": "2026-06-28",
+      "eventName": "6월 생일자 축하",
+      "photoCount": 8,
+      "skippedFiles": [],
+      "uploadedAt": "2026-09-20T05:24:52.675Z"
+    },
+    "2026-07-05_24분기 재정보고 (제직회)": {
+      "date": "2026-07-05",
+      "eventName": "24분기 재정보고 (제직회)",
+      "photoCount": 4,
+      "skippedFiles": [],
+      "uploadedAt": "2026-09-20T05:25:10.096Z"
+    },
+    "2026-07-19_제직회 헌신예배": {
+      "date": "2026-07-19",
+      "eventName": "제직회 헌신예배",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-09-20T05:25:28.230Z"
+    },
+    "2026-07-26_7월 생일자 축하": {
+      "date": "2026-07-26",
+      "eventName": "7월 생일자 축하",
+      "photoCount": 9,
+      "skippedFiles": [],
+      "uploadedAt": "2026-09-20T05:25:50.576Z"
+    },
+    "2026-08-30_8월 생일자 축하": {
+      "date": "2026-08-30",
+      "eventName": "8월 생일자 축하",
+      "photoCount": 3,
+      "skippedFiles": [],
+      "uploadedAt": "2026-09-20T05:26:05.401Z"
+    },
+    "2026-09-20_남전도회 헌신예배": {
+      "date": "2026-09-20",
+      "eventName": "남전도회 헌신예배",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-09-20T05:26:21.723Z"
+    },
+    "2017-05-03_전교인 야유회": {
+      "date": "2017-05-03",
+      "eventName": "전교인 야유회",
+      "photoCount": 19,
+      "skippedFiles": [],
+      "uploadedAt": "2026-11-01T05:29:30.486Z"
+    },
+    "2017-08-13_중직자 헌신예배": {
+      "date": "2017-08-13",
+      "eventName": "중직자 헌신예배",
+      "photoCount": 8,
+      "skippedFiles": [],
+      "uploadedAt": "2026-11-01T05:30:38.325Z"
+    },
+    "2018-09-16_남전도회 헌신예배": {
+      "date": "2018-09-16",
+      "eventName": "남전도회 헌신예배",
+      "photoCount": 7,
+      "skippedFiles": [],
+      "uploadedAt": "2026-11-01T05:30:58.227Z"
+    },
+    "2018-12-25_성탄절 축하예배": {
+      "date": "2018-12-25",
+      "eventName": "성탄절 축하예배",
+      "photoCount": 10,
+      "skippedFiles": [],
+      "uploadedAt": "2026-11-01T05:31:17.913Z"
+    },
+    "2019-12-25_성탄절 축하예배": {
+      "date": "2019-12-25",
+      "eventName": "성탄절 축하예배",
+      "photoCount": 2,
+      "skippedFiles": [],
+      "uploadedAt": "2026-11-01T05:31:32.943Z"
+    },
+    "2019-12-29_12월 생일자 축하 및 연말시상식": {
+      "date": "2019-12-29",
+      "eventName": "12월 생일자 축하 및 연말시상식",
+      "photoCount": 6,
+      "skippedFiles": [],
+      "uploadedAt": "2026-11-01T05:31:50.368Z"
+    },
+    "2020-02-16_남전도회 헌신예배": {
+      "date": "2020-02-16",
+      "eventName": "남전도회 헌신예배",
+      "photoCount": 10,
+      "skippedFiles": [],
+      "uploadedAt": "2026-11-01T05:34:18.684Z"
+    },
+    "2021-11-14_교회설립 기념 성찬식": {
+      "date": "2021-11-14",
+      "eventName": "교회설립 기념 성찬식",
+      "photoCount": 11,
+      "skippedFiles": [
+        {
+          "file": "IMG_6573.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6574.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6575.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6576.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6577.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6578.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6579.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6580.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6581.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6582.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6583.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_6584.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-11-01T05:34:39.936Z"
+    },
+    "2021-11-28_11월 생일자 축하": {
+      "date": "2021-11-28",
+      "eventName": "11월 생일자 축하",
+      "photoCount": 5,
+      "skippedFiles": [],
+      "uploadedAt": "2026-11-01T05:34:57.540Z"
+    },
+    "2022-10-02_제직회(재정보고)": {
+      "date": "2022-10-02",
+      "eventName": "제직회(재정보고)",
+      "photoCount": 4,
+      "skippedFiles": [
+        {
+          "file": "IMG_0188.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_0189.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_0190.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_0191.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-11-01T05:35:14.045Z"
+    },
+    "2023-03-19_남전도회 헌신예배": {
+      "date": "2023-03-19",
+      "eventName": "남전도회 헌신예배",
+      "photoCount": 4,
+      "skippedFiles": [
+        {
+          "file": "IMG_3051.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3052.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3053.MOV",
+          "reason": "video"
+        },
+        {
+          "file": "IMG_3054.MOV",
+          "reason": "video"
+        }
+      ],
+      "uploadedAt": "2026-11-01T05:35:31.132Z"
+    },
+    "2019-12-29_청년회 헌신예배": {
+      "date": "2019-12-29",
+      "eventName": "청년회 헌신예배",
+      "uploadedAt": "2026-11-01T05:49:18.812Z",
+      "photoCount": 11,
+      "skippedFiles": [],
+      "seq": "3080519",
+      "syncedAt": "2026-11-01T05:49:18.812Z"
+    }
+  },
+  "skipped": {},
+  "errors": {}
+}
