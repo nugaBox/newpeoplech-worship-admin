@@ -66,11 +66,11 @@ def _run_obs_week(slot: str | None, sunday: date | None, strict: bool) -> Progra
         return ProgramStatus(key="obs_exe", label="OBS", status="failed", message=f"OBS 실행 실패: {exc}")
 
 
-def _run_all() -> BroadcastResult:
+def _run_all(slot: str | None = None) -> BroadcastResult:
     programs: list[ProgramStatus] = []
     for key, label, fallback in BROADCAST_PROGRAMS:
         if key == "obs_exe":
-            week = _run_obs_week(None, None, strict=False)
+            week = _run_obs_week(slot, None, strict=False)
             if week is not None:
                 programs.append(week)
                 continue
@@ -92,8 +92,11 @@ def _run_all() -> BroadcastResult:
 
 
 @router.post("/broadcast", response_model=BroadcastResult)
-async def run_broadcast() -> BroadcastResult:
-    return await run_in_threadpool(_run_all)
+async def run_broadcast(slot: str | None = None) -> BroadcastResult:
+    """OBS(이번 주일 장면 모음)+Snaz 켜기. slot=am(주일낮예배 자막)|pm(주일찬양예배 자막), 없으면 시각으로."""
+    if slot is not None and slot not in OS.SLOTS:
+        raise HTTPException(status_code=422, detail=f"slot은 am(낮예배)·pm(찬양예배) 중 하나여야 합니다: {slot}")
+    return await run_in_threadpool(_run_all, slot)
 
 
 @router.post("/obs", response_model=ProgramStatus)

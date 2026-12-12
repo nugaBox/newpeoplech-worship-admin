@@ -21,3 +21,4 @@ olefile>=0.47
 
 # 작업표시줄 트레이 아이콘(bin/tray.py)
 pystray>=0.19; sys_platform == "win32"
+yt-dlp>=2026.10.21  # 대시보드 음악 플레이어 — 유튜브 주소의 소리만 받기

@@ -242,9 +242,9 @@ function setupQuickStart() {
     onScriptureChapterChange();
   });
 
-  document.getElementById("quick-broadcast-run")?.addEventListener("click", () => {
-    runBroadcast();
-  });
+  document.querySelectorAll(".quick-broadcast-btn[data-broadcast-slot]").forEach((btn) => btn.addEventListener("click", () => {
+    runBroadcast(btn.dataset.broadcastSlot);
+  }));
 
   document.getElementById("quick-dashboard-window")?.addEventListener("click", () => {
     openDashboardWindow();
@@ -254,16 +254,16 @@ function setupQuickStart() {
   renderRecent("responsive");
 }
 
-async function runBroadcast() {
-  const btn = document.getElementById("quick-broadcast-run");
-  if (btn) btn.disabled = true;
+async function runBroadcast(slot) {
+  const btns = document.querySelectorAll(".quick-broadcast-btn[data-broadcast-slot]");
+  btns.forEach((b) => { b.disabled = true; });
   try {
-    const result = await QS.runBroadcast();
+    const result = await QS.runBroadcast(slot);
     if (result.programs.length) {
       QS.renderBroadcastStatus(document.getElementById("quick-broadcast-status"), result.programs);
     }
   } finally {
-    if (btn) btn.disabled = false;
+    btns.forEach((b) => { b.disabled = false; });
   }
 }
 

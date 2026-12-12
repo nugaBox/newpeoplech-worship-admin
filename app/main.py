@@ -15,7 +15,7 @@ from app.auth_middleware import AuthMiddleware
 from app.auth_service import ensure_db, get_profile_image_url, is_password_configured
 from app.config import settings as app_settings
 from app.logging_setup import setup_logging
-from app.routers import automation, auth, broadcast, bulletin, favorites, outlines, photos, quick_start, scripture, sermon_automation, server, settings, system
+from app.routers import automation, auth, broadcast, bulletin, favorites, music, outlines, photos, quick_start, scripture, sermon_automation, server, settings, system
 from app.server_control import mark_server_started
 from app.bible_metadata import ensure_bible_metadata_ready, get_all_structure, sync_bible_metadata_from_csv
 from app.engines import sermon_index
@@ -73,6 +73,7 @@ app.include_router(scripture.router)
 app.include_router(outlines.router)
 app.include_router(system.router)
 app.include_router(photos.router)
+app.include_router(music.router)
 
 static_dir = ROOT_DIR / "static"
 templates_dir = ROOT_DIR / "templates"

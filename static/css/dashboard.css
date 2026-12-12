@@ -144,9 +144,17 @@ body.dash-body {
   min-height: 0;
 }
 
+.dash-broadcast-row {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
 .dash-side .btn-dark-pill.dash-broadcast {
   height: var(--dash-h);
-  width: 100%;
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
   font-size: 15px;
   gap: 8px;
   flex-shrink: 0;
@@ -505,3 +513,62 @@ body.dash-body {
     right: 8px;
   }
 }
+
+/* 아래: 예배 준비 음악 (팟플레이어 '예배준비' 목록 대신) */
+.dash-music {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 5px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+.dash-music-play {
+  width: 44px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: var(--surface);
+  cursor: pointer;
+}
+
+.dash-music .dash-icon-btn { flex-shrink: 0; }
+.dash-music .dash-icon-btn.is-on { color: var(--ink); background: var(--surface); border-color: var(--ink); }
+
+.dash-music-list {
+  flex: 1 1 180px;
+  min-width: 120px;
+  height: 36px;
+  font-size: 13px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.dash-music-time {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dash-music-seek { flex: 1 1 120px; min-width: 60px; }
+.dash-music-vol { width: 70px; flex-shrink: 0; }
+.dash-music-vol-icon { color: var(--muted); font-size: 12px; }
+
+.dash-music-yt {
+  display: flex;
+  gap: 4px;
+  flex: 0 1 200px;
+  min-width: 120px;
+}
+
+.dash-music-yt .form-control { height: 36px; font-size: 12px; min-width: 0; }
+.dash-music-yt.is-busy { opacity: .6; pointer-events: none; }

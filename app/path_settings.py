@@ -146,6 +146,14 @@ PATH_DEFINITIONS: dict[str, PathDefinition] = {
         "group": "broadcast",
         "hint": "홈 OBS+Snaz 켜기 · Snaz.exe 위치를 지정하세요",
     },
+    "music_dir": {
+        "label": "예배 준비 음악 폴더",
+        "kind": "dir",
+        "default": r"C:\Users\churchCom\Documents\churchCloud\교회 문서\06 방송\찬양 예배준비",
+        "env_key": "MUSIC_DIR",
+        "group": "broadcast",
+        "hint": "대시보드 음악 플레이어 · 이 폴더의 mp3 등(팟플레이어 '예배준비' 목록과 같은 폴더)",
+    },
     "photo_library_dir": {
         "label": "사진 라이브러리 폴더",
         "kind": "dir",

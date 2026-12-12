@@ -101,18 +101,18 @@
   });
 
   // ── OBS + Snaz ────────────────────────────────────────────────────
-  const broadcastBtn = document.getElementById("dash-broadcast-run");
-  broadcastBtn?.addEventListener("click", async () => {
-    broadcastBtn.disabled = true;
+  const broadcastBtns = document.querySelectorAll(".dash-broadcast[data-broadcast-slot]");
+  broadcastBtns.forEach((btn) => btn.addEventListener("click", async () => {
+    broadcastBtns.forEach((b) => { b.disabled = true; });
     try {
-      const result = await QS.runBroadcast();
+      const result = await QS.runBroadcast(btn.dataset.broadcastSlot);
       if (result.programs.length) {
         QS.renderBroadcastStatus(document.getElementById("dash-broadcast-status"), result.programs, { settingsHref: "/" });
       }
     } finally {
-      broadcastBtn.disabled = false;
+      broadcastBtns.forEach((b) => { b.disabled = false; });
     }
-  });
+  }));
 
   // ── 이번 주 순서 ──────────────────────────────────────────────────
   /** "2026년 6월 21일" / "2026-06-21" → Date (자정) */

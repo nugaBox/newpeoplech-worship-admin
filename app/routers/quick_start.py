@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 
 from app.engines.file_matcher import FileMatchError, find_hymn_slideshow_file, find_responsive_slideshow_file
 from app.engines.local_runner import open_path
+from app.engines.ppt_com import SHOW_EXTS, run_slideshow
 from app.engines.scripture import ScriptureError, build_slides, load_bible_index
 from app.engines.scripture_ppt import (
     build_output_path,
@@ -61,7 +62,7 @@ def _resolve_chosen_file(directory: Path, filename: str, allowed: list[str]) -> 
     return target
 
 
-def _run_slideshow(
+async def _run_slideshow(
   *,
     directory: Path,
     number: int,
@@ -87,10 +88,15 @@ def _run_slideshow(
         target = _resolve_chosen_file(directory, filename, candidates)
 
     try:
-        open_path(target)
+        if target.suffix.lower() in SHOW_EXTS:
+            # 쇼 파일은 PowerPoint에 직접 — 탐색기 방식(POWERPNT /s)은 다른 쇼가 돌고 있으면 무시될 때가 있다
+            await run_in_threadpool(run_slideshow, str(target))
+        else:
+            await run_in_threadpool(open_path, target)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=NOT_FOUND_MESSAGE) from exc
-    except OSError as exc:
+    except Exception as exc:  # noqa: BLE001 — COM/실행 오류를 사용자에게 그대로
+        logger.exception("슬라이드쇼 실행 실패: %s", target)
         raise HTTPException(status_code=500, detail=f"실행 실패: {exc}") from exc
 
     return ActionResult(
@@ -102,7 +108,7 @@ def _run_slideshow(
 
 @router.post("/hymn", response_model=ActionResult)
 async def run_hymn_slideshow(body: HymnRunRequest) -> ActionResult:
-    return _run_slideshow(
+    return await _run_slideshow(
         directory=get_resolved_path("hymn_slideshow_dir"),
         number=body.number,
         find_file=find_hymn_slideshow_file,
@@ -113,7 +119,7 @@ async def run_hymn_slideshow(body: HymnRunRequest) -> ActionResult:
 
 @router.post("/responsive", response_model=ActionResult)
 async def run_responsive_slideshow(body: NumberRunRequest) -> ActionResult:
-    return _run_slideshow(
+    return await _run_slideshow(
         directory=get_resolved_path("responsive_slideshow_dir"),
         number=body.number,
         find_file=find_responsive_slideshow_file,

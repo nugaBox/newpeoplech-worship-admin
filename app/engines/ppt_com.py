@@ -220,3 +220,56 @@ def com_call(func: Callable[..., T], *args: Any, **kwargs: Any) -> T:
         raise
     finally:
         pythoncom.CoUninitialize()
+
+
+SHOW_EXTS = {".ppsx", ".pps", ".ppsm"}
+
+
+def _run_show(path_str: str) -> str:
+    """PowerPoint에 직접 열고 쇼를 시작한다(쇼 진행 중에도). 이미 열려 있으면 그 쇼를 처음부터 다시 띄운다.
+    PowerPoint를 끄거나(Quit) 다른 프레젠테이션을 닫지 않는다."""
+    import os
+
+    import win32com.client as win32
+
+    app = ComRetryProxy(retry_busy(win32.Dispatch, "PowerPoint.Application"))
+    try:
+        app.Visible = True  # COM으로 새로 뜬 경우 창이 숨겨지지 않게
+    except Exception:
+        logger.debug("PowerPoint Visible 설정 실패", exc_info=True)
+    target = os.path.normcase(os.path.abspath(path_str))
+    pres = None
+    for p in app.Presentations:
+        try:
+            if os.path.normcase(str(p.FullName)) == target:
+                pres = p
+                break
+        except Exception:
+            continue
+    if pres is not None:
+        # 이미 쇼 중이면 그 쇼 창을 앞으로, 아니면 새로 시작
+        for sw in app.SlideShowWindows:
+            if sw.Presentation.FullName == pres.FullName:
+                sw.View.First()
+                sw.Activate()
+                return "already"
+    else:
+        pres = app.Presentations.Open(path_str, True, False, False)  # ReadOnly, Untitled=False, WithWindow=False
+    pres.SlideShowSettings.Run()
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        for sw in app.SlideShowWindows:
+            if sw.Presentation.FullName == pres.FullName:
+                try:
+                    sw.Activate()
+                except Exception:
+                    logger.debug("쇼 창 활성화 실패", exc_info=True)
+                return "started"
+        time.sleep(0.2)
+    raise RuntimeError(f"PowerPoint가 쇼를 시작하지 않았습니다: {path_str}")
+
+
+def run_slideshow(path_str: str) -> str:
+    """ppsx 쇼 시작(스레드 풀에서 불러도 된다). 반환: started | already."""
+    with POWERPOINT_LOCK:
+        return com_call(_run_show, path_str)

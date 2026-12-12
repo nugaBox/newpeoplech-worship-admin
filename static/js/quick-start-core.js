@@ -267,10 +267,12 @@
     el.hidden = !programs.length;
   }
 
-  async function runBroadcast() {
+  /** slot: "am"(주일낮예배 자막) | "pm"(주일찬양예배 자막) | 없으면 시각으로 */
+  async function runBroadcast(slot) {
     notify("OBS·Snaz 실행 요청 중...", { type: "info" });
     try {
-      const res = await fetch("/api/run/broadcast", { method: "POST" });
+      const url = slot ? `/api/run/broadcast?slot=${encodeURIComponent(slot)}` : "/api/run/broadcast";
+      const res = await fetch(url, { method: "POST" });
       const data = await readJson(res);
       if (!res.ok) {
         notify(apiError(data, "OBS·Snaz 실행 실패"), { type: "danger" });

@@ -43,9 +43,14 @@
     </div>
 
     <aside class="dash-side">
-      <button type="button" class="btn-dark-pill dash-broadcast" id="dash-broadcast-run">
-        <i class="fa-solid fa-tower-broadcast"></i>OBS+Snaz 켜기
-      </button>
+      <div class="dash-broadcast-row">
+        <button type="button" class="btn-dark-pill dash-broadcast" data-broadcast-slot="am" title="이번 주 장면 모음으로 OBS를 켜고 주일낮예배 자막을 넣습니다(Snaz도 켬). OBS가 켜져 있으면 자막만 바꿉니다.">
+          <i class="fa-solid fa-tower-broadcast"></i>낮예배 OBS
+        </button>
+        <button type="button" class="btn-dark-pill dash-broadcast" data-broadcast-slot="pm" title="이번 주 장면 모음으로 OBS를 켜고 주일찬양예배 자막을 넣습니다(Snaz도 켬). OBS가 켜져 있으면 자막만 바꿉니다.">
+          <i class="fa-solid fa-tower-broadcast"></i>찬양예배 OBS
+        </button>
+      </div>
       <ul class="quick-broadcast-status dash-broadcast-status" id="dash-broadcast-status" hidden></ul>
       <div class="dash-msg" id="dash-msg" role="status" aria-live="polite">번호를 넣고 Enter 를 누르면 바로 켜집니다.</div>
     </aside>
@@ -67,11 +72,32 @@
     <div class="dash-order-body" id="dash-order"></div>
   </section>
 
+  <section class="dash-music" id="dash-music" aria-label="예배 준비 음악">
+    <button type="button" class="dash-icon-btn" id="music-prev" title="이전 곡" aria-label="이전 곡"><i class="fa-solid fa-backward-step"></i></button>
+    <button type="button" class="dash-music-play" id="music-play" title="재생/일시정지" aria-label="재생"><i class="fa-solid fa-play"></i></button>
+    <button type="button" class="dash-icon-btn" id="music-next" title="다음 곡" aria-label="다음 곡"><i class="fa-solid fa-forward-step"></i></button>
+    <select class="form-select dash-music-list" id="music-list" aria-label="곡 선택">
+      <option value="">음악 목록 불러오는 중...</option>
+    </select>
+    <span class="dash-music-time" id="music-time">0:00 / 0:00</span>
+    <input type="range" class="form-range dash-music-seek" id="music-seek" min="0" max="1000" value="0" aria-label="재생 위치">
+    <button type="button" class="dash-icon-btn" id="music-repeat" title="반복: 목록 전체" aria-label="반복 방식"><i class="fa-solid fa-repeat"></i></button>
+    <button type="button" class="dash-icon-btn" id="music-shuffle" title="섞어 듣기 끔" aria-label="섞어 듣기"><i class="fa-solid fa-shuffle"></i></button>
+    <i class="fa-solid fa-volume-low dash-music-vol-icon" aria-hidden="true"></i>
+    <input type="range" class="form-range dash-music-vol" id="music-vol" min="0" max="100" value="80" aria-label="음량">
+    <form class="dash-music-yt" id="music-yt-form" autocomplete="off">
+      <input type="url" class="form-control" id="music-yt-url" maxlength="500" placeholder="유튜브 주소 붙여넣기" aria-label="유튜브 주소">
+      <button type="submit" class="dash-icon-btn" id="music-yt-add" title="유튜브 소리 받아서 목록에 추가" aria-label="유튜브 추가"><i class="fa-brands fa-youtube"></i></button>
+    </form>
+    <audio id="music-audio" preload="metadata"></audio>
+  </section>
+
   <div class="dash-candidates" id="dash-candidates" hidden></div>
 </div>
 
 <script src="/static/js/toast.js"></script>
 <script src="/static/js/quick-start-core.js"></script>
 <script src="/static/js/dashboard.js"></script>
+<script src="/static/js/dashboard-music.js"></script>
 </body>
 </html>

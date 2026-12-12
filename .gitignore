@@ -11,6 +11,7 @@ app/data/test_report.json
 app/data/integration_test_report.json
 app/data/output/
 app/data/photo_thumbs/
+app/data/music_cache/
 app/data/worship.db
 *.log
 .pytest_cache/
