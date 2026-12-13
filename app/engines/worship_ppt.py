@@ -44,13 +44,15 @@ LINE_BREAK = "\v"  # PowerPoint 줄바꿈(같은 문단)
 PP_BULLET_NUMBERED = 2
 
 DATE_RE = re.compile(r"(\d{4})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일")
-REF_RE = re.compile(r"([가-힣]+)\s*(\d+)\s*장\s*([\d~\-,]+)\s*절")
+# '책 N장 M~K절'(시편은 '책 N편 M~K절') — scripture에 하나로 둔다. 그룹 1 책, 2 장, 3 장|편, 4 절
+REF_RE = scripture_engine.REF_TEXT_RE
 PAGE_RE = re.compile(r"([신구])\s*약\s*(\d+)\s*쪽")
 HYMN_RE = re.compile(r"찬송가\s*(\d+)\s*장")
 RESP_RE = re.compile(r"교독문\s*(\d+)\s*번")
 SERIES_RE = re.compile(r"강해\s*\(\s*(\d+)\s*\)")
 SUB_SERIES_RE = re.compile(r"([가-힣]+)\s*강해\s*\(\s*(\d+)\s*\)")
 NUM_PREFIX_RE = re.compile(r"^\s*\d+\.\s*")
+CARET_RE = re.compile(r"\s*\^\s*")  # 주보 설교 제목의 '^' = PPT 줄바꿈 자리
 
 
 class WorshipPptError(RuntimeError):
@@ -129,8 +131,22 @@ def split_hymns(value: str) -> list[str]:
     return re.findall(r"\d+", value or "")
 
 
+def title_one_line(title: str) -> str:
+    """설교 제목의 '^'를 띄어쓰기로(설교목차 머리·방송 자막처럼 한 줄로 쓰는 곳)."""
+    return re.sub(r"\s+", " ", CARET_RE.sub(" ", title or "")).strip()
+
+
+def title_with_breaks(title: str, line_break: str = LINE_BREAK) -> str:
+    """설교 제목의 '^'를 줄바꿈으로(예배 PPT 설교 제목 슬라이드). 빈 줄은 뺀다."""
+    parts = [re.sub(r"\s+", " ", p).strip() for p in (title or "").split("^")]
+    return line_break.join(p for p in parts if p)
+
+
 def break_title(title: str, max_chars: int) -> str:
-    """긴 설교 제목을 단어 단위로 두 줄로 나눈다(첫 줄을 max_chars 안에서 최대한 채움). 0이면 나누지 않는다."""
+    """설교 제목 줄 나누기. '^'가 있으면 그 자리에서 줄을 바꾼다(주보에 적은 대로, 글자 수는 보지 않는다).
+    없으면 긴 제목을 단어 단위로 두 줄로 나눈다(첫 줄을 max_chars 안에서 최대한 채움). 0이면 나누지 않는다."""
+    if "^" in (title or ""):
+        return title_with_breaks(title)
     if max_chars <= 0 or len(title) <= max_chars or " " not in title:
         return title
     words, first = title.split(" "), []
@@ -739,11 +755,13 @@ def _do_prayer(d: _Deck, cfg: dict[str, Any], step: dict[str, Any], inp: DeckInp
     res.expect.append({"type": "prayer", "mode": "select", "section": name, "text": text})
 
 
-def _ref_spans(text: str, book: str, ch: str, vs: str) -> tuple[list[tuple[int, int, str]], str] | None:
+def _ref_spans(text: str, ref: scripture_engine.TextReference) -> tuple[list[tuple[int, int, str]], str] | None:
+    """슬라이드 글의 '책 N장 M절'에서 책·장 번호·장|편·절만 바꿀 위치(글자 서식 유지). 시편은 '편'으로 바뀐다."""
     m = REF_RE.search(text)
     if not m:
         return None
-    spans = [(m.start(1), len(m.group(1)), book), (m.start(2), len(m.group(2)), ch), (m.start(3), len(m.group(3)), vs)]
+    spans = [(m.start(1), len(m.group(1)), ref.book), (m.start(2), len(m.group(2)), ref.chapter),
+             (m.start(3), len(m.group(3)), ref.unit), (m.start(4), len(m.group(4)), ref.verses)]
     return spans, m.group(0)
 
 
@@ -809,12 +827,13 @@ def _switch_title_variant(d: _Deck, lay: dict[str, Any], series: str, mode: str,
 def _do_sermon(d: _Deck, cfg: dict[str, Any], step: dict[str, Any], inp: DeckInputs, res: DeckResult) -> None:
     f = inp.fields
     reference = f.get(step["reference_field"], "").strip()
-    rm = REF_RE.search(reference)
-    if not rm:
-        raise WorshipPptError(f"성경 본문 '{reference}'을 '책 N장 M~K절' 형식으로 읽지 못했습니다.")
-    book, ch, vs = rm.group(1), rm.group(2), rm.group(3)
+    rm = scripture_engine.find_text_reference(reference)
+    if rm is None:
+        raise WorshipPptError(f"성경 본문 '{reference}'을 '책 N장 M~K절'(시편은 '시편 N편 M~K절') 형식으로 읽지 못했습니다.")
+    book = rm.book
     page = PAGE_RE.search(f.get(step["page_field"], "").replace(" ", ""))
-    title = f.get(step["title_field"], "").strip()
+    raw_title = f.get(step["title_field"], "").strip()
+    title = title_one_line(raw_title)  # 비교·검증용(줄바꿈 없이)
     if not title:
         raise WorshipPptError(f"{step['title_field']}(설교 제목)이 비어 있습니다.")
     series = f.get(step.get("series_field", ""), "").strip()
@@ -828,7 +847,7 @@ def _do_sermon(d: _Deck, cfg: dict[str, Any], step: dict[str, Any], inp: DeckInp
     rname = d.names[lay["rsec"] - 1]
     tname = d.names[lay["tsec"] - 1] if lay["tsec"] else None
     exp: dict[str, Any] = {"type": "sermon", "reading_section": rname, "title_section": tname,
-                           "reference": f"{book}{ch}장{vs}절", "page": page.group(0) if page else None,
+                           "reference": rm.compact, "page": page.group(0) if page else None,
                            "title": None, "verses": None, "series": None}
 
     _switch_title_variant(d, lay, series, step.get("series_mode", "warn"), res)
@@ -843,7 +862,7 @@ def _do_sermon(d: _Deck, cfg: dict[str, Any], step: dict[str, Any], inp: DeckInp
         old_title = tshape.TextFrame.TextRange.Text.replace(LINE_BREAK, " ").strip()
         if _norm(old_title) != _norm(title):
             res.old_values.append((tname or rname, _norm(old_title)))
-        tshape.TextFrame.TextRange.Text = break_title(title, step.get("title_line_chars", 0))
+        tshape.TextFrame.TextRange.Text = break_title(raw_title, step.get("title_line_chars", 0))
         exp["title"] = title
         leader = f.get(step.get("leader_field", ""), "").strip()
         if leader and _norm(leader) not in _norm(_text_of(slide)):
@@ -893,11 +912,11 @@ def _do_sermon(d: _Deck, cfg: dict[str, Any], step: dict[str, Any], inp: DeckInp
         for k, idx in enumerate(verse_idx):
             slide = d.slide(idx)
             ttr = _title_shape(slide).TextFrame.TextRange
-            got = _ref_spans(ttr.Text, book, ch, vs)
+            got = _ref_spans(ttr.Text, rm)
             if got is None:
                 raise WorshipPptError(f"{idx}번 본문 슬라이드 제목에서 '책 N장 M절'을 찾지 못했습니다: {ttr.Text!r}")
             spans, old_ref = got
-            if _norm(old_ref) != _norm(f"{book}{ch}장{vs}절"):
+            if _norm(old_ref) != _norm(rm.compact):
                 res.old_values.append((rname, _norm(old_ref)))
             _replace_spans(ttr, spans)
             numbered.append(_set_verses(slide, verses[k * per:(k + 1) * per]))
@@ -911,11 +930,11 @@ def _do_sermon(d: _Deck, cfg: dict[str, Any], step: dict[str, Any], inp: DeckInp
     else:
         for sh in _text_shapes(d.slide(lay["reading"])):
             tr = sh.TextFrame.TextRange
-            got = _ref_spans(tr.Text, book, ch, vs)
+            got = _ref_spans(tr.Text, rm)
             if got is None:
                 continue
             spans, old_ref = got
-            if _norm(old_ref) != _norm(f"{book}{ch}장{vs}절"):
+            if _norm(old_ref) != _norm(rm.compact):
                 res.old_values.append((rname, _norm(old_ref)))
             pm = PAGE_RE.search(tr.Text)
             if page and pm:
@@ -980,7 +999,7 @@ def _do_outline(d: _Deck, cfg: dict[str, Any], step: dict[str, Any], inp: DeckIn
         _missing(res, step, "설교목차")
         return
     sec, name = secs[0], d.names[secs[0] - 1]
-    title = inp.fields.get(step["title_field"], "").strip()
+    title = title_one_line(inp.fields.get(step["title_field"], ""))  # 목차 머리는 한 줄('^' → 띄어쓰기)
     series = inp.fields.get(step.get("series_field", ""), "").strip()
     if inp.outline is None:
         res.warnings.append("설교 소제목이 없어 설교목차는 지난번 그대로 두었습니다.")

@@ -4,22 +4,14 @@
   const QS = window.QuickStartCore;
   const OUTLINE_STORAGE_KEY = "dashboard.outline";
   const OUTLINE_REMEMBER_MS = 7 * 24 * 60 * 60 * 1000;
-  const DONE_PREFIX = "dashboard.done.";
+  const MEMO_SAVE_DELAY_MS = 800;
 
   const INPUTS = { hymn: "dash-hymn-num", responsive: "dash-responsive-num" };
-  const TYPE_TO_KIND = { hymn_lib: "hymn", responsive_lib: "responsive" };
 
   const msgEl = document.getElementById("dash-msg");
   const candEl = document.getElementById("dash-candidates");
   const outlineSelect = document.getElementById("dash-outline");
-  const orderEl = document.getElementById("dash-order");
-
-  let orderGroups = [];
-  try {
-    orderGroups = JSON.parse(document.getElementById("dash-order-groups")?.textContent || "[]");
-  } catch {
-    orderGroups = [];
-  }
+  const deckBtns = document.querySelectorAll(".dash-deck[data-deck]");
 
   // ── 알림: 안내/성공은 우측 상태 칸에, 경고·오류는 토스트도 같이 ─────────
   const toastNotify = window.notify;
@@ -35,7 +27,7 @@
     if (type === "danger" || type === "warning") toastNotify(text, options);
   };
 
-  // ── 후보 선택 (매칭 파일이 여러 개) — '이번 주 순서' 자리를 덮는다 ──────────
+  // ── 후보 선택 (매칭 파일이 여러 개) — 예배 PPT·메모 줄을 덮는다 ──────────
   const UNITS = { hymn: "장", responsive: "번" };
 
   function closeCandidates() {
@@ -50,7 +42,7 @@
     return ext ? ext.toUpperCase() : "파일";
   }
 
-  function openCandidates(kind, number, message, candidates, onDone) {
+  function openCandidates(kind, number, message, candidates) {
     const label = QS.KINDS[kind]?.label || "";
     const title = label
       ? `${label} ${number}${UNITS[kind] || ""} 파일이 ${candidates.length}개 있습니다. 띄울 파일을 고르세요.`
@@ -78,8 +70,7 @@
     candEl.querySelectorAll(".dash-cand").forEach((btn) => {
       btn.addEventListener("click", async () => {
         closeCandidates();
-        const result = await QS.runNumber(kind, number, { filename: btn.dataset.file });
-        if (result.status === "success") onDone?.();
+        await QS.runNumber(kind, number, { filename: btn.dataset.file });
       });
     });
     candEl.querySelector(".dash-cand")?.focus();
@@ -90,7 +81,7 @@
   });
 
   // ── 번호 실행 ──────────────────────────────────────────────────────
-  async function runKind(kind, number, { filename = null, fromRecent = false, onDone = null } = {}) {
+  async function runKind(kind, number, { filename = null, fromRecent = false } = {}) {
     closeCandidates();
     const input = document.getElementById(INPUTS[kind]);
     if (input) input.value = number || "";
@@ -101,10 +92,8 @@
     }
     const result = await QS.runNumber(kind, number, { filename, fromRecent });
     if (result.status === "candidates") {
-      openCandidates(kind, result.number, result.message, result.candidates, onDone);
-      return;
+      openCandidates(kind, result.number, result.message, result.candidates);
     }
-    if (result.status === "success") onDone?.();
   }
 
   Object.keys(INPUTS).forEach((kind) => {
@@ -116,10 +105,9 @@
   });
 
   // ── 성경 ──────────────────────────────────────────────────────────
-  async function runScripture(reference, onDone) {
+  async function runScripture(reference) {
     closeCandidates();
-    const result = await QS.runScripture(reference);
-    if (result.status === "success") onDone?.();
+    await QS.runScripture(reference);
   }
 
   document.getElementById("dash-scripture-form")?.addEventListener("submit", (e) => {
@@ -164,7 +152,7 @@
     }
   }));
 
-  // ── 이번 주 순서 ──────────────────────────────────────────────────
+  // ── 목차 선택 (예배 PPT 버튼이 어느 주 것을 열지 정한다) ─────────────
   /** "2026년 6월 21일" / "2026-06-21" → Date (자정) */
   function parseOutlineDate(text) {
     const m = String(text || "").match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
@@ -209,165 +197,24 @@
     }
   }
 
-  function loadDone(outlineId) {
-    try {
-      return new Set(JSON.parse(sessionStorage.getItem(DONE_PREFIX + outlineId) || "[]"));
-    } catch {
-      return new Set();
-    }
-  }
-
-  function markDone(outlineId, key) {
-    const done = loadDone(outlineId);
-    done.add(key);
-    try {
-      sessionStorage.setItem(DONE_PREFIX + outlineId, JSON.stringify([...done]));
-    } catch {
-      // 무시
-    }
-    orderEl.querySelector(`[data-key="${CSS.escape(key)}"]`)?.classList.add("is-done");
-    markNext();
-  }
-
-  /** 아직 안 켠 첫 순서에 초록 테두리 */
-  function markNext() {
-    const steps = [...orderEl.querySelectorAll(".dash-step")];
-    steps.forEach((el) => el.classList.remove("is-next"));
-    const next = steps.find((el) => !el.classList.contains("is-done"));
-    next?.classList.add("is-next");
-    next?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }
-
-  /**
-   * 목차 값에서 실행할 번호 뽑기.
-   * - "382장, 397장" → [382, 397] / "35번" → [35]
-   * - 괄호 안은 무시: "382장(통 436장)" → [382]
-   * - 장·번이 붙은 숫자가 있으면 그것만, 없으면 1~3자리 단독 숫자만 (4자리 "1294" 는 쪼개지 않고 버림)
-   * - "35-1번" 같은 가지 번호는 앞 번호(35)로 실행한다. 실행 API가 정수 번호만 받기 때문 —
-   *   화면에는 원래 표기("35-1번")를 그대로 보여 주고 툴팁에 "35번으로 찾습니다"를 적는다.
-   * 반환: [{ number, text }] (text = 화면 표기)
-   */
-  function extractNumbers(value, suffix) {
-    const text = String(value || "").replace(/[(\[（［][^)\]）］]*[)\]）］]/g, " ");
-    const withSuffix = [...text.matchAll(new RegExp(`(?<!\\d)(\\d{1,3})(\\s*-\\s*\\d+)?\\s*${suffix}`, "g"))]
-      .map((m) => ({ number: Number(m[1]), text: `${m[1]}${m[2] ? m[2].replace(/\s+/g, "") : ""}${suffix}` }));
-    const items = withSuffix.length
-      ? withSuffix
-      : [...text.matchAll(/(?<![\d-])(\d{1,3})(\s*-\s*\d+)?(?![\d])/g)]
-        .map((m) => ({ number: Number(m[1]), text: `${m[1]}${m[2] ? m[2].replace(/\s+/g, "") : ""}${suffix}` }));
-    return items.filter((item) => item.number > 0);
-  }
-
-  /** "마태복음 6장 9~13절" → "마태복음 6:9-13" (표시용) */
-  function shortReference(value) {
-    return String(value || "")
-      .replace(/(\d+)\s*장\s*(\d+)/g, "$1:$2")
-      .replace(/\s*[~～]\s*/g, "-")
-      .replace(/\s*절/g, "")
-      .replace(/\s*장$/, "장")
-      .trim();
-  }
-
-  function buildButtons(group, fields) {
-    const buttons = [];
-    group.items.forEach((item) => {
-      const value = String(fields?.[item.field] ?? "").trim();
-      if (!value) return;
-      if (item.type === "scripture") {
-        buttons.push({ key: `${group.key}:${item.field}`, type: "scripture", label: item.label, value, display: shortReference(value) });
-        return;
-      }
-      const kind = TYPE_TO_KIND[item.type];
-      if (!kind) return;
-      const suffix = kind === "responsive" ? "번" : "장";
-      let numbers = extractNumbers(value, suffix);
-      if (kind === "responsive") numbers = numbers.slice(0, 1);
-      numbers.forEach((n, i) => {
-        const branch = n.text !== `${n.number}${suffix}`;
-        buttons.push({
-          key: `${group.key}:${item.field}:${i}`,
-          type: kind,
-          label: item.label,
-          number: n.number,
-          display: n.text,
-          note: `${value}${branch ? ` — ${n.number}${suffix}으로 찾습니다` : ""}`,
-        });
-      });
-    });
-    return buttons;
-  }
-
-  function renderOrder(outline) {
-    if (!outline) {
-      orderEl.innerHTML = `<p class="dash-order-empty">저장된 목차가 없습니다. 관리자 화면의 목차 관리에서 이번 주 순서를 저장해 주세요.</p>`;
-      return;
-    }
-    const done = loadDone(outline.id);
-    const filled = orderGroups
-      .map((group) => ({ group, buttons: buildButtons(group, outline.fields) }))
-      .filter((g) => g.buttons.length);
-    // 구역이 하나뿐이면 구역 이름은 생략, 둘 이상이면 칩 앞에 작게 (두 번째부터 세로선)
-    const html = filled.map(({ group, buttons }, gi) => {
-      const groupLabel = filled.length > 1
-        ? `<span class="dash-group-label${gi ? " has-divider" : ""}">${QS.escapeHtml(group.label)}</span>`
-        : "";
-      return `${groupLabel}
-        ${buttons.map((b) => `
-          <button type="button" class="dash-step${done.has(b.key) ? " is-done" : ""}" data-key="${QS.escapeHtml(b.key)}"
-            data-type="${b.type}" data-number="${b.number || ""}" data-value="${QS.escapeHtml(b.value || "")}"
-            title="${QS.escapeHtml(`${group.label} ${b.label}: ${b.note || b.value || b.display}`)}">
-            <span class="dash-step-label">${QS.escapeHtml(b.label)}<i class="fa-solid fa-check dash-step-done"></i></span>
-            <span class="dash-step-value">${QS.escapeHtml(b.display)}</span>
-          </button>`).join("")}`;
-    }).join("");
-    orderEl.innerHTML = html || `<p class="dash-order-empty">이 목차에는 바로 켤 찬송·교독문·본문이 비어 있습니다.</p>`;
-
-    markNext();
-    orderEl.querySelectorAll(".dash-step").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const onDone = () => markDone(outline.id, btn.dataset.key);
-        if (btn.dataset.type === "scripture") {
-          const input = document.getElementById("dash-scripture-ref");
-          if (input) input.value = btn.dataset.value;
-          runScripture(btn.dataset.value, onDone);
-        } else {
-          runKind(btn.dataset.type, Number(btn.dataset.number), { onDone });
-        }
-      });
-    });
-  }
-
-  async function fetchJson(url) {
-    const res = await fetch(url);
+  async function fetchJson(url, options, fallback = "불러오지 못했습니다.") {
+    const res = await fetch(url, options);
     let data = {};
     try {
       data = await res.json();
     } catch {
       // 무시
     }
-    if (!res.ok) throw new Error(QS.apiError(data, "목차를 불러오지 못했습니다."));
+    if (!res.ok) throw new Error(QS.apiError(data, fallback));
     return data;
-  }
-
-  async function selectOutline(id) {
-    if (!id) {
-      renderOrder(null);
-      return;
-    }
-    try {
-      renderOrder(await fetchJson(`/api/outlines/${encodeURIComponent(id)}`));
-    } catch (err) {
-      orderEl.innerHTML = `<p class="dash-order-empty is-error">${QS.escapeHtml(err.message)}</p>`;
-    }
   }
 
   async function loadOutlines() {
     try {
-      const data = await fetchJson("/api/outlines");
+      const data = await fetchJson("/api/outlines", undefined, "목차를 불러오지 못했습니다.");
       const outlines = data.outlines || [];
       if (!outlines.length) {
         outlineSelect.innerHTML = `<option value="">저장된 목차 없음</option>`;
-        renderOrder(null);
         return;
       }
       const fallback = pickDefaultOutline(outlines);
@@ -381,29 +228,175 @@
       outlineSelect.innerHTML = sorted.map((o) => `
         <option value="${QS.escapeHtml(o.id)}">${QS.escapeHtml(o.title || o.date || o.id)}</option>`).join("");
       outlineSelect.value = current.id;
-      await selectOutline(current.id);
     } catch (err) {
       outlineSelect.innerHTML = `<option value="">목차 불러오기 실패</option>`;
-      orderEl.innerHTML = `<p class="dash-order-empty is-error">${QS.escapeHtml(err.message)}</p>`;
+      notify(err.message, { type: "warning" });
     }
   }
 
-  // 칩 줄은 가로로만 넘친다 — 마우스 휠(세로)도 가로로 굴린다
-  orderEl.addEventListener("wheel", (e) => {
-    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || orderEl.scrollWidth <= orderEl.clientWidth) return;
-    orderEl.scrollLeft += e.deltaY;
-    e.preventDefault();
-  }, { passive: false });
+  // ── 이번 주 예배 PPT·설교목차·예배준비폴더 열기 ──────────────────────
+  // 경로는 서버가 정한다 — 화면은 종류(kind)와 고른 목차 id 만 보낸다.
+  let deckLoadSeq = 0;
+
+  function setDeck(btn, item) {
+    const sub = btn.querySelector(".dash-deck-sub");
+    const label = btn.querySelector(".dash-deck-label")?.textContent || "";
+    btn.classList.remove("is-missing", "is-stale");
+    if (!item) {
+      btn.disabled = true;
+      btn.classList.add("is-missing");
+      if (sub) sub.textContent = "확인 실패";
+      return;
+    }
+    btn.disabled = !item.exists;
+    if (!item.exists) {
+      btn.classList.add("is-missing");
+      if (sub) sub.textContent = "없음";
+      btn.title = `${label}: ${item.note || "파일이 없습니다."}`;
+      return;
+    }
+    if (item.note) btn.classList.add("is-stale");
+    if (sub) sub.textContent = item.file_name;
+    btn.title = `${label} 열기\n${item.path}${item.note ? `\n${item.note}` : ""}`;
+  }
+
+  async function loadDecks() {
+    const seq = ++deckLoadSeq;
+    const id = outlineSelect?.value || "";
+    try {
+      const data = await fetchJson(`/api/dashboard/decks${id ? `?outline_id=${encodeURIComponent(id)}` : ""}`,
+        undefined, "예배 PPT 파일을 확인하지 못했습니다.");
+      if (seq !== deckLoadSeq) return;
+      const byKind = Object.fromEntries((data.items || []).map((i) => [i.kind, i]));
+      deckBtns.forEach((btn) => setDeck(btn, byKind[btn.dataset.deck]));
+    } catch (err) {
+      if (seq !== deckLoadSeq) return;
+      deckBtns.forEach((btn) => {
+        setDeck(btn, null);
+        btn.title = err.message;
+      });
+      notify(err.message, { type: "warning" });
+    }
+  }
+
+  deckBtns.forEach((btn) => btn.addEventListener("click", async () => {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.classList.add("is-busy");
+    const label = btn.querySelector(".dash-deck-label")?.textContent || "파일";
+    notify(`${label} 여는 중...`, { type: "info" });
+    try {
+      const data = await fetchJson("/api/dashboard/open-deck", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: btn.dataset.deck, outline_id: outlineSelect?.value || null }),
+      }, `${label}을(를) 열지 못했습니다.`);
+      notify(data.message || `${label}을(를) 열었습니다.`, { type: "success" });
+    } catch (err) {
+      notify(err.message, { type: "danger" });
+    } finally {
+      btn.classList.remove("is-busy");
+      btn.disabled = false;
+      loadDecks();
+    }
+  }));
 
   outlineSelect?.addEventListener("change", () => {
     remember(outlineSelect.value);
-    selectOutline(outlineSelect.value);
+    loadDecks();
   });
 
-  document.getElementById("dash-outline-reload")?.addEventListener("click", () => {
-    loadOutlines().then(() => notify("목차를 다시 불러왔습니다.", { type: "info" }));
+  document.getElementById("dash-outline-reload")?.addEventListener("click", async () => {
+    await loadOutlines();
+    await loadDecks();
+    notify("목차와 예배 PPT 파일을 다시 확인했습니다.", { type: "info" });
   });
 
-  loadOutlines();
+  // ── 메모 (서버 app/data/dashboard-memo.txt 에 자동 저장) ──────────────
+  const memoEl = document.getElementById("dash-memo");
+  const memoStateEl = document.getElementById("dash-memo-state");
+  let memoSaved = "";
+  let memoTimer = null;
+  let memoSaving = null;
+
+  let memoStateTimer = null;
+
+  /** 저장 상태 글씨 — "저장됨"은 잠깐 보였다가 사라진다(마지막 줄 글자를 가리지 않게) */
+  function setMemoState(text, cls = "") {
+    if (!memoStateEl) return;
+    clearTimeout(memoStateTimer);
+    memoStateEl.textContent = text;
+    memoStateEl.className = `dash-memo-state${cls ? ` ${cls}` : ""}`;
+    if (cls === "is-saved") memoStateTimer = setTimeout(() => setMemoState(""), 1500);
+  }
+
+  async function saveMemo() {
+    clearTimeout(memoTimer);
+    memoTimer = null;
+    if (!memoEl || memoEl.readOnly) return;
+    const text = memoEl.value;
+    if (text === memoSaved) {
+      if (!memoSaving) setMemoState("저장됨", "is-saved");
+      return;
+    }
+    if (memoSaving) await memoSaving;  // 앞 저장이 끝난 뒤 최신 글로 다시
+    if (memoEl.value !== text) return;   // 그 사이 더 입력했으면 다음 예약이 저장한다
+    setMemoState("저장 중...");
+    memoSaving = fetchJson("/api/dashboard/memo", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    }, "메모를 저장하지 못했습니다.")
+      .then(() => {
+        memoSaved = text;
+        setMemoState(memoEl.value === text ? "저장됨" : "저장 중...", memoEl.value === text ? "is-saved" : "");
+      })
+      .catch((err) => {
+        setMemoState("저장 실패", "is-error");
+        memoStateEl.title = err.message;
+        notify(err.message, { type: "danger" });
+      })
+      .finally(() => { memoSaving = null; });
+    await memoSaving;
+  }
+
+  async function loadMemo() {
+    if (!memoEl) return;
+    memoEl.readOnly = true;
+    setMemoState("불러오는 중...");
+    try {
+      const data = await fetchJson("/api/dashboard/memo", undefined, "메모를 불러오지 못했습니다.");
+      memoEl.value = data.text || "";
+      memoSaved = data.saved ? memoEl.value : null;  // 저장 전 기본 문구는 처음 고칠 때 저장
+      memoEl.readOnly = false;
+      setMemoState("");
+    } catch (err) {
+      setMemoState("불러오기 실패", "is-error");
+      memoStateEl.title = err.message;
+      notify(err.message, { type: "warning" });
+    }
+  }
+
+  memoEl?.addEventListener("input", () => {
+    setMemoState("입력 중...");
+    clearTimeout(memoTimer);
+    memoTimer = setTimeout(saveMemo, MEMO_SAVE_DELAY_MS);
+  });
+  memoEl?.addEventListener("blur", () => {
+    if (memoTimer || (memoSaved !== null && memoEl.value !== memoSaved)) saveMemo();
+  });
+  window.addEventListener("beforeunload", () => {
+    if (!memoEl || memoEl.readOnly || memoEl.value === memoSaved || memoSaved === null && !memoTimer) return;
+    // 창을 닫는 순간 — 대기 중인 입력을 keepalive 로 보낸다
+    fetch("/api/dashboard/memo", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: memoEl.value }),
+      keepalive: true,
+    });
+  });
+
+  loadOutlines().then(loadDecks);
+  loadMemo();
   document.getElementById("dash-hymn-num")?.focus();
 })();

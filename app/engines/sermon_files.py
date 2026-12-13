@@ -2,9 +2,12 @@
 
 - 원본 루트(`sermon_source_dir`, 보통 UNC)에서 주보 설교 제목과 비슷한 .hwp/.hwpx 후보를 찾는다.
   UNC가 안 열리면 로컬 동기화 폴더(`sermon_source_fallback_dir`)를 쓴다.
-- 그 주 폴더 `<sermon_video_root>\\YYYY\\YYYYMMDD` 에 `<제목>.hwpx`(작업본)와 `<제목>_원본.hwpx`를 둔다.
-  .hwp 원본은 한글 COM으로 hwpx 변환한다(임시 폴더에서 변환 후 옮김).
-- 이미 있는 파일은 덮어쓰지 않는다. 작업본 올리기는 덮어쓰기 전에 백업하고 `_원본`은 건드리지 않는다.
+- 그 주 폴더 `<sermon_video_root>\\YYYY\\YYYYMMDD` 에 작업본 `주일낮예배_<제목>.hwpx`·`주일찬양예배_<제목>.hwpx`를
+  하나씩 둔다(2026-12-12부터 `_원본.hwpx`는 만들지 않는다). 파일명에서 제목의 '^'(PPT 줄바꿈 표시)는 띄어쓰기,
+  Windows가 못 쓰는 글자(\\ / : * ? " < > |)는 뺀다. .hwp 원본은 한글 COM으로 hwpx 변환한다(임시 폴더에서 변환 후 옮김).
+- 예전 주의 `<제목>.hwpx`(접두 없는 이름)도 작업본으로 찾는다. `_원본`·`_백업`·`_형광펜전백업`은 작업본이 아니다.
+- 이미 있는 파일은 덮어쓰지 않는다. 작업본 올리기는 덮어쓰기 전에 `<작업본 이름>_백업.hwpx` 하나를 남긴다
+  (없을 때만 — 처음 올리기 전 상태를 지킨다).
 """
 
 from __future__ import annotations
@@ -38,8 +41,11 @@ SCAN_TTL = 5 * 60
 TOP_N = 5
 MIN_SCORE = 0.25
 UNC_CHECK_TIMEOUT = 8.0
-ORIGINAL_SUFFIX = "_원본"
+ORIGINAL_SUFFIX = "_원본"  # 예전 prepare가 만든 원본 — 작업본 찾기에서 빼려고만 남겨 둔다
 HIGHLIGHT_BACKUP_SUFFIX = "_형광펜전백업"  # 예전 업로드가 만든 백업 — 작업본 찾기에서 빼려고만 남겨 둔다
+BACKUP_SUFFIX = "_백업"  # 작업본 올리기 전 상태(작업본마다 하나)
+# 예배별 작업본 파일명 접두: 주일낮예배_<제목>.hwpx / 주일찬양예배_<제목>.hwpx
+SERVICE_FILE_PREFIX = {"day": "주일낮예배", "praise": "주일찬양예배"}
 # 작업본이 아닌 파일(원본·백업) 표시
 _NON_WORK_RE = re.compile(r"(_원본|_형광펜전백업|_백업(-\d{6})?)$")
 _WIN_FORBIDDEN_RE = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
@@ -245,35 +251,74 @@ def week_dir(sunday: date) -> Path:
 
 
 def safe_filename(title: str) -> str:
-    name = _WIN_FORBIDDEN_RE.sub("", title or "")
+    """제목 → 파일명 부분. '^'(PPT 줄바꿈 표시)는 띄어쓰기, Windows 금지 글자는 빼고, 연속 공백은 하나로,
+    끝의 마침표·공백은 뗀다."""
+    name = re.sub(r"\s+", " ", (title or "").replace("^", " "))  # 줄바꿈·탭도 띄어쓰기로(금지 글자로 지우기 전에)
+    name = _WIN_FORBIDDEN_RE.sub("", name)
     name = re.sub(r"\s+", " ", name).strip().rstrip(". ")
     if not name:
         raise SermonFileError(f"설교 제목으로 파일명을 만들 수 없습니다: {title!r}")
-    return name[:120]
+    return name[:120].rstrip(". ")
+
+
+def work_filename(service: str, title: str) -> str:
+    """예배별 작업본 파일명: 주일낮예배_<제목>.hwpx / 주일찬양예배_<제목>.hwpx."""
+    if service not in SERVICE_FILE_PREFIX:
+        raise SermonFileError(f"알 수 없는 예배입니다: {service!r} (day 또는 praise)")
+    return f"{SERVICE_FILE_PREFIX[service]}_{safe_filename(title)}.hwpx"
 
 
 def is_work_name(stem: str) -> bool:
     return not _NON_WORK_RE.search(stem) and not stem.startswith("~$")
 
 
-def find_work_file(folder: Path, title: str) -> Path | None:
-    """주 폴더에서 제목이 맞는 작업본 hwpx(원본·백업 제외)."""
-    if not folder.is_dir():
-        return None
-    target = _compact(safe_filename(title))
-    works = [p for p in folder.glob("*.hwpx") if p.is_file() and is_work_name(p.stem)]
-    for p in works:
-        if _compact(p.stem) == target:
+def _split_prefix(stem: str) -> tuple[str | None, str]:
+    """'주일낮예배_제목' → ('day', '제목'). 접두가 없으면 (None, stem)."""
+    for svc, prefix in SERVICE_FILE_PREFIX.items():
+        if stem.startswith(prefix + "_"):
+            return svc, stem[len(prefix) + 1:]
+    return None, stem
+
+
+def _best_match(target: str, items: list[tuple[Path, str]]) -> Path | None:
+    """(경로, 비교할 이름) 중 글자만 같은 것, 없으면 아주 비슷한 것(0.9 이상, 문장부호 차이 등)."""
+    for p, name in items:
+        if _compact(name) == target:
             return p
-    # 이름이 조금 다르게 저장된 경우(문장부호 등) — 아주 비슷한 것만
-    best = max(works, key=lambda p: difflib.SequenceMatcher(None, target, _compact(p.stem)).ratio(), default=None)
-    if best and difflib.SequenceMatcher(None, target, _compact(best.stem)).ratio() >= 0.9:
-        return best
+    best = max(items, key=lambda it: difflib.SequenceMatcher(None, target, _compact(it[1])).ratio(), default=None)
+    if best and difflib.SequenceMatcher(None, target, _compact(best[1])).ratio() >= 0.9:
+        return best[0]
     return None
 
 
-def original_of(work: Path) -> Path:
-    return work.with_name(f"{work.stem}{ORIGINAL_SUFFIX}{work.suffix}")
+def find_work_file(folder: Path, title: str, service: str | None = None) -> Path | None:
+    """주 폴더에서 그 예배·제목의 작업본 hwpx(원본·백업 제외).
+
+    1) `주일낮예배_<제목>.hwpx`(service의 접두) — 낮·찬양 제목이 같아도 섞이지 않는다.
+    2) 예전 이름 `<제목>.hwpx`(접두 없음, 2026-12-12 이전 주) — 다른 예배 접두가 붙은 파일은 보지 않는다.
+    service가 없으면 어느 예배 접두든 본다(옛 호출 호환).
+    """
+    if not folder.is_dir():
+        return None
+    target = _compact(safe_filename(title))
+    if service is not None:
+        exact = folder / work_filename(service, title)
+        if exact.is_file():
+            return exact
+    works = [p for p in folder.glob("*.hwpx") if p.is_file() and is_work_name(p.stem)]
+    prefixed: list[tuple[Path, str]] = []
+    legacy: list[tuple[Path, str]] = []
+    for p in works:
+        svc, rest = _split_prefix(p.stem)
+        if svc is None:
+            legacy.append((p, rest))
+        elif service is None or svc == service:
+            prefixed.append((p, rest))
+    return _best_match(target, prefixed) or _best_match(target, legacy)
+
+
+def backup_of(work: Path) -> Path:
+    return work.with_name(f"{work.stem}{BACKUP_SUFFIX}{work.suffix}")
 
 
 # ──────────────────────────────────────────────────────────────
@@ -450,7 +495,7 @@ def _copy_new(src: Path, dst: Path) -> None:
 @dataclass
 class PrepareResult:
     file: str
-    original_file: str | None
+    original_file: str | None  # 늘 None — _원본은 더 만들지 않는다(응답 필드 호환용)
     existing: bool
     text: str
     source: str | None = None
@@ -461,50 +506,42 @@ class PrepareResult:
 _file_lock = threading.RLock()  # 준비·올리기를 한 번에 하나씩 (동시 요청이 같은 파일을 두 번 만들지 않게)
 
 
-def prepare_service(sunday: date, title: str, root: Path | None, rel: str | None) -> PrepareResult:
+def prepare_service(sunday: date, title: str, root: Path | None, rel: str | None,
+                    service: str = "day") -> PrepareResult:
     with _file_lock:
-        return _prepare_service(sunday, title, root, rel)
+        return _prepare_service(sunday, title, root, rel, service)
 
 
-def _prepare_service(sunday: date, title: str, root: Path | None, rel: str | None) -> PrepareResult:
-    """그 주 폴더에 <제목>.hwpx·<제목>_원본.hwpx를 만든다(이미 작업본이 있으면 그대로 쓴다).
+def _prepare_service(sunday: date, title: str, root: Path | None, rel: str | None,
+                     service: str = "day") -> PrepareResult:
+    """그 주 폴더에 `<예배>_<제목>.hwpx` 작업본 하나를 만든다(이미 있으면 그대로 쓴다). `_원본`은 만들지 않는다.
 
     root·rel은 새로 만들어야 할 때만 쓰인다. COM 변환이 있으므로 `com_call` 안에서 부를 것.
     """
     folder = week_dir(sunday)
     notes: list[str] = []
-    work = find_work_file(folder, title)
+    name = work_filename(service, title)
+    work = find_work_file(folder, title, service)
     if work:
-        orig = original_of(work)
-        if not orig.is_file():
-            notes.append(f"작업본은 있지만 {orig.name}이 없습니다(새로 만들지 않았습니다).")
-        return PrepareResult(str(work), str(orig) if orig.is_file() else None, True,
-                             hwpx_text(work), None, None, notes)
+        if work.name != name:
+            notes.append(f"예전 이름의 작업본 {work.name}을 그대로 썼습니다(새 이름은 {name}).")
+        return PrepareResult(str(work), None, True, hwpx_text(work), None, None, notes)
 
-    name = safe_filename(title)
-    work = folder / f"{name}.hwpx"
-    orig = original_of(work)
-    folder.mkdir(parents=True, exist_ok=True)
+    if not (root and rel):
+        raise SermonFileError(f"'{title}' 원고를 고르지 않았습니다(picks에 경로가 필요합니다).")
+    src = resolve_source_file(root, rel)
+    work = folder / name
     converted: float | None = None
-    source: str | None = None
-    if orig.is_file():
-        # 원본만 남아 있으면 원본에서 작업본을 다시 만든다(원본은 그대로)
-        notes.append(f"{orig.name}이 이미 있어 그것으로 작업본을 만들었습니다.")
-    else:
-        if not (root and rel):
-            raise SermonFileError(f"'{title}' 원고를 고르지 않았습니다(picks에 경로가 필요합니다).")
-        src = resolve_source_file(root, rel)
-        source = str(src)
-        with tempfile.TemporaryDirectory(prefix="sermon_prep_") as tmp:
-            tmp_hwpx = Path(tmp) / "original.hwpx"
-            if src.suffix.lower() == ".hwpx":
-                shutil.copyfile(src, tmp_hwpx)
-            else:
-                converted = convert_hwp_to_hwpx(src, tmp_hwpx)
-            check_hwpx_bytes(tmp_hwpx.read_bytes())
-            _copy_new(tmp_hwpx, orig)
-    _copy_new(orig, work)
-    return PrepareResult(str(work), str(orig), False, hwpx_text(work), source, converted, notes)
+    folder.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="sermon_prep_") as tmp:
+        tmp_hwpx = Path(tmp) / "work.hwpx"
+        if src.suffix.lower() == ".hwpx":
+            shutil.copyfile(src, tmp_hwpx)
+        else:
+            converted = convert_hwp_to_hwpx(src, tmp_hwpx)
+        check_hwpx_bytes(tmp_hwpx.read_bytes())
+        _copy_new(tmp_hwpx, work)
+    return PrepareResult(str(work), None, False, hwpx_text(work), str(src), converted, notes)
 
 
 def upload_work_file(work: Path, data: bytes) -> str:
@@ -513,12 +550,12 @@ def upload_work_file(work: Path, data: bytes) -> str:
 
 
 def _upload_work_file(work: Path, data: bytes) -> str:
-    """작업본을 덮어쓴다. 백업은 <제목>_원본.hwpx 하나만 둔다(prepare가 만든 것).
-    _원본이 없을 때만(작업본을 손으로 넣은 경우) 덮어쓰기 전 작업본을 _원본으로 복사한다. _원본 경로를 돌려준다."""
+    """작업본을 덮어쓴다. 백업은 `<작업본 이름>_백업.hwpx` 하나만 둔다 — 없을 때만 덮어쓰기 전 작업본을 복사하므로
+    처음 올리기 전 상태(prepare가 만든 원고 그대로)가 남는다. 백업 경로를 돌려준다."""
     check_hwpx_bytes(data)
     if not is_work_name(work.stem):
         raise SermonFileError(f"원본·백업 파일은 바꿀 수 없습니다: {work.name}", status=403)
-    backup = original_of(work)
+    backup = backup_of(work)
     if not backup.exists():
         shutil.copy2(work, backup)
     tmp = work.with_name(f"~${work.name}.{uuid.uuid4().hex[:8]}.tmp")

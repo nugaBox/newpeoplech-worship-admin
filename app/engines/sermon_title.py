@@ -24,7 +24,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from app.engines.obs_text import REF_RE
+from app.engines.scripture import format_text_reference
 from app.engines.worship_ppt import break_title
 
 LINE_BREAK_PS = "\r"
@@ -77,8 +77,8 @@ def title_text(title: str, max_chars: int) -> tuple[str, int]:
 
 
 def reference_text(raw: str) -> str:
-    m = REF_RE.search(raw or "")
-    return f"{m.group(1)} {m.group(2)}장 {m.group(3)}절" if m else (raw or "").strip()
+    """'에스더 9장 18~32절', 시편은 '시편 90편 1~6절'."""
+    return format_text_reference(raw)
 
 
 def feast_label(name: str) -> str:

@@ -3,9 +3,9 @@
 인증은 `AuthMiddleware`가 /api/automation/* 에 X-Worship-Api-Key로 한다.
 
     GET  /api/automation/sermons/search?date=YYYY-MM-DD   → 낮·찬양 원고 후보
-    POST /api/automation/sermons/prepare                  → 주 폴더에 <제목>.hwpx·<제목>_원본.hwpx, 원고 텍스트
+    POST /api/automation/sermons/prepare                  → 주 폴더에 주일낮예배_<제목>.hwpx·주일찬양예배_<제목>.hwpx, 원고 텍스트
     GET  /api/automation/sermons/file?date=&service=      → 작업본 hwpx 내려받기
-    PUT  /api/automation/sermons/file?date=&service=      → 작업본 올리기(덮어쓰기 전 백업)
+    PUT  /api/automation/sermons/file?date=&service=      → 작업본 올리기(덮어쓰기 전 <작업본>_백업.hwpx, 없을 때만)
     GET  /api/automation/sermons/title-image?date=        → 설교 영상 타이틀 JPG(낮 예배) 내려받기
     POST /api/automation/sermons/title-image?date=&force= → 타이틀 JPG 만들기(Photoshop, scripts/make_sermon_title.py)
     POST /api/automation/sermons/video-post?date=&dry_run= → 홈페이지 설교 영상 글 올리기(scripts/upload_sermon_video.py)
@@ -85,7 +85,7 @@ class PrepareRequest(BaseModel):
 class ServicePrepared(BaseModel):
     title: str
     file: str
-    original_file: str | None
+    original_file: str | None = Field(None, description="옛 호환용 — _원본.hwpx를 더 만들지 않아 늘 null")
     existing: bool
     source: str | None = None
     converted_seconds: float | None = None
@@ -150,7 +150,7 @@ class LibraryRefresh(BaseModel):
 
 class UploadResponse(BaseModel):
     file: str
-    backup: str
+    backup: str = Field(description="덮어쓰기 전 상태를 둔 <작업본>_백업.hwpx(처음 올릴 때만 만든다)")
     size: int
 
 
@@ -207,7 +207,7 @@ def search_sermons(date: str = Query(..., description="주일 YYYY-MM-DD"),
             candidates = SF.search_candidates(title, root.path, reference=reference)
         except OSError as exc:
             raise HTTPException(503, f"원고 폴더를 읽는 중 오류가 났습니다({root.path}): {exc}") from exc
-        work = SF.find_work_file(folder, title)
+        work = SF.find_work_file(folder, title, service)
         setattr(result, service, ServiceSearch(
             title=title, reference=reference,
             candidates=[Candidate(**c) for c in candidates],
@@ -232,13 +232,13 @@ def prepare_sermons(body: PrepareRequest) -> PrepareResponse:
                 response.errors[service] = f"목차에 {SERVICE_FIELDS[service][2]} 설교 제목이 비어 있어 만들지 않았습니다."
             continue
         # 고르지 않았고 이미 준비된 작업본도 없으면 건너뛴다
-        if not rel and not SF.find_work_file(folder, title):
+        if not rel and not SF.find_work_file(folder, title, service):
             continue
         try:
             if rel and root is None:
                 root = SF.resolve_source_root()
             # 한글 COM 변환이 있을 수 있어 COM 초기화를 짝지어 부른다. 실패해도 다른 예배는 계속.
-            r = com_call(SF.prepare_service, sunday, title, root.path if root else None, rel)
+            r = com_call(SF.prepare_service, sunday, title, root.path if root else None, rel, service)
         except SF.SermonFileError as exc:
             response.errors[service] = str(exc)
             continue
@@ -250,7 +250,7 @@ def prepare_sermons(body: PrepareRequest) -> PrepareResponse:
         if root and root.note and rel and not r.existing:
             notes.append(root.note)
         setattr(response, service, ServicePrepared(
-            title=title, file=r.file, original_file=r.original_file, existing=r.existing,
+            title=title, file=r.file, original_file=None, existing=r.existing,
             source=r.source, converted_seconds=r.converted_seconds, notes=notes, text=r.text))
     if response.day is None and response.praise is None and not response.errors:
         raise HTTPException(400, "picks에 원고 경로가 없고 주 폴더에 준비된 작업본도 없습니다.")
@@ -262,9 +262,14 @@ def _work_file(date_text: str, service: str) -> tuple[str, Path]:
     title, _ = _title_of(_outline_fields(sunday), service)
     if not title:
         raise HTTPException(404, f"목차에 {SERVICE_FIELDS[service][2]} 설교 제목이 비어 있습니다.")
-    work = SF.find_work_file(SF.week_dir(sunday), title)
+    work = SF.find_work_file(SF.week_dir(sunday), title, service)
     if not work:
-        raise HTTPException(404, f"{SF.week_dir(sunday)}에 '{title}' 작업본 hwpx가 없습니다. 먼저 prepare를 부르세요.")
+        try:
+            want = SF.work_filename(service, title)
+        except SF.SermonFileError:
+            want = f"'{title}' 작업본 hwpx"
+        raise HTTPException(404, f"{SF.week_dir(sunday)}에 {want}가 없습니다(예전 이름 '{title}.hwpx'도 없음). "
+                                 "먼저 prepare를 부르세요.")
     return title, work
 
 

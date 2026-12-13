@@ -12,7 +12,7 @@ API 키로 아래 흐름을 그대로 돌려(`dry_run`) 확인했다 — 낮·�
  ├ A. 목차 등록 + PPT 1차 초안 ───────────▶ 교회 PC: 목차 저장 → 낮·찬양 자리 덱(절기·헌신이면 그 덱) 초안·저장 (약 1분)
  ├ B. 설교 원고 검색 ──────────────────────▶ 교회 PC: 원고 폴더에서 낮·찬양 설교 제목으로 후보
  │     └ 확인 ① "이 원고 맞나요?"
- ├ C. 원고 준비 ──────────────────────────▶ 교회 PC: D:\설교 영상\YYYY\YYYYMMDD\<제목>.hwpx + _원본.hwpx, 원고 텍스트
+ ├ C. 원고 준비 ──────────────────────────▶ 교회 PC: D:\설교 영상\YYYY\YYYYMMDD\주일낮예배_<제목>.hwpx·주일찬양예배_<제목>.hwpx, 원고 텍스트
  ├ D. 소제목 · 참조구절 (맥의 Claude가 원고 텍스트로)
  │     └ 확인 ② "소제목 몇 안? 참조구절 이대로?"
  ├ E. 원고 hwpx 반영(형광펜·소제목 굵게) ──▶ 교회 PC: 내려받기 → 수정 → 올리기(백업 후)
@@ -27,7 +27,7 @@ API 키로 아래 흐름을 그대로 돌려(`dry_run`) 확인했다 — 낮·�
 | 덱 고르기 | `R_A_예배명`이 있으면 `예배 PPT\절기예배\<절기>-YYYY.pptx`, `R_B_예배명`이 "○○ 헌신예배"면 `예배 PPT\헌신예배\○○-YYYY.pptx`. 없으면 주일낮/주일찬양 + 경고. |
 | 저장 | 주일낮·주일찬양: `■ PPT\주일낮예배-YYYY.pptx`·`주일찬양예배-YYYY.pptx` 덮어쓰기 + `■ PPT\예배 PPT\<이름>-YYYYMMDD.pptx` 복사본. 절기·헌신: 그 덱 제자리 + 같은 폴더 `<이름>-YYYYMMDD.pptx`. 결과의 `results.<day|praise>.deck`·`copy`로 보고. |
 | 원고 소제목 | 원고에 이미 소제목이 있으면(`** 소제목` 또는 `1. 소제목` 줄) 그것이 PPT 설교목차와 같다(11/29 낮 4개·찬양 5개 모두 일치). 그때는 그 소제목을 1순위로 제안한다. 없을 때만 sermon-outline-titles 규칙으로 3안. |
-| 참조구절 | `"책 N장 M절"`이면 절 전체. 원고가 일부만 인용하면 `"책 N장 M절 :: … 인용 부분 …"`(절 번호는 넣지 않는다 — 자동 번호가 붙는다). 원고 순서대로. |
+| 참조구절 | `"책 N장 M절"`(시편은 `"시편 90편 4절"`·`"시 90편 4~6절"`도 됨)이면 절 전체. 원고가 일부만 인용하면 `"책 N장 M절 :: … 인용 부분 …"`(절 번호는 넣지 않는다 — 자동 번호가 붙는다). 원고 순서대로. |
 | 광고 | 기본은 그대로 둔다(낮예배 광고는 사람이 만든다). 나중에 `services:["praise"], ads:"require"`로 맞춘다. |
 | 교독문 | 주보 번호와 본문 제목이 다르면 본문 제목으로 고르고 경고(11/29: 주보 97번 ≠ 요한복음 3장 → 77번). 보고에 그대로 전한다. |
 | 소요 시간 | 1차·2차 초안 각각 약 1분, 원고 검색 4초, 준비 0.1초(이미 있음)~11초(hwp 변환). |
@@ -40,8 +40,8 @@ API 키로 아래 흐름을 그대로 돌려(`dry_run`) 확인했다 — 낮·�
 | `GET /jobs/{id}` | `status`(queued·running·done·failed), `notes`, `results.<day/praise>`{kind, deck, copy_path, preview, warnings, ok, error}, `steps`(로그) |
 | `GET /jobs/{id}/preview?service=day|praise` | 전체 슬라이드 미리보기 PNG(번호 표시) |
 | `GET /sermons/search?date=` | `day`·`praise`: `{title, reference, candidates:[{path, name, folder, score, doc_title, doc_reference}], prepared:[D: 작업본]}` |
-| `POST /sermons/prepare` | `{date, picks:{day, praise}}` → `{day:{file, original_file, existing, text, notes}, praise:{…}, errors:{}}` |
-| `GET`·`PUT /sermons/file?date=&service=day|praise` | 원고 작업본 hwpx 내려받기·올리기(올리기 전 `_형광펜전백업` 백업, `_원본`은 못 바꿈) |
+| `POST /sermons/prepare` | `{date, picks:{day, praise}}` → `{day:{file, original_file(늘 null — _원본 안 만듦), existing, text, notes}, praise:{…}, errors:{}}`. 파일명 `주일낮예배_<제목>.hwpx`/`주일찬양예배_<제목>.hwpx`(제목의 `^`는 띄어쓰기, `\ / : * ? " < > |` 제거). 예전 주의 `<제목>.hwpx`도 찾는다 |
+| `GET`·`PUT /sermons/file?date=&service=day|praise` | 원고 작업본 hwpx 내려받기·올리기(처음 올릴 때만 `<작업본>_백업.hwpx`로 백업 — 응답 `backup`, `_백업`·예전 `_원본`은 못 바꿈) |
 
 ## 키를 새로 발급하려면 (발급 사이트는 없다)
 
@@ -98,7 +98,7 @@ jubo-finalize 스킬을 고쳐줘. 기존 단계(PDF·인쇄용 hwpx·JPG·홈�
 
 ## N+2. 원고 준비
 POST /sermons/prepare {"date": 날짜, "picks": {"day": 경로, "praise": 경로}}
-→ D:\설교 영상\YYYY\YYYYMMDD\에 <주보 설교제목>.hwpx·_원본.hwpx가 생기고(이미 있으면 그대로, existing:true) 원고 text가 온다.
+→ D:\설교 영상\YYYY\YYYYMMDD\에 주일낮예배_<주보 설교제목>.hwpx·주일찬양예배_<주보 설교제목>.hwpx가 생기고(이미 있으면 그대로, existing:true — 예전 이름 <제목>.hwpx도 그대로 쓴다) 원고 text가 온다. _원본.hwpx는 만들지 않는다(original_file은 늘 null).
 errors가 있으면 그 예배만 건너뛰고 보고한다.
 
 ## N+3. 소제목·참조구절과 확인 ② (예배마다, 원고 text로)
@@ -106,6 +106,7 @@ errors가 있으면 그 예배만 건너뛰고 보고한다.
   없으면 sermon-outline-titles 스킬 규칙으로 5단락·소제목 3세트를 만든다.
 - 참조구절: sermon-reference-verses 스킬 규칙으로 원고 순서대로 뽑는다(설교 본문 R_A_본문/R_B_본문은 제외).
   PPT용 형식: 절 전체면 "책 N장 M절", 원고가 일부만 인용하면 "책 N장 M절 :: … 인용 부분 …"(절 번호는 넣지 않음).
+  시편은 "시편 N편 M절"로 쓴다(장도 받지만 슬라이드에는 편으로 나온다).
   항목에 ';'와 소제목에 '|'는 쓰지 않는다.
 - N 단계 작업 결과(GET /jobs/{job_id})도 이때 확인해 함께 보고한다(실패면 그 내용).
 - 사용자에게 한 번에 보여 주고 고르게 한다: 낮·찬양 각각 소제목 안 + 참조구절 목록. "낮 원고 소제목, 찬양 1안"처럼 답하게 한다.
@@ -115,6 +116,8 @@ errors가 있으면 그 예배만 건너뛰고 보고한다.
 - GET /sermons/file?date=날짜&service=day|praise 로 작업본을 받아, 형광펜은 sermon-reference-verses, 소제목 굵게는
   sermon-titles-to-hwpx 규칙대로 고친 뒤 PUT /sermons/file?date=날짜&service=… (본문=파일 바이트,
   Content-Type: application/octet-stream)으로 올린다. 원고 글자는 바꾸지 않는다.
+- 작업본은 서버가 예배 접두(주일낮예배_/주일찬양예배_, 없으면 예전 <제목>.hwpx)로 고른다. 백업은 처음 올릴 때만
+  서버가 <작업본>_백업.hwpx로 만든다(응답 backup). _원본.hwpx는 만들거나 찾지 않는다.
 - 작업본에 이미 굵은 소제목·형광펜이 있으면(사람이 먼저 했거나 원고에 원래 있음) 그 부분은 다시 넣지 않는다.
 
 ## N+5. 예배 PPT 2차 반영

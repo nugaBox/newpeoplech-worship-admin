@@ -16,8 +16,8 @@ ALIASES_PATH = Path(__file__).resolve().parent.parent / "data" / "bible_book_ali
 
 SECTION_HEADING_RE = re.compile(r"^<[^>]+>\s*")
 CHAPTER_VERSE_RE = re.compile(
-    r"^\s*(\d+)\s*(?:장\s*)?"
-    r"(?:(?:[:：]\s*|\s+)(\d+)\s*(?:절)?)?"
+    r"^\s*(\d+)\s*(?:[장편]\s*)?"  # 시편은 '90편 4절'처럼 '편'으로 쓴다
+    r"(?:(?:[:：]\s*|\s+|(?<=[장편]))(\d+)\s*(?:절)?)?"
     r"(?:\s*(?:-|~|～)\s*(\d+)\s*절?)?"
     r"\s*$"
 )
@@ -68,6 +68,63 @@ class ParsedReference:
 
 class ScriptureError(ValueError):
     """성경 조회·파싱 오류."""
+
+
+# 주보 본문 필드(R_A_본문 등)·슬라이드 제목의 '책 N장 M~K절' / 시편 '책 N편 M~K절'.
+# 그룹: 1 책, 2 장(편) 번호, 3 '장'|'편', 4 절(범위·쉼표 가능)
+REF_TEXT_RE = re.compile(r"([가-힣]+)\s*(\d+)\s*([장편])\s*([\d~\-,]+)\s*절")
+PSALMS_ABBR = "시"
+
+
+def chapter_unit(book: str) -> str:
+    """장 단위 글자. 시편만 '편'(시편 90편), 나머지는 '장'."""
+    key = _normalize_book_token(book or "")
+    if not key:
+        return "장"
+    try:
+        alias_map, _ = _load_book_maps()
+    except OSError:
+        return "편" if key in ("시", "시편") else "장"
+    return "편" if alias_map.get(key) == PSALMS_ABBR else "장"
+
+
+@dataclass(frozen=True)
+class TextReference:
+    """글 속 '책 N장 M~K절'(시편은 '편') 한 곳."""
+
+    book: str
+    chapter: str
+    verses: str
+    start: int
+    end: int
+
+    @property
+    def unit(self) -> str:
+        return chapter_unit(self.book)
+
+    @property
+    def label(self) -> str:
+        """'에스더 2장 1~7절', '시편 90편 1~6절'."""
+        return f"{self.book} {self.chapter}{self.unit} {self.verses}절"
+
+    @property
+    def compact(self) -> str:
+        """공백 없는 비교용 '시편90편1~6절'."""
+        return f"{self.book}{self.chapter}{self.unit}{self.verses}절"
+
+
+def find_text_reference(text: str) -> TextReference | None:
+    """주보 본문 필드·슬라이드 글에서 첫 '책 N장(편) M~K절'. 없으면 None."""
+    m = REF_TEXT_RE.search(text or "")
+    if not m:
+        return None
+    return TextReference(m.group(1), m.group(2), m.group(4), m.start(), m.end())
+
+
+def format_text_reference(raw: str) -> str:
+    """'시편90편 1~6절' → '시편 90편 1~6절'. 못 읽으면 앞뒤 공백만 뗀 원문."""
+    ref = find_text_reference(raw)
+    return ref.label if ref else (raw or "").strip()
 
 
 _bible_index: dict[tuple[str, int, int], Verse] | None = None
@@ -258,7 +315,7 @@ def _match_book(reference: str) -> tuple[str, str, str]:
 
 
 def parse_reference(reference: str) -> ParsedReference:
-    """'시편 1:1', '시 1:1-3', '요한복음3:16' 등을 파싱."""
+    """'시편 1:1', '시 1:1-3', '요한복음3:16', '고린도후서 12장 9절', '시편 90편 4절', '시 90편 4~6절' 등을 파싱."""
     raw = reference.strip()
     if not raw:
         raise ScriptureError("구절 참조가 비어 있습니다.")
@@ -285,7 +342,7 @@ def parse_reference(reference: str) -> ParsedReference:
 
     max_verse = _chapter_verse_counts.get((abbr, chapter))
     if max_verse is None:
-        raise ScriptureError(f"{book_name} {chapter}장을 찾을 수 없습니다.")
+        raise ScriptureError(f"{book_name} {chapter}{chapter_unit(abbr)}을 찾을 수 없습니다.")
 
     if verse_single is None:
         verse_start, verse_end = 1, max_verse
@@ -297,7 +354,7 @@ def parse_reference(reference: str) -> ParsedReference:
 
     if verse_start < 1 or verse_end < verse_start or verse_end > max_verse:
         raise ScriptureError(
-            f"{book_name} {chapter}장에는 {max_verse}절까지 있습니다. "
+            f"{book_name} {chapter}{chapter_unit(abbr)}에는 {max_verse}절까지 있습니다. "
             f"요청: {verse_start}~{verse_end}절"
         )
 
@@ -339,10 +396,11 @@ def format_reference_label(verses: list[Verse]) -> str:
 
     first = verses[0]
     last = verses[-1]
+    unit = "편" if first.abbr == PSALMS_ABBR else "장"  # 시편 90편 4절
     if first.chapter == last.chapter and first.verse == last.verse:
-        return f"{first.book_name} {first.chapter}장 {first.verse}절"
+        return f"{first.book_name} {first.chapter}{unit} {first.verse}절"
     if first.chapter == last.chapter:
-        return f"{first.book_name} {first.chapter}장 {first.verse}~{last.verse}절"
+        return f"{first.book_name} {first.chapter}{unit} {first.verse}~{last.verse}절"
     return (
         f"{first.book_name} {first.chapter}:{first.verse}"
         f"~{last.chapter}:{last.verse}"

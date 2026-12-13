@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import uuid
 import urllib.error
@@ -29,7 +30,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from app.config import settings  # noqa: E402
 from app.engines import sermon_title as ST  # noqa: E402
 from app.engines import worship_ppt as W  # noqa: E402
-from app.engines.obs_text import REF_RE, SERIES_RE  # noqa: E402
+from app.engines.obs_text import SERIES_RE  # noqa: E402
+from app.engines.scripture import find_text_reference  # noqa: E402
 from build_worship_ppt import korean_date, outline_fields  # noqa: E402
 
 API = os.environ.get("SIIRU_API_BASE", "https://www.newpeoplech.com")
@@ -91,6 +93,11 @@ def _multipart(fields: list[tuple[str, str]], files: list[tuple[str, Path]]) -> 
     return b"".join(out), f"multipart/form-data; boundary={b}"
 
 
+def post_title(raw: str) -> str:
+    """게시글 제목. 주보 제목의 '^'(PPT 줄바꿈 표시)는 한 칸 띄어쓰기로, 겹친 공백은 하나로."""
+    return re.sub(r"\s+", " ", (raw or "").replace("^", " ")).strip()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True, help="주일 YYYY-MM-DD")
@@ -101,16 +108,16 @@ def main() -> None:
     sunday = date.fromisoformat(a.date)
 
     f = outline_fields(korean_date(sunday))
-    title = (f.get("R_A_설교제목") or "").strip()
+    title = post_title(f.get("R_A_설교제목") or "")
     if not title:
         raise SystemExit("[중단] 목차에 R_A_설교제목이 없습니다.")
     ref = ST.reference_text(f.get("R_A_본문") or "")
     kind = W.resolve_services(f, sunday)["day"].kind
     ctgry = "2" if kind == "feast_day" else "1"
     theme = ""
-    sm, bm = SERIES_RE.search(f.get("R_A_강해표시") or ""), REF_RE.search(f.get("R_A_본문") or "")
+    sm, bm = SERIES_RE.search(f.get("R_A_강해표시") or ""), find_text_reference(f.get("R_A_본문") or "")
     if sm and bm:
-        theme = f"{bm.group(1)} 강해"
+        theme = f"{bm.book} 강해"
     img = ST.output_path(Path(settings.sermon_video_root), sunday)
     if not a.no_image and not img.is_file():
         raise SystemExit(f"[중단] 타이틀 JPG가 없습니다: {img}  (scripts\\make_sermon_title.py로 먼저 만들거나 --no-image)")

@@ -1,6 +1,6 @@
 /* 예배 대시보드 (/dashboard) — 다크 전용.
    1번 모니터 좌측 하단 Chrome --app 창, 보이는 내용 영역 843×330 기준 (app/engines/dashboard_window.py).
-   이 크기에서 세로 스크롤·겹침이 없어야 한다: 위에서부터 머리줄 32 / 실행줄 96 / 순서(남는 높이) / 음악 54.
+   이 크기에서 세로 스크롤·겹침이 없어야 한다: 위에서부터 머리줄 32 / 실행줄 96 / 예배 PPT+메모(남는 높이) / 음악 54.
    관리자 화면 CSS(admin.css·worship-admin.css)는 불러오지 않는다 — 여기 변수만 쓴다. */
 
 :root {
@@ -183,6 +183,12 @@ body.dash-body {
   color: var(--text-muted);
   font-size: 11px;
   text-decoration: none;
+}
+
+button.dash-admin-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .dash-admin-link:hover {
@@ -443,7 +449,7 @@ body.dash-body {
   color: var(--text-secondary);
 }
 
-/* ── 3. 이번 주 순서 / 파일 고르기 ─────────────────────────── */
+/* ── 3. 이번 주 예배 PPT·설교목차 + 메모 / 파일 고르기 ──────── */
 .dash-stage {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -455,135 +461,176 @@ body.dash-body {
   grid-area: 1 / 1;
 }
 
-.dash-order {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 0 12px 0 14px;
-}
-
-.dash-order-title {
-  flex-shrink: 0;
-  font-size: 13px;
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-.dash-order-body {
-  flex: 1 1 0;
+.dash-week {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 10px;
   min-width: 0;
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
+  min-height: 0;
+}
+
+/* 버튼 5개 — 낮(PPT/목차) | 오후(PPT/목차) | 예배준비폴더(두 줄 높이).
+   843×330 에서 줄 높이 94px → 버튼 43px, 843×300 에서는 28px 라 작은 글씨(파일 이름)는 숨긴다 */
+.dash-decks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "day praise folder"
+    "day_outline praise_outline folder";
   gap: 8px;
-  overflow-x: auto;
-  overflow-y: hidden;
+  min-width: 0;
+  min-height: 0;
 }
 
-.dash-order-body::-webkit-scrollbar { height: 4px; }
-.dash-order-body::-webkit-scrollbar-thumb { background: transparent; border-radius: 4px; }
-.dash-order-body:hover::-webkit-scrollbar-thumb { background: var(--border-strong); }
+.dash-deck[data-deck="day"] { grid-area: day; }
+.dash-deck[data-deck="day_outline"] { grid-area: day_outline; }
+.dash-deck[data-deck="praise"] { grid-area: praise; }
+.dash-deck[data-deck="praise_outline"] { grid-area: praise_outline; }
+.dash-deck[data-deck="week_folder"] { grid-area: folder; }
 
-.dash-order-reload {
-  width: 36px;
-  height: 36px;
-}
-
-.dash-group-label {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  height: 44px;
-  padding: 0 2px 0 4px;
-  font-size: 11px;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.dash-group-label.has-divider {
-  margin-left: 4px;
-  padding-left: 12px;
-  border-left: 1px solid var(--border-default);
-}
-
-.dash-step {
-  flex: 0 0 auto;
-  max-width: 180px;
-  height: 44px;
+.dash-deck {
+  min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  gap: 1px;
-  padding: 0 11px;
-  border: 1px solid var(--border-strong);
+  gap: 2px;
+  padding: 0 10px;
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-control);
-  background: var(--bg-field);
+  background: var(--bg-card);
   color: var(--text-primary);
   text-align: left;
   transition: background .12s ease, border-color .12s ease;
 }
 
-.dash-step:hover {
+.dash-deck:hover:not(:disabled) {
   background: var(--bg-hover);
+  border-color: var(--border-strong);
 }
 
-.dash-step-label {
+.dash-deck:disabled {
+  cursor: not-allowed;
+}
+
+.dash-deck.is-busy {
+  cursor: progress;
+  opacity: .6;
+}
+
+.dash-deck-top {
+  max-width: 100%;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  color: var(--text-secondary);
-  white-space: nowrap;
+  gap: 7px;
+  min-width: 0;
 }
 
-.dash-step-value {
-  max-width: 100%;
-  font-size: 14.5px;
+.dash-deck-top i {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--accent-run);
+}
+
+.dash-deck[data-deck$="_outline"] .dash-deck-top i,
+.dash-deck[data-deck="week_folder"] .dash-deck-top i {
+  color: var(--text-secondary);
+}
+
+.dash-deck-label {
+  min-width: 0;
+  font-size: 13.5px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.dash-step-done {
-  display: none;
-  font-size: 10px;
-  color: var(--accent-run);
-}
-
-.dash-step.is-done {
-  background: var(--bg-card);
-  border-color: var(--border-default);
-}
-
-.dash-step.is-done .dash-step-value {
+.dash-deck-sub {
+  max-width: 100%;
+  font-size: 11px;
   color: var(--text-muted);
-}
-
-.dash-step.is-done .dash-step-done {
-  display: inline;
-}
-
-.dash-step.is-next {
-  border-color: var(--accent-run);
-}
-
-.dash-order-empty {
-  margin: 0;
-  font-size: 12.5px;
-  color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.dash-order-empty.is-error {
-  color: var(--danger);
+.dash-deck.is-missing .dash-deck-top,
+.dash-deck.is-missing .dash-deck-top i {
+  color: var(--text-muted);
 }
 
-/* 파일 고르기 — 순서 카드를 그대로 덮는다 */
+.dash-deck.is-missing .dash-deck-sub { color: var(--danger); }
+
+@media (max-height: 315px) {
+  .dash-deck-sub { display: none; }
+}
+.dash-deck.is-stale .dash-deck-sub { color: var(--danger); }
+
+/* 메모 — 안에서만 스크롤 */
+.dash-memo {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dash-memo:focus-within {
+  border-color: var(--border-strong);
+}
+
+.dash-memo-text {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  padding: 7px 10px 7px 11px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  overflow-y: auto;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.dash-memo-text:focus-visible {
+  outline: 0;
+}
+
+.dash-memo-text::placeholder {
+  color: var(--text-muted);
+}
+
+.dash-memo-text::-webkit-scrollbar { width: 4px; }
+.dash-memo-text::-webkit-scrollbar-thumb { background: transparent; border-radius: 4px; }
+.dash-memo:hover .dash-memo-text::-webkit-scrollbar-thumb { background: var(--border-strong); }
+
+/* 저장 상태 — 오른쪽 아래 작은 글씨 */
+.dash-memo-state {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--bg-card);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.dash-memo-state:empty { display: none; }
+.dash-memo-state.is-saved { color: var(--accent-run); }
+.dash-memo-state.is-error { color: var(--danger); }
+
+/* 파일 고르기 — PPT 버튼·메모 줄을 그대로 덮는다 */
 .dash-candidates {
   z-index: 2;
   display: flex;

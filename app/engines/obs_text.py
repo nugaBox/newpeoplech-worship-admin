@@ -19,11 +19,14 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from app.engines.scripture import REF_TEXT_RE, find_text_reference, format_text_reference
+
 SLOT_DIR = {"day": "오전", "praise": "오후"}
 DEFAULT_NAME = {"day": "주일낮예배", "praise": "주일찬양예배"}
 PREFIX = {"day": "R_A_", "praise": "R_B_"}
 LEADER_FIELD = {"day": "R_A_설교자", "praise": "R_B_인도자"}
-REF_RE = re.compile(r"([가-힣]+)\s*(\d+)\s*장\s*([\d~\-,]+)\s*절")
+# 본문 필드 '책 N장 M~K절'(시편은 '편') — scripture에 하나로 둔다. 그룹 1 책, 2 장, 3 장|편, 4 절
+REF_RE = REF_TEXT_RE
 SERIES_RE = re.compile(r"강해\s*\(\s*(\d+)\s*\)")
 ROLE_TITLES = ("안수집사", "전도사", "목사", "장로", "권사", "집사", "형제", "자매", "성도", "강도사")
 FILES = ("예배명", "설교자막", "설교제목", "설교본문", "설교부제목", "대표기도")
@@ -57,8 +60,7 @@ def format_person(raw: str, wide_gap: bool = False) -> str:
 
 
 def _reference(raw: str) -> str:
-    m = REF_RE.search(raw or "")
-    return f"{m.group(1)} {m.group(2)}장 {m.group(3)}절" if m else (raw or "").strip()
+    return format_text_reference(raw)  # '시편 90편 1~6절' / '에스더 10장 1~3절'
 
 
 def build_values(service: str, fields: dict[str, str]) -> tuple[dict[str, str], list[str]]:
@@ -68,15 +70,15 @@ def build_values(service: str, fields: dict[str, str]) -> tuple[dict[str, str], 
     if "예배" not in name:  # 비었거나 '찬양과 경배'처럼 주보 순서 제목이면 기본 예배 이름(주일찬양예배 등)
         name = DEFAULT_NAME[service]
     # 주보 제목의 '^'는 PPT 줄바꿈 표시 — 방송 자막에서는 한 줄로
-    title = re.sub(r"\s*\^\s*", " ", (fields.get(f"{p}설교제목") or "")).strip()
+    title = re.sub(r"\s+", " ", re.sub(r"\s*\^\s*", " ", (fields.get(f"{p}설교제목") or ""))).strip()
     ref = _reference(fields.get(f"{p}본문") or "")
     leader = format_person(fields.get(LEADER_FIELD[service]) or "") or "장  실 목사"
     series = (fields.get(f"{p}강해표시") or "").strip()
     sub = f"{name} 설교"
     sm = SERIES_RE.search(series)
     if sm:
-        book = REF_RE.search(fields.get(f"{p}본문") or "")
-        sub += f" | {book.group(1)} 강해 ({sm.group(1)})" if book else f" | 강해 ({sm.group(1)})"
+        book = find_text_reference(fields.get(f"{p}본문") or "")
+        sub += f" | {book.book} 강해 ({sm.group(1)})" if book else f" | 강해 ({sm.group(1)})"
     kind = (fields.get(f"{p}기도구분") or "").strip()
     prayer = "" if "목양" in kind else format_person(fields.get(f"{p}기도자") or "", wide_gap=True)
     if not title:

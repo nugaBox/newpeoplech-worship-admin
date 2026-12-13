@@ -5,9 +5,10 @@
 1) 검색: 낮·찬양 1위 후보 출력
 2) 빈 폴더에서 prepare(hwp→hwpx 한글 변환) → zip·mimetype·텍스트 확인
 3) 다시 prepare → existing=true
-4) GET file / PUT file → 백업은 _원본 하나만(다른 백업 없음), _원본 그대로
+4) GET file / PUT file → 백업은 <작업본>_백업.hwpx 하나만(처음 올리기 전 상태 그대로), _원본 없음
 5) 경로 탈출(..\\) 거부
-한글(COM)이 필요하다. 실제 폴더는 건드리지 않는다.
+한글(COM)·원고 폴더(NAS)가 필요하다. 실제 폴더는 건드리지 않는다.
+이름·호환 규칙만 볼 때는 한글 없이 도는 scripts/test_sermon_naming.py.
 """
 
 from __future__ import annotations
@@ -134,9 +135,11 @@ def main() -> int:
             if not p:
                 check(False, f"{svc} 결과 없음")
                 continue
-            work, orig = Path(p["file"]), Path(p["original_file"])
+            work = Path(p["file"])
             check(not p["existing"], f"{svc} existing=false")
-            check(work.is_file() and orig.is_file(), f"{svc} 파일 생성 {work.name}, {orig.name}")
+            check(p["original_file"] is None, f"{svc} original_file=null")
+            check(work.is_file() and work.name == SF.work_filename(svc, p["title"]), f"{svc} 파일 생성 {work.name}")
+            check(not list(work.parent.glob("*_원본.hwpx")), f"{svc} _원본 없음")
             with zipfile.ZipFile(work) as z:
                 check(z.read("mimetype") == SF.HWPX_MIMETYPE, f"{svc} mimetype")
             print(f"  {svc} 변환 {p['converted_seconds']}초, 글자 {len(p['text'])}, 앞부분: {p['text'][:120]!r}")
@@ -157,7 +160,7 @@ def main() -> int:
         check(r.status_code == 200 and r.content[:2] == b"PK", f"GET {r.status_code}, {len(r.content)}바이트")
         print(f"  Content-Disposition: {r.headers.get('content-disposition')}")
         work = Path(b2["praise"]["file"])
-        orig_hash = sha(SF.original_of(work))
+        orig_hash = sha(work)
         for i in (1, 2):
             r2 = client.put("/api/automation/sermons/file", params={"date": args.date, "service": "praise"},
                             content=r.content)
@@ -165,9 +168,10 @@ def main() -> int:
             time.sleep(1.1)
         names = sorted(p.name for p in work.parent.iterdir())
         print(f"  폴더: {names}")
-        check(not any(n.endswith("_형광펜전백업.hwpx") or "_백업-" in n for n in names), "_원본 외 백업 없음")
-        check(r2.json().get("backup") == str(SF.original_of(work)), "backup = _원본 경로")
-        check(sha(SF.original_of(work)) == orig_hash, "_원본 그대로")
+        check(not any(n.endswith(("_형광펜전백업.hwpx", "_원본.hwpx")) or "_백업-" in n for n in names),
+              "_백업 외 백업 없음")
+        check(r2.json().get("backup") == str(SF.backup_of(work)), "backup = _백업 경로")
+        check(sha(SF.backup_of(work)) == orig_hash, "_백업 = 처음 올리기 전 작업본")
         r3 = client.put("/api/automation/sermons/file", params={"date": args.date, "service": "praise"},
                         content=b"not a zip")
         check(r3.status_code == 400, f"zip 아닌 파일 거부 {r3.status_code} {r3.json()}")
@@ -185,7 +189,7 @@ def main() -> int:
             r4 = client.post("/api/automation/sermons/prepare", json={"date": args.date, "picks": {"day": bad}})
             err = r4.json().get("errors", {}).get("day", r4.text)
             check(r4.status_code == 200 and "day" in r4.json()["errors"], f"거부: {bad} → {err}")
-        check(not (work.parent / f"{b2['day']['title']}.hwpx").exists(), "탈출 시도로 파일이 생기지 않음")
+        check(not (work.parent / SF.work_filename("day", b2['day']['title'])).exists(), "탈출 시도로 파일이 생기지 않음")
     finally:
         client.close()
         settings.sermon_video_root = real_root

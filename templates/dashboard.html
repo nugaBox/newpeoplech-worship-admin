@@ -13,8 +13,7 @@
   <link rel="stylesheet" href="/static/admin/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <!-- 대시보드는 다크 전용 — 관리자 화면 CSS(admin.css 등)는 쓰지 않고 dashboard.css 하나로 그린다 -->
-  <link rel="stylesheet" href="/static/css/dashboard.css?v=20261212d">
-  <script id="dash-order-groups" type="application/json">{{ order_groups_json | safe }}</script>
+  <link rel="stylesheet" href="/static/css/dashboard.css?v=20261213a">
 </head>
 <body class="dash-body">
 <div class="dash">
@@ -27,6 +26,9 @@
       </select>
       <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
     </div>
+    <button type="button" class="dash-admin-link dash-outline-reload" id="dash-outline-reload" title="목차·예배 PPT 파일 다시 확인" aria-label="목차 다시 불러오기">
+      <i class="fa-solid fa-rotate-right"></i>
+    </button>
     <a class="dash-admin-link" href="/" target="_blank" rel="noopener" title="전체 관리자 화면 열기" aria-label="관리자 화면 열기">
       <i class="fa-solid fa-arrow-up-right-from-square"></i>
     </a>
@@ -94,14 +96,35 @@
     </div>
   </section>
 
-  <!-- 3. 이번 주 순서 (파일 고르기가 뜨면 같은 자리를 덮는다) -->
+  <!-- 3. 이번 주 예배 PPT·설교목차 열기 + 메모 (파일 고르기가 뜨면 같은 자리를 덮는다) -->
   <section class="dash-stage">
-    <div class="dash-card dash-order">
-      <span class="dash-order-title">이번 주 순서</span>
-      <div class="dash-order-body" id="dash-order"></div>
-      <button type="button" class="dash-icon-btn dash-order-reload" id="dash-outline-reload" title="목차 다시 불러오기" aria-label="목차 다시 불러오기">
-        <i class="fa-solid fa-rotate-right"></i>
-      </button>
+    <div class="dash-week">
+      <div class="dash-decks" id="dash-decks" role="group" aria-label="이번 주 예배 PPT 열기">
+        <button type="button" class="dash-deck" data-deck="day" disabled title="주일낮예배 PPT를 PowerPoint로 엽니다">
+          <span class="dash-deck-top"><i class="fa-solid fa-file-powerpoint" aria-hidden="true"></i><span class="dash-deck-label">낮예배 PPT</span></span>
+          <span class="dash-deck-sub">확인 중...</span>
+        </button>
+        <button type="button" class="dash-deck" data-deck="day_outline" disabled title="방송용 주일낮예배 설교목차 PPT를 엽니다">
+          <span class="dash-deck-top"><i class="fa-solid fa-list-ol" aria-hidden="true"></i><span class="dash-deck-label">낮예배 목차</span></span>
+          <span class="dash-deck-sub">확인 중...</span>
+        </button>
+        <button type="button" class="dash-deck" data-deck="praise" disabled title="주일찬양예배 PPT를 PowerPoint로 엽니다">
+          <span class="dash-deck-top"><i class="fa-solid fa-file-powerpoint" aria-hidden="true"></i><span class="dash-deck-label">오후예배 PPT</span></span>
+          <span class="dash-deck-sub">확인 중...</span>
+        </button>
+        <button type="button" class="dash-deck" data-deck="praise_outline" disabled title="방송용 주일찬양예배 설교목차 PPT를 엽니다">
+          <span class="dash-deck-top"><i class="fa-solid fa-list-ol" aria-hidden="true"></i><span class="dash-deck-label">오후예배 목차</span></span>
+          <span class="dash-deck-sub">확인 중...</span>
+        </button>
+        <button type="button" class="dash-deck" data-deck="week_folder" disabled title="이번 주 설교 영상 폴더를 탐색기로 엽니다">
+          <span class="dash-deck-top"><i class="fa-solid fa-folder-open" aria-hidden="true"></i><span class="dash-deck-label">예배준비폴더</span></span>
+          <span class="dash-deck-sub">확인 중...</span>
+        </button>
+      </div>
+      <div class="dash-card dash-memo">
+        <textarea class="dash-memo-text" id="dash-memo" spellcheck="false" maxlength="10000" placeholder="메모 (PTZ 프리셋 등) — 입력하면 자동 저장됩니다" aria-label="메모"></textarea>
+        <span class="dash-memo-state" id="dash-memo-state" aria-live="polite"></span>
+      </div>
     </div>
     <div class="dash-card dash-candidates" id="dash-candidates" hidden></div>
   </section>
@@ -145,7 +168,7 @@
 
 <script src="/static/js/toast.js?v=20261212b"></script>
 <script src="/static/js/quick-start-core.js"></script>
-<script src="/static/js/dashboard.js?v=20261212d"></script>
+<script src="/static/js/dashboard.js?v=20261213a"></script>
 <script src="/static/js/dashboard-music.js?v=20261212d"></script>
 </body>
 </html>
