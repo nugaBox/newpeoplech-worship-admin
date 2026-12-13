@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/static/admin/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <!-- 대시보드는 다크 전용 — 관리자 화면 CSS(admin.css 등)는 쓰지 않고 dashboard.css 하나로 그린다 -->
-  <link rel="stylesheet" href="/static/css/dashboard.css?v=20261213b">
+  <link rel="stylesheet" href="/static/css/dashboard.css?v=20261213c">
 </head>
 <body class="dash-body">
 <div class="dash">
@@ -166,10 +166,9 @@
       <input type="range" class="dash-range dash-music-vol" id="music-vol" min="0" max="100" value="80" aria-label="음량">
     </div>
     <span class="dash-divider" aria-hidden="true"></span>
-    <form class="dash-music-yt" id="music-yt-form" autocomplete="off">
-      <button type="submit" class="dash-music-yt-btn" id="music-yt-add" title="유튜브 소리 받아서 목록에 추가" aria-label="유튜브 추가"><i class="fa-brands fa-youtube"></i></button>
-      <input type="url" id="music-yt-url" maxlength="500" placeholder="유튜브 주소 붙여넣기" aria-label="유튜브 주소">
-    </form>
+    <button type="button" class="dash-music-manage" id="music-manage" title="음악 목록 관리 창 열기 — 파일 추가·유튜브 받기·빼기·순서" aria-label="음악 목록 관리">
+      <i class="fa-solid fa-list-ul" aria-hidden="true"></i><span>목록</span>
+    </button>
     <audio id="music-audio" preload="metadata"></audio>
   </section>
 </div>
@@ -178,6 +177,6 @@
 <script src="/static/js/quick-start-core.js"></script>
 <script src="/static/js/dash-select.js?v=20261213b"></script>
 <script src="/static/js/dashboard.js?v=20261213b"></script>
-<script src="/static/js/dashboard-music.js?v=20261212d"></script>
+<script src="/static/js/dashboard-music.js?v=20261213d"></script>
 </body>
 </html>

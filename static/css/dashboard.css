@@ -1053,67 +1053,31 @@ button.dash-admin-link {
   background: var(--border-default);
 }
 
-.dash-music-yt {
-  flex: 0 1 176px;
-  min-width: 120px;
+/* 음악 목록 관리 팝업 열기 */
+.dash-music-manage {
+  flex-shrink: 0;
   height: 36px;
-  margin: 0;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 10px 0 4px;
+  gap: 7px;
+  padding: 0 14px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-control);
   background: var(--bg-field);
-}
-
-.dash-music-yt:focus-within {
-  border-color: var(--text-secondary);
-}
-
-.dash-music-yt.is-busy {
-  opacity: .6;
-  pointer-events: none;
-}
-
-.dash-music-yt-btn {
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  display: inline-grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 13px;
-}
-
-.dash-music-yt-btn:hover {
   color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .12s ease;
+}
+
+.dash-music-manage:hover {
   background: var(--bg-hover);
 }
 
-.dash-music-yt input {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--text-primary);
-  font-size: 12.5px;
-}
-
-.dash-music-yt input::placeholder {
-  color: var(--text-muted);
-}
-
-.dash-music-yt input:disabled::placeholder {
-  color: var(--text-muted);
-  opacity: .7;
+.dash-music-manage i {
+  font-size: 12px;
+  color: var(--text-secondary);
 }
 
 /* ── 토스트(경고·오류) — toast.js 가 만든다. 머리줄 아래 오른쪽에 작게 ── */

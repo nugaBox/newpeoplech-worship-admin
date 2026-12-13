@@ -27,3 +27,5 @@ app/data/outlines.json
 # 예배 대시보드 메모 (운영 데이터)
 app/data/dashboard-memo.txt
 app/data/dashboard-memo.txt.tmp
+app/data/music_order.json
+app/data/music_order.json.tmp

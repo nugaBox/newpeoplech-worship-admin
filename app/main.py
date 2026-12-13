@@ -172,6 +172,16 @@ async def dashboard_page(request: Request) -> HTMLResponse:
     )
 
 
+@app.get("/dashboard/music", response_class=HTMLResponse)
+async def dashboard_music_page(request: Request) -> HTMLResponse:
+    """대시보드 음악 목록 관리 팝업 (파일 추가·유튜브·빼기·순서) — /api/music/* (app/routers/music.py)."""
+    return templates.TemplateResponse(
+        request=request,
+        name="music_manager.html",
+        context={"page_title": "음악 목록 관리"},
+    )
+
+
 @app.get("/settings")
 async def settings_redirect() -> RedirectResponse:
     return RedirectResponse(url="/", status_code=302)

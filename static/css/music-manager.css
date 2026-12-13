@@ -1,0 +1,452 @@
+/* 음악 목록 관리 팝업 (/dashboard/music) — 대시보드와 같은 다크 변수(dashboard.css :root)를 쓴다.
+   대시보드의 '목록' 버튼이 400×600 팝업 창으로 연다. */
+
+html,
+body.mm-body {
+  height: 100%;
+  margin: 0;
+}
+
+body.mm-body {
+  background: var(--bg-window);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mm button,
+.mm input {
+  font-family: inherit;
+  color: inherit;
+}
+
+.mm button {
+  cursor: pointer;
+}
+
+.mm :focus-visible {
+  outline: 2px solid var(--text-secondary);
+  outline-offset: 1px;
+}
+
+.mm {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  min-height: 0;
+}
+
+/* ── 머리 ── */
+.mm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mm-head-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mm-head-title > i {
+  color: var(--accent-run);
+}
+
+.mm-head h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.mm-count {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.mm-folder {
+  margin: -4px 0 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mm-icon-btn {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--bg-field);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.mm-icon-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.mm-icon-btn:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+/* ── 추가 ── */
+.mm-add {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+}
+
+.mm-yt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 3px 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--bg-field);
+}
+
+.mm-yt[hidden] {
+  display: none;
+}
+
+.mm-yt:focus-within {
+  border-color: var(--text-secondary);
+}
+
+.mm-yt-icon {
+  flex-shrink: 0;
+  color: #FF4E45;
+  font-size: 15px;
+}
+
+.mm-yt input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 13px;
+}
+
+.mm-yt input::placeholder {
+  color: var(--text-muted);
+}
+
+.mm-btn {
+  flex-shrink: 0;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--bg-field);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mm-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.mm-btn:disabled {
+  opacity: .5;
+  cursor: progress;
+}
+
+.mm-btn-primary {
+  border-color: var(--accent-run);
+  background: var(--accent-run);
+  color: #fff;
+}
+
+.mm-btn-primary:hover:not(:disabled) {
+  background: var(--accent-run-hover);
+}
+
+.mm-add-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mm-add-row .mm-hint {
+  margin-left: 4px;
+}
+
+#mm-yt-toggle.is-on {
+  border-color: var(--text-secondary);
+  background: var(--bg-hover);
+}
+
+.mm-hint {
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mm-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--accent-run);
+}
+
+.mm-progress[hidden] {
+  display: none;
+}
+
+/* ── 목록 ── */
+.mm-list-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.mm-list-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-default);
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.mm-save-state.is-saved { color: var(--accent-run); }
+.mm-save-state.is-error { color: var(--danger); }
+
+.mm-list {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.mm-list::-webkit-scrollbar { width: 6px; }
+.mm-list::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 6px; }
+
+.mm-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 6px 4px 4px;
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+}
+
+.mm-row:hover {
+  background: var(--bg-field);
+}
+
+.mm-row.is-dragging {
+  opacity: .4;
+}
+
+.mm-row.is-drop-before {
+  box-shadow: inset 0 2px 0 var(--accent-run);
+}
+
+.mm-row.is-drop-after {
+  box-shadow: inset 0 -2px 0 var(--accent-run);
+}
+
+.mm-row.is-new {
+  border-color: var(--accent-run);
+}
+
+.mm-handle {
+  flex: 0 0 22px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: grab;
+}
+
+.mm-num {
+  flex: 0 0 24px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.mm-title {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mm-title-main {
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mm-title-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.mm-row-btns {
+  flex-shrink: 0;
+  display: flex;
+  gap: 4px;
+  opacity: .55;
+}
+
+.mm-row:hover .mm-row-btns,
+.mm-row:focus-within .mm-row-btns {
+  opacity: 1;
+}
+
+.mm-row .mm-icon-btn {
+  width: 28px;
+  height: 28px;
+  flex-basis: 28px;
+}
+
+.mm-remove:hover:not(:disabled) {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.mm-remove.is-confirm {
+  width: auto;
+  padding: 0 8px;
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 1;
+}
+
+/* 유튜브 받는 중 — 자리만 잡은 스켈레톤 줄 */
+.mm-skeleton {
+  pointer-events: none;
+}
+
+.mm-sk {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--bg-field) 25%, var(--bg-hover) 50%, var(--bg-field) 75%);
+  background-size: 200% 100%;
+  animation: mm-sk-shine 1.2s ease-in-out infinite;
+}
+
+.mm-sk-main {
+  width: 70%;
+  height: 12px;
+  margin: 2px 0 6px;
+}
+
+.mm-sk-sub {
+  width: 32%;
+}
+
+@keyframes mm-sk-shine {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-sk { animation: none; }
+}
+
+.mm-empty {
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.mm-foot {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* 파일을 창 위로 끌고 왔을 때 */
+.mm-drop {
+  position: fixed;
+  inset: 8px;
+  z-index: 1080;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 2px dashed var(--accent-run);
+  border-radius: 14px;
+  background: rgba(11, 12, 15, .88);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.mm-drop[hidden] {
+  display: none;
+}
+
+.mm-drop i {
+  font-size: 30px;
+  color: var(--accent-run);
+}
+
+/* 알림 박스는 아래쪽에 (위쪽 다시 읽기 버튼을 가리지 않게) */
+.mm-body .dash-msg {
+  top: auto;
+  bottom: 12px;
+  transform: translateY(6px);
+}
+
+.mm-body .dash-msg.is-show {
+  transform: translateY(0);
+}

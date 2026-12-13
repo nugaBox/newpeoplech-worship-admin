@@ -1,11 +1,15 @@
 """작업표시줄 알림 영역(트레이) 아이콘 — 예배 관리 서버 상태 보기와 켜기·끄기·재시작.
 
-    .venv\\Scripts\\pythonw.exe bin\\tray.py      (시작프로그램 '예배관리 트레이' 바로가기가 이것을 띄운다)
+    .venv\\Scripts\\pythonw.exe bin\\tray.py      (시작프로그램 '예배관리' 바로가기가 이것을 띄운다)
+
+- 프로그램과 한 몸: 트레이를 켜면 서버도 켜고(일부러 중지한 상태가 아니면), 서버를 어떤 방법으로 켜든
+  start.py가 트레이를 띄운다(start.ensure_tray). 둘 중 무엇을 켜도 둘 다 뜬다.
 
 - 아이콘: 교회 그림 + 오른쪽 아래 점. 초록=정상, 노랑=켜는 중·응답 늦음, 빨강=꺼짐, 회색=일부러 중지함.
 - 마우스를 올리면: 서버 상태·포트·외부 주소 연결·마지막 확인 시각.
-- 오른쪽 클릭: 예배 관리 열기 / 설정 보기 / 서버 시작·재시작·중지 / 로그 폴더 / 트레이 닫기.
-  두 번 클릭하면 예배 관리를 연다.
+- 왼쪽 클릭: 예배 대시보드 창(1번 모니터 좌측 하단 작은 앱 창, bin/dashboard.bat 과 같은 동작)을 연다.
+  이미 떠 있으면 정해진 자리로 옮겨 앞으로 가져온다.
+- 오른쪽 클릭: 대시보드 창 열기 / 예배 관리 열기(브라우저) / 설정 보기 / 서버 시작·재시작·중지 / 로그 폴더 / 트레이 닫기.
 - '서버 중지'는 app/data/server.paused를 만들어 감시 작업(bin/_watchdog.py)이 다시 띄우지 않게 한다.
   시작·재시작하면 지운다.
 - 트레이를 닫아도 서버는 그대로 돈다.
@@ -193,6 +197,29 @@ class Tray:
         except Exception:
             pass
 
+    def open_dashboard(self, *_: object) -> None:
+        """대시보드 창 — 서버를 거치지 않고 이 트레이에서 띄운다(서버 재시작 때 창이 같이 꺼지지 않게)."""
+        if self.state not in ("ok", "slow"):
+            self.notify("서버가 켜져 있지 않아 대시보드를 열 수 없습니다. 오른쪽 클릭 > '서버 시작'을 먼저 누르세요.")
+            return
+
+        def work() -> None:
+            py = ROOT / ".venv" / "Scripts" / "python.exe"
+            env = dict(os.environ, PYTHONIOENCODING="utf-8")
+            try:
+                r = subprocess.run([str(py if py.is_file() else sys.executable), "-m", "app.engines.dashboard_window"],
+                                   cwd=ROOT, env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=60,
+                                   creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)  # type: ignore[attr-defined]
+            except Exception as exc:
+                self.notify(f"대시보드 창을 열지 못했습니다: {exc}")
+                return
+            if r.returncode != 0:
+                out = (r.stdout or b"").decode("utf-8", errors="replace").strip().splitlines()
+                err = next((line for line in out if "[오류]" in line), out[0] if out else f"코드 {r.returncode}")
+                self.notify(f"대시보드 창을 열지 못했습니다: {err}")
+
+        threading.Thread(target=work, daemon=True).start()
+
     def open_app(self, *_: object) -> None:
         webbrowser.open(self.local_url())
 
@@ -210,7 +237,8 @@ class Tray:
         idle = lambda _: not self.busy  # noqa: E731
         return pystray.Menu(
             pystray.MenuItem(lambda _: f"상태: {self.busy or LABELS[self.state]}", None, enabled=False),
-            pystray.MenuItem("예배 관리 열기", self.open_app, default=True, enabled=up),
+            pystray.MenuItem("예배 대시보드 창 열기", self.open_dashboard, default=True),
+            pystray.MenuItem("예배 관리 열기 (브라우저)", self.open_app, enabled=up),
             pystray.MenuItem("설정 보기", self.open_settings, enabled=up),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem("서버 시작", self.start, enabled=lambda i: idle(i) and not up(i)),
@@ -224,6 +252,9 @@ class Tray:
     def run(self) -> None:
         def setup(icon: pystray.Icon) -> None:
             icon.visible = True
+            # 트레이만 켜도 프로그램 전체가 켜진다 — 서버가 꺼져 있으면(일부러 중지한 게 아니면) 같이 켠다
+            if not PAUSED.exists() and not is_port_open(self.host, self.port):
+                self.start()
             threading.Thread(target=self.loop, daemon=True).start()
         self.icon.run(setup=setup)
 

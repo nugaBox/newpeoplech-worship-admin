@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0B0C0F">
+  <meta name="color-scheme" content="dark">
+  <title>음악 목록 관리 · 예배 준비실</title>
+  <link rel="icon" href="/static/images/favicon/favicon.ico" sizes="any">
+  <link rel="icon" href="/static/images/favicon/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <!-- 색·글꼴 변수는 dashboard.css(:root)에서, 이 창 배치는 music-manager.css -->
+  <link rel="stylesheet" href="/static/css/dashboard.css?v=20261213d">
+  <link rel="stylesheet" href="/static/css/music-manager.css?v=20261213d">
+</head>
+<body class="mm-body">
+<div class="mm">
+  <header class="mm-head">
+    <div class="mm-head-title">
+      <i class="fa-solid fa-music" aria-hidden="true"></i>
+      <h1>음악 목록 관리</h1>
+      <span class="mm-count" id="mm-count"></span>
+    </div>
+    <button type="button" class="mm-icon-btn" id="mm-reload" title="폴더 다시 읽기" aria-label="다시 읽기"><i class="fa-solid fa-rotate-right"></i></button>
+  </header>
+  <p class="mm-folder" id="mm-folder" title="예배 준비 음악 폴더">음악 폴더 확인 중...</p>
+
+  <!-- 추가: 파일 / 유튜브(누르면 주소 입력이 열림) -->
+  <section class="mm-add">
+    <div class="mm-add-row">
+      <button type="button" class="mm-btn" id="mm-file-btn"><i class="fa-solid fa-file-circle-plus"></i><span>파일 추가</span></button>
+      <button type="button" class="mm-btn" id="mm-yt-toggle" aria-expanded="false" aria-controls="mm-yt-form"><i class="fa-brands fa-youtube mm-yt-icon" aria-hidden="true"></i><span>유튜브</span></button>
+      <span class="mm-hint">끌어다 놓아도 됩니다</span>
+      <input type="file" id="mm-file" multiple accept=".mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.webm,.weba,audio/*" hidden>
+    </div>
+    <form class="mm-yt" id="mm-yt-form" autocomplete="off" hidden>
+      <input type="url" id="mm-yt-url" maxlength="500" placeholder="유튜브 주소 붙여넣기" aria-label="유튜브 주소">
+      <button type="submit" class="mm-btn mm-btn-primary" id="mm-yt-btn"><i class="fa-solid fa-download"></i><span>받기</span></button>
+    </form>
+    <div class="mm-progress" id="mm-progress" hidden>
+      <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span id="mm-progress-text"></span>
+    </div>
+  </section>
+
+  <!-- 목록 — 끌어서 순서 바꾸기 -->
+  <section class="mm-list-wrap">
+    <div class="mm-list-head">
+      <span>순서는 손잡이를 끌어서 바꿉니다</span>
+      <span class="mm-save-state" id="mm-save-state" aria-live="polite"></span>
+    </div>
+    <ol class="mm-list" id="mm-list" aria-label="음악 목록"></ol>
+  </section>
+
+  <footer class="mm-foot" id="mm-foot">목록에서 뺀 곡은 지우지 않고 음악 폴더 안 '_목록에서 뺀 곡' 폴더로 옮깁니다.</footer>
+
+  <div class="mm-drop" id="mm-drop" hidden><i class="fa-solid fa-file-arrow-down"></i>놓으면 음악 폴더에 추가합니다</div>
+  <div class="dash-msg" id="mm-msg" role="status" aria-live="polite" hidden></div>
+</div>
+<script src="/static/js/music-manager.js?v=20261213d"></script>
+</body>
+</html>

@@ -1,5 +1,6 @@
-/** 대시보드 음악 플레이어 — 예배 준비 음악 폴더 + 유튜브 주소(서버가 yt-dlp로 받아 둠).
- *  소리는 이 창(예배 준비실)에서 나온다. 고른 곡·음량·반복 방식은 localStorage에 기억. */
+/** 대시보드 음악 플레이어 — 목록 = 예배 준비 음악 폴더(순서는 서버 app/data/music_order.json).
+ *  소리는 이 창(예배 준비실)에서 나온다. 고른 곡·음량·반복 방식은 localStorage에 기억.
+ *  '목록' 버튼은 관리 팝업(/dashboard/music)을 열고, 거기서 바뀌면 BroadcastChannel로 알려 와 목록을 다시 읽는다. */
 
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -11,8 +12,7 @@
   const volEl = $("music-vol");
   const repeatBtn = $("music-repeat");
   const shuffleBtn = $("music-shuffle");
-  const ytForm = $("music-yt-form");
-  const ytUrl = $("music-yt-url");
+  const manageBtn = $("music-manage");
   if (!audio || !listEl) return;
 
   const KEY = "dashboard.music";
@@ -68,11 +68,7 @@
       listEl.innerHTML = `<option value="">음악이 없습니다</option>`;
       return;
     }
-    const yt = tracks.filter((t) => t.source === "youtube");
-    const folder = tracks.filter((t) => t.source !== "youtube");
-    const opt = (t) => `<option value="${esc(t.id)}">${t.source === "youtube" ? "▶ " : ""}${esc(t.title)}</option>`;
-    listEl.innerHTML = (yt.length ? `<optgroup label="유튜브">${yt.map(opt).join("")}</optgroup>` : "")
-      + `<optgroup label="예배 준비 음악 폴더">${folder.map(opt).join("")}</optgroup>`;
+    listEl.innerHTML = tracks.map((t) => `<option value="${esc(t.id)}">${esc(t.title)}</option>`).join("");
     if (current >= 0) listEl.value = tracks[current].id;
   }
 
@@ -83,12 +79,11 @@
       if (!res.ok) throw new Error(data.detail || "음악 목록을 불러오지 못했습니다.");
       tracks = data.tracks || [];
       const want = keepId || saved.id;
-      current = Math.max(0, tracks.findIndex((t) => t.id === want));
-      if (!tracks.length) current = -1;
+      const found = tracks.findIndex((t) => t.id === want);
+      current = tracks.length ? Math.max(0, found) : -1;
       renderList();
-      if (current >= 0 && !audio.src) select(current, false);
-      ytUrl.disabled = !data.youtube_ready;
-      ytUrl.placeholder = data.youtube_ready ? "유튜브 주소 붙여넣기" : "유튜브: yt-dlp 설치 필요";
+      // 재생 중이던 곡이 목록에서 빠졌으면(관리 창에서 빼기) 같은 자리의 다음 곡을 골라 둔다
+      if (current >= 0 && (!audio.src || (keepId && found < 0))) select(current, false);
     } catch (err) {
       listEl.innerHTML = `<option value="">${esc(err.message)}</option>`;
       say(err.message, "danger");
@@ -164,28 +159,25 @@
     if (audio.src) say(`이 곡을 재생할 수 없습니다: ${tracks[current]?.title || ""}`, "danger");
   });
 
-  ytForm.addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    const url = ytUrl.value.trim();
-    if (!url) return;
-    ytForm.classList.add("is-busy");
-    say("유튜브에서 소리를 받는 중입니다(곡 길이에 따라 수십 초)...");
-    try {
-      const res = await fetch("/api/music/youtube", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || "유튜브에서 받지 못했습니다.");
-      ytUrl.value = "";
-      await load(data.id);
-      select(tracks.findIndex((t) => t.id === data.id), true);
-      say(`추가했습니다: ${data.title}`, "success");
-    } catch (err) {
-      say(err.message, "danger");
-    } finally {
-      ytForm.classList.remove("is-busy");
-    }
+  // ── 목록 관리 팝업 ──
+  manageBtn?.addEventListener("click", () => {
+    const w = 400, h = 600;
+    const left = Math.max(0, (window.screenX || 0) + 40);
+    const top = Math.max(0, (window.screenY || 0) - h + 120);
+    const win = window.open("/dashboard/music", "dashboard-music-manager",
+      `popup=yes,width=${w},height=${h},left=${left},top=${top}`);
+    if (win) win.focus();
+    else say("팝업 창이 막혔습니다. 브라우저에서 이 주소의 팝업을 허용해 주세요.", "warning");
   });
+
+  if ("BroadcastChannel" in window) {
+    const ch = new BroadcastChannel("dashboard-music");
+    ch.addEventListener("message", (e) => {
+      if (e.data?.type !== "changed") return;
+      const playingId = tracks[current]?.id;
+      load(playingId);
+    });
+  }
 
   renderModes();
   renderPlay();

@@ -49,8 +49,52 @@ def _find_listening_pid(port: int) -> int | None:
     return None
 
 
+TRAY_MUTEX = "Local\\newpeoplech-worship-tray"  # bin/tray.py single_instance()와 같은 이름
+
+
+def _tray_running() -> bool:
+    import ctypes
+
+    handle = ctypes.windll.kernel32.OpenMutexW(0x00100000, False, TRAY_MUTEX)  # SYNCHRONIZE
+    if handle:
+        ctypes.windll.kernel32.CloseHandle(handle)
+        return True
+    return False
+
+
+def ensure_tray() -> None:
+    """서버를 어떤 방법으로 켜든 트레이 아이콘도 함께 띄운다(이미 떠 있으면 그대로).
+
+    cmd /c start 로 한 번 거쳐 띄운다 — 서버의 자식으로 두면 서버 중지·재시작(taskkill /T)
+    때 트레이까지 같이 꺼진다. WORSHIP_NO_TRAY=1 이면 띄우지 않는다.
+    """
+    if os.name != "nt" or os.environ.get("WORSHIP_NO_TRAY") == "1":
+        return
+    try:
+        if _tray_running():
+            return
+        import subprocess
+
+        pyw = ROOT / ".venv" / "Scripts" / "pythonw.exe"
+        tray = ROOT / "bin" / "tray.py"
+        if not pyw.is_file() or not tray.is_file():
+            return
+        subprocess.Popen(
+            ["cmd", "/c", "start", "", str(pyw), str(tray)],
+            cwd=str(ROOT),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            creationflags=subprocess.CREATE_NO_WINDOW,  # type: ignore[attr-defined]
+        )
+    except Exception as exc:  # 트레이가 안 떠도 서버는 켠다
+        print(f"[안내] 트레이 아이콘을 띄우지 못했습니다: {exc}")
+
+
 def main() -> None:
     import socket
+
+    ensure_tray()
     import uvicorn
 
     from app.logging_setup import setup_logging
