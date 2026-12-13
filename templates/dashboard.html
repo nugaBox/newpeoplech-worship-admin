@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/static/admin/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <!-- 대시보드는 다크 전용 — 관리자 화면 CSS(admin.css 등)는 쓰지 않고 dashboard.css 하나로 그린다 -->
-  <link rel="stylesheet" href="/static/css/dashboard.css?v=20261213a">
+  <link rel="stylesheet" href="/static/css/dashboard.css?v=20261213b">
 </head>
 <body class="dash-body">
 <div class="dash">
@@ -21,7 +21,7 @@
   <header class="dash-head">
     <span class="dash-head-label">예배 대시보드</span>
     <div class="dash-select-wrap dash-outline-wrap">
-      <select class="dash-select dash-outline" id="dash-outline" aria-label="목차 선택">
+      <select class="dash-select dash-outline" id="dash-outline" aria-label="목차 선택" data-pop-width="260">
         <option value="">목차 불러오는 중...</option>
       </select>
       <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
@@ -32,8 +32,16 @@
     <a class="dash-admin-link" href="/" target="_blank" rel="noopener" title="전체 관리자 화면 열기" aria-label="관리자 화면 열기">
       <i class="fa-solid fa-arrow-up-right-from-square"></i>
     </a>
-    <div class="dash-msg is-info" id="dash-msg" role="status" aria-live="polite"><span class="dash-msg-text">번호를 넣고 Enter 를 누르면 바로 켜집니다.</span></div>
+    <div class="dash-select-wrap dash-links-wrap">
+      <i class="fa-solid fa-link dash-links-icon" aria-hidden="true"></i>
+      <select class="dash-select dash-links" id="dash-links" aria-label="바로가기 (브라우저로 열기)" data-pop-width="200">
+        <option value="" hidden>바로가기</option>
+      </select>
+      <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+    </div>
   </header>
+  <!-- 알림: 우측 위에 잠깐 떴다가 사라진다 (누르면 바로 닫힘) -->
+  <div class="dash-msg" id="dash-msg" role="status" aria-live="polite" hidden></div>
 
   <!-- 2. 실행줄: 찬송가 / 교독문 / 성경봉독 + OBS -->
   <section class="dash-runs">
@@ -47,7 +55,7 @@
           <input type="number" class="dash-num" id="dash-hymn-num" min="1" max="645" inputmode="numeric" aria-label="찬송가 번호">
           <span class="dash-unit">장</span>
         </label>
-        <button type="submit" class="dash-run"><i class="fa-solid fa-display"></i>켜기</button>
+        <button type="submit" class="dash-run" title="켜기 (Enter)" aria-label="켜기"><i class="fa-solid fa-display"></i></button>
       </div>
     </form>
     <form class="dash-card dash-run-card dash-run-num" id="dash-responsive-form" autocomplete="off">
@@ -60,7 +68,7 @@
           <input type="number" class="dash-num" id="dash-responsive-num" min="1" max="999" inputmode="numeric" aria-label="교독문 번호">
           <span class="dash-unit">번</span>
         </label>
-        <button type="submit" class="dash-run"><i class="fa-solid fa-display"></i>켜기</button>
+        <button type="submit" class="dash-run" title="켜기 (Enter)" aria-label="켜기"><i class="fa-solid fa-display"></i></button>
       </div>
     </form>
     <form class="dash-card dash-run-card dash-run-ref" id="dash-scripture-form" autocomplete="off">
@@ -72,24 +80,24 @@
         <label class="dash-field">
           <input type="text" class="dash-ref" id="dash-scripture-ref" maxlength="120" placeholder="요 3:16-18" aria-label="성경 구절" title="예: 요 3:16-18 · 마태복음 6장 9~13절">
         </label>
-        <button type="submit" class="dash-run"><i class="fa-solid fa-display"></i>켜기</button>
+        <button type="submit" class="dash-run" title="켜기 (Enter)" aria-label="켜기"><i class="fa-solid fa-display"></i></button>
       </div>
     </form>
 
     <div class="dash-obs">
-      <button type="button" class="dash-broadcast" data-broadcast-slot="am" title="이번 주 장면 모음으로 OBS를 켜고 주일낮예배 자막을 넣습니다(Snaz도 켬). OBS가 켜져 있으면 자막만 바꿉니다.">
+      <button type="button" class="dash-broadcast" data-broadcast-slot="am" title="이번 주 장면 모음으로 OBS를 켜고 낮예배 자막을 넣습니다(Snaz도 켬). OBS가 켜져 있으면 자막만 바꿉니다.">
         <i class="fa-solid fa-tower-broadcast dash-broadcast-icon"></i>
         <span class="dash-broadcast-text">
           <span class="dash-broadcast-label">낮예배 OBS</span>
-          <span class="dash-broadcast-sub" data-default-sub="예배 스트리밍 {ymd}">예배 스트리밍</span>
+          <span class="dash-broadcast-sub" data-default-sub="낮 자막 · 예배 스트리밍 {ymd}">낮 자막</span>
         </span>
         <i class="fa-solid fa-arrow-up-right-from-square dash-broadcast-ext" aria-hidden="true"></i>
       </button>
-      <button type="button" class="dash-broadcast" data-broadcast-slot="pm" title="이번 주 장면 모음으로 OBS를 켜고 주일찬양예배 자막을 넣습니다(Snaz도 켬). OBS가 켜져 있으면 자막만 바꿉니다.">
+      <button type="button" class="dash-broadcast" data-broadcast-slot="pm" title="이번 주 장면 모음으로 OBS를 켜고 오후예배 자막을 넣습니다(Snaz도 켬). OBS가 켜져 있으면 자막만 바꿉니다.">
         <i class="fa-solid fa-tower-broadcast dash-broadcast-icon"></i>
         <span class="dash-broadcast-text">
-          <span class="dash-broadcast-label">찬양예배 OBS</span>
-          <span class="dash-broadcast-sub" data-default-sub="찬양예배 {ymd}">찬양예배</span>
+          <span class="dash-broadcast-label">오후예배 OBS</span>
+          <span class="dash-broadcast-sub" data-default-sub="오후 자막 · 예배 스트리밍 {ymd}">오후 자막</span>
         </span>
         <i class="fa-solid fa-arrow-up-right-from-square dash-broadcast-ext" aria-hidden="true"></i>
       </button>
@@ -100,19 +108,19 @@
   <section class="dash-stage">
     <div class="dash-week">
       <div class="dash-decks" id="dash-decks" role="group" aria-label="이번 주 예배 PPT 열기">
-        <button type="button" class="dash-deck" data-deck="day" disabled title="주일낮예배 PPT를 PowerPoint로 엽니다">
+        <button type="button" class="dash-deck" data-deck="day" disabled title="낮예배 PPT를 PowerPoint로 엽니다">
           <span class="dash-deck-top"><i class="fa-solid fa-file-powerpoint" aria-hidden="true"></i><span class="dash-deck-label">낮예배 PPT</span></span>
           <span class="dash-deck-sub">확인 중...</span>
         </button>
-        <button type="button" class="dash-deck" data-deck="day_outline" disabled title="방송용 주일낮예배 설교목차 PPT를 엽니다">
+        <button type="button" class="dash-deck" data-deck="day_outline" disabled title="방송용 낮예배 설교목차 PPT를 엽니다">
           <span class="dash-deck-top"><i class="fa-solid fa-list-ol" aria-hidden="true"></i><span class="dash-deck-label">낮예배 목차</span></span>
           <span class="dash-deck-sub">확인 중...</span>
         </button>
-        <button type="button" class="dash-deck" data-deck="praise" disabled title="주일찬양예배 PPT를 PowerPoint로 엽니다">
+        <button type="button" class="dash-deck" data-deck="praise" disabled title="오후예배 PPT를 PowerPoint로 엽니다">
           <span class="dash-deck-top"><i class="fa-solid fa-file-powerpoint" aria-hidden="true"></i><span class="dash-deck-label">오후예배 PPT</span></span>
           <span class="dash-deck-sub">확인 중...</span>
         </button>
-        <button type="button" class="dash-deck" data-deck="praise_outline" disabled title="방송용 주일찬양예배 설교목차 PPT를 엽니다">
+        <button type="button" class="dash-deck" data-deck="praise_outline" disabled title="방송용 오후예배 설교목차 PPT를 엽니다">
           <span class="dash-deck-top"><i class="fa-solid fa-list-ol" aria-hidden="true"></i><span class="dash-deck-label">오후예배 목차</span></span>
           <span class="dash-deck-sub">확인 중...</span>
         </button>
@@ -140,7 +148,7 @@
       <div class="dash-music-top">
         <i class="fa-solid fa-music dash-music-note" aria-hidden="true"></i>
         <div class="dash-select-wrap dash-music-list-wrap">
-          <select class="dash-select dash-music-list" id="music-list" aria-label="곡 선택">
+          <select class="dash-select dash-music-list" id="music-list" aria-label="곡 선택" data-pop-width="380">
             <option value="">음악 목록 불러오는 중...</option>
           </select>
           <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
@@ -168,7 +176,8 @@
 
 <script src="/static/js/toast.js?v=20261212b"></script>
 <script src="/static/js/quick-start-core.js"></script>
-<script src="/static/js/dashboard.js?v=20261213a"></script>
+<script src="/static/js/dash-select.js?v=20261213b"></script>
+<script src="/static/js/dashboard.js?v=20261213b"></script>
 <script src="/static/js/dashboard-music.js?v=20261212d"></script>
 </body>
 </html>

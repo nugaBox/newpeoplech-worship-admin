@@ -13,19 +13,44 @@
   const outlineSelect = document.getElementById("dash-outline");
   const deckBtns = document.querySelectorAll(".dash-deck[data-deck]");
 
-  // ── 알림: 안내/성공은 우측 상태 칸에, 경고·오류는 토스트도 같이 ─────────
-  const toastNotify = window.notify;
+  // ── 알림: 우측 위 작은 박스로 잠깐 띄웠다가 사라진다 (누르면 바로 닫힘) ─────
+  const MSG_DURATION_MS = { success: 2600, info: 2600, warning: 4500, danger: 6500 };
+  let msgTimer = null;
+  let msgHideTimer = null;
+
+  function hideMsg() {
+    clearTimeout(msgTimer);
+    msgEl.classList.remove("is-show");
+    clearTimeout(msgHideTimer);
+    msgHideTimer = setTimeout(() => { msgEl.hidden = true; }, 200);
+  }
+
+  function armMsgTimer() {
+    clearTimeout(msgTimer);
+    const type = msgEl.dataset.type || "info";
+    msgTimer = setTimeout(hideMsg, MSG_DURATION_MS[type] || MSG_DURATION_MS.info);
+  }
+
   window.notify = function dashboardNotify(message, options = {}) {
     const text = String(message ?? "").trim();
-    if (!text) return;
-    const type = options.type || (options.error ? "danger" : "info");
-    if (msgEl) {
-      msgEl.innerHTML = `<span class="dash-msg-text">${QS.escapeHtml(text)}</span>`;
-      msgEl.title = text;
-      msgEl.className = `dash-msg is-${type}`;
-    }
-    if (type === "danger" || type === "warning") toastNotify(text, options);
+    if (!text || !msgEl) return;
+    let type = options.type || (options.error ? "danger" : "info");
+    if (type === "error") type = "danger";
+    const icon = { success: "fa-circle-check", info: "fa-circle-info", warning: "fa-triangle-exclamation",
+      danger: "fa-circle-exclamation" }[type] || "fa-circle-info";
+    clearTimeout(msgHideTimer);
+    msgEl.innerHTML = `<i class="fa-solid ${icon}" aria-hidden="true"></i><span class="dash-msg-text">${QS.escapeHtml(text)}</span>`;
+    msgEl.title = `${text}\n(누르면 닫힘)`;
+    msgEl.dataset.type = type;
+    msgEl.className = `dash-msg is-${type}`;
+    msgEl.hidden = false;
+    requestAnimationFrame(() => msgEl.classList.add("is-show"));
+    armMsgTimer();
   };
+
+  msgEl?.addEventListener("click", hideMsg);
+  msgEl?.addEventListener("mouseenter", () => clearTimeout(msgTimer));  // 읽는 동안은 그대로
+  msgEl?.addEventListener("mouseleave", () => { if (!msgEl.hidden) armMsgTimer(); });
 
   // ── 후보 선택 (매칭 파일이 여러 개) — 예배 PPT·메모 줄을 덮는다 ──────────
   const UNITS = { hymn: "장", responsive: "번" };
@@ -312,6 +337,40 @@
     notify("목차와 예배 PPT 파일을 다시 확인했습니다.", { type: "info" });
   });
 
+  // ── 바로가기 — 고르면 서버가 기본 브라우저(로그인된 프로필)로 연다 ─────────
+  const linksSelect = document.getElementById("dash-links");
+
+  async function loadLinks() {
+    if (!linksSelect) return;
+    try {
+      const links = await fetchJson("/api/dashboard/links", undefined, "바로가기 목록을 불러오지 못했습니다.");
+      linksSelect.innerHTML = `<option value="" hidden>바로가기</option>`
+        + links.map((l) => `<option value="${QS.escapeHtml(l.key)}" data-url="${QS.escapeHtml(l.url)}">${QS.escapeHtml(l.label)}</option>`).join("");
+    } catch (err) {
+      notify(err.message, { type: "warning" });
+    }
+  }
+
+  linksSelect?.addEventListener("change", async () => {
+    const opt = linksSelect.selectedOptions[0];
+    const key = linksSelect.value;
+    linksSelect.value = "";
+    if (!key) return;
+    const label = opt?.textContent.trim() || "바로가기";
+    try {
+      const data = await fetchJson("/api/dashboard/open-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key }),
+      }, `${label}을(를) 열지 못했습니다.`);
+      notify(data.message || `${label}을(를) 열었습니다.`, { type: "success" });
+    } catch (err) {
+      // 서버로 못 열면 이 창에서라도 새 창으로
+      if (opt?.dataset.url) window.open(opt.dataset.url, "_blank", "noopener");
+      notify(err.message, { type: "danger" });
+    }
+  });
+
   // ── 메모 (서버 app/data/dashboard-memo.txt 에 자동 저장) ──────────────
   const memoEl = document.getElementById("dash-memo");
   const memoStateEl = document.getElementById("dash-memo-state");
@@ -397,6 +456,7 @@
   });
 
   loadOutlines().then(loadDecks);
+  loadLinks();
   loadMemo();
   document.getElementById("dash-hymn-num")?.focus();
 })();

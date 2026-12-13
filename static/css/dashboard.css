@@ -139,6 +139,121 @@ body.dash-body {
   color: var(--text-secondary);
 }
 
+/* 자체 셀렉트(dash-select.js) — 원래 select는 숨기고 같은 class의 단추를 보인다 */
+.dash-sel-native {
+  display: none !important;
+}
+
+.dash-sel-btn {
+  display: block;
+  text-align: left;
+  line-height: 1;
+}
+
+.dash-sel-btn:disabled {
+  cursor: default;
+  opacity: .6;
+}
+
+.dash-sel-value {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash-select-wrap > .fa-chevron-down {
+  transition: transform .15s ease;
+}
+
+.dash-select-wrap.is-open > .fa-chevron-down {
+  transform: rotate(180deg);
+  color: var(--text-primary);
+}
+
+.dash-sel-pop {
+  position: fixed;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg-field);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .55);
+  font-family: var(--font);
+}
+
+.dash-sel-pop[hidden] {
+  display: none;
+}
+
+.dash-sel-pop::-webkit-scrollbar { width: 6px; }
+.dash-sel-pop::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 6px; }
+
+.dash-sel-group {
+  flex-shrink: 0;
+  padding: 7px 10px 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.dash-sel-opt {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dash-sel-opt.is-active {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.dash-sel-opt.is-selected {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.dash-sel-opt:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+.dash-sel-opt-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dash-sel-opt > i {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--accent-run);
+}
+
+.dash-sel-empty {
+  padding: 8px 10px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
 /* ── 1. 머리줄 ──────────────────────────────────────────── */
 .dash-head {
   display: flex;
@@ -196,41 +311,91 @@ button.dash-admin-link {
   background: var(--bg-hover);
 }
 
+/* 바로가기 — 고르면 서버가 기본 브라우저로 연다 */
+.dash-links-wrap {
+  flex: 0 0 auto;
+  width: 124px;
+}
+
+.dash-links-icon {
+  position: absolute;
+  left: 10px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.dash-links {
+  height: 30px;
+  padding: 0 26px 0 28px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dash-links:hover,
+.dash-links-wrap.is-open .dash-links {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* 알림 — 우측 위에 작은 박스로 잠깐 떴다 사라진다(dashboard.js notify) */
 .dash-msg {
-  flex: 1 1 0;
-  min-width: 0;
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 1090;
+  max-width: min(420px, calc(100vw - 24px));
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 7px;
+  gap: 8px;
+  min-height: 30px;
+  padding: 6px 12px;
+  border-radius: var(--radius-control);
+  background: var(--accent-run);
+  color: #fff;
   font-size: 12.5px;
-  color: var(--text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity .18s ease, transform .18s ease;
+}
+
+.dash-msg[hidden] {
+  display: none;
+}
+
+.dash-msg.is-show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dash-msg > i {
+  flex-shrink: 0;
+  font-size: 13px;
 }
 
 .dash-msg-text {
   min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
-/* 상태 점 — 성공 초록, 경고·오류 빨강, 안내 회색 */
-.dash-msg::before {
-  content: "";
-  flex: 0 0 7px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--text-muted);
+.dash-msg.is-warning,
+.dash-msg.is-danger {
+  background: var(--danger);
 }
-
-.dash-msg.is-success::before { background: var(--accent-run); }
-.dash-msg.is-success { color: var(--text-primary); }
-.dash-msg.is-danger::before,
-.dash-msg.is-warning::before { background: var(--danger); }
-.dash-msg.is-danger { color: var(--danger); }
-.dash-msg.is-warning { color: var(--text-primary); }
 
 /* ── 2. 실행줄 ──────────────────────────────────────────── */
 .dash-runs {
@@ -316,10 +481,18 @@ button.dash-admin-link {
   outline: 0;
   background: transparent;
   color: var(--text-primary);
-  font-size: 22px;
-  font-weight: 800;
+  font-size: 18px;
+  font-weight: 700;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+}
+
+/* 성경 구절은 글자가 길다 — 더 작게 */
+.dash-field .dash-ref {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 .dash-field input:focus-visible {
@@ -327,7 +500,7 @@ button.dash-admin-link {
 }
 
 .dash-field input::placeholder {
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--text-muted);
 }
@@ -349,22 +522,18 @@ button.dash-admin-link {
   color: var(--text-secondary);
 }
 
+/* 켜기 — 모니터 아이콘만 (48px 정사각) */
 .dash-run {
-  flex: 0 0 auto;
+  flex: 0 0 48px;
+  width: 48px;
   height: 48px;
-  min-width: 64px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 0 10px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
   border: 0;
   border-radius: var(--radius-control);
   background: var(--accent-run);
   color: #fff;
-  font-size: 14.5px;
-  font-weight: 700;
-  white-space: nowrap;
   transition: background .12s ease;
 }
 
@@ -373,11 +542,7 @@ button.dash-admin-link {
 }
 
 .dash-run i {
-  font-size: 13px;
-}
-
-.dash-run-ref .dash-run {
-  min-width: 88px;
+  font-size: 17px;
 }
 
 /* OBS 두 개 — 세로로 44px 씩 */

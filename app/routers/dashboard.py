@@ -1,4 +1,4 @@
-"""예배 대시보드(/dashboard) 전용 API — 이번 주 예배 PPT·설교목차·예배준비폴더 열기, 메모.
+"""예배 대시보드(/dashboard) 전용 API — 이번 주 예배 PPT·설교목차·예배준비폴더 열기, 바로가기 링크, 메모.
 
 예배 PPT는 예배 PPT 만들기(scripts/build_worship_ppt.py)가 덮어쓰는 작업 덱을 연다
 (worship_ppt.resolve_services — 목차의 R_A_예배명/R_B_예배명에 따라 절기·헌신예배 덱이면 그 덱).
@@ -24,7 +24,7 @@ from app.config import settings
 from app.engines import bulletin_intake as BI
 from app.engines import sermon_files as SF
 from app.engines import worship_ppt as W
-from app.engines.local_runner import open_path
+from app.engines.local_runner import open_path, open_url
 from app.engines.obs_scenes import this_sunday
 from app.routers import outlines as outlines_router
 
@@ -39,6 +39,13 @@ DECK_LABELS: dict[str, str] = {
     "praise": "오후예배 PPT",
     "praise_outline": "오후예배 목차",
     "week_folder": "예배준비폴더",
+}
+
+# 머리줄 '바로가기' — 기본 브라우저(로그인된 프로필)로 연다. 화면은 key만 보낸다.
+LINKS: dict[str, tuple[str, str]] = {
+    "bible": ("성경본문", "https://www.godpia.com/read/reading.asp"),
+    "streaming": ("스트리밍", "https://studio.youtube.com/channel/UCcYl3cTLuwQkMkybPaM8R0w/livestreaming"),
+    "homepage_admin": ("홈페이지 관리자", "http://www.newpeoplech.com/siiru/"),
 }
 
 MEMO_FILE = Path(__file__).resolve().parent.parent / "data" / "dashboard-memo.txt"
@@ -192,6 +199,38 @@ async def open_deck(body: OpenDeckRequest) -> OpenDeckResult:
         raise HTTPException(status_code=500, detail=f"{item.label}을(를) 열지 못했습니다: {exc}") from exc
     return OpenDeckResult(success=True, message=f"{item.label}을(를) 열었습니다: {item.file_name}",
                           file_name=item.file_name)
+
+
+# ──────────────────────────────────────────────────────────────
+# 바로가기 링크
+# ──────────────────────────────────────────────────────────────
+
+class LinkItem(BaseModel):
+    key: str
+    label: str
+    url: str
+
+
+class OpenLinkRequest(BaseModel):
+    key: str = Field(max_length=40)
+
+
+@router.get("/links", response_model=list[LinkItem])
+async def list_links() -> list[LinkItem]:
+    return [LinkItem(key=k, label=label, url=url) for k, (label, url) in LINKS.items()]
+
+
+@router.post("/open-link", response_model=OpenDeckResult)
+async def open_link(body: OpenLinkRequest) -> OpenDeckResult:
+    if body.key not in LINKS:
+        raise HTTPException(status_code=404, detail=f"알 수 없는 바로가기입니다: {body.key}")
+    label, url = LINKS[body.key]
+    try:
+        await run_in_threadpool(open_url, url)
+    except Exception as exc:  # noqa: BLE001 — 실행 오류는 화면에 그대로, 서버는 계속
+        logger.exception("대시보드 바로가기 열기 실패: %s", url)
+        raise HTTPException(status_code=500, detail=f"{label}을(를) 열지 못했습니다: {exc}") from exc
+    return OpenDeckResult(success=True, message=f"{label}을(를) 브라우저로 열었습니다.", file_name="")
 
 
 # ──────────────────────────────────────────────────────────────

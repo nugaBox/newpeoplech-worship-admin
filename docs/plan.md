@@ -173,6 +173,7 @@
 - [ ] 4-8d. (낮음) 대시보드 토스트: 줄 단위로 잘라 반쯤 잘린 줄 없애기, 최신 토스트를 위에(column-reverse). ctypes `IsZoomed`/`GetDpiForMonitor` argtypes 지정.
 - 🟢 4-8e. 다크 디자인(관리 화면은 라이트 기본 + 상단 테마 전환, 대시보드는 다크)(피그마 시안 사용자 확정, 캡처 `docs/design/`): 대시보드 843×330 재배치(음악 막대 한 줄·OBS 버튼 2개·파일 고르기 카드가 순서 칸 자리에), 예배준비실 전 화면·로그인·설정/시스템 창 다크 전용·테마 전환 제거·주요 버튼 #10A37F, 사진 올리기 창을 오른쪽 패널로. 남은 것: 목차 목록 검색칸(시안에만 있음), 실제 켜기·OBS·파일 고르기는 주일 2모니터에서 사용자 확인.
 - [x] 4-8f. 대시보드 3번째 줄: '이번 주 순서' 칩 제거 → 이번 주(머리줄에서 고른 목차 주) 낮예배 PPT·낮예배 목차·오후예배 PPT·오후예배 목차·예배준비폴더 버튼(`/api/dashboard/decks`·`POST /api/dashboard/open-deck {kind}` — 경로는 서버가 정함, 예배 PPT는 worship_ppt.resolve_services 작업 덱·절기/헌신 덱, 목차는 BROADCAST_OUTLINE_DIR, 폴더는 sermon_files.week_dir) + 오른쪽 메모(`GET/PUT /api/dashboard/memo`, app/data/dashboard-memo.txt, 기본 PTZ 프리셋 문구, 0.8초 자동 저장). 교회 PC에서 버튼 5개 실제 열기 사용자 확인(2026-12-13).
+- 🟢 4-8g. 대시보드 다듬기: 알림은 우측 위 초록(오류는 빨강) 박스로 잠깐 떴다 사라짐(누르면 닫힘, 토스트 중복 제거), 찬송가·교독문·성경봉독 켜기는 모니터 아이콘만·입력 글자 작게, OBS 버튼 문구 '낮예배'/'오후예배', 머리줄 '바로가기' 셀렉트(성경본문·스트리밍·홈페이지 관리자 — `GET /api/dashboard/links`·`POST /api/dashboard/open-link {key}`, 기본 브라우저로 엶 `local_runner.open_url`), 목차·바로가기·음악 목록은 자체 셀렉트(`static/js/dash-select.js` — 원래 select는 숨겨 값·change 기준으로 둠). Snaz 실행 파일 기본 경로 `C:\Program Files\Snaz\Snaz.exe`(미설정이라 오후예배 OBS에서 Snaz가 안 켜지던 문제). 안 쓰는 `sunday_praise_dashboard.json` 삭제.
 - [ ] 4-9. 실제 예배 시나리오로 반복 테스트한다. PPT 여러 개를 동시에 띄우고, 쇼를 전환하고, OBS를 함께 실행한다.
 
 ## 5단계. 설정, 이력, 마감
@@ -257,3 +258,4 @@
 - 2026-12-13: W-12i 🟢 — 시편 표기 '편'(성경 슬라이드·예배 PPT 봉독/본문/참조·OBS·타이틀 JPG), 본문 필드 '시편 90편 1~6절' 인식을 scripture 한 곳으로(REF_TEXT_RE·find_text_reference), 설교 영상 글 제목 `^`→띄어쓰기, 스킬 3개 로컬 사본 수정·claude.ai 프롬프트 문서. test_sermon_naming·test_obs_scenes·test_worship_deck_paths·test_broadcast_outline·run_tests --skip-com(서버 /health 제외) 통과 — PowerPoint·Photoshop 실제 실행과 영상 글 등록은 교회 PC 확인 필요.
 - 2026-12-13: 4-8f 🟢 — 대시보드 '이번 주 순서' 대신 예배 PPT·설교목차·예배준비폴더 열기 버튼 5개와 서버 저장 메모(`app/routers/dashboard.py`). 임시 서버(8771)에서 843×330·843×300·1000×330 겹침·스크롤 없음, 파일 고르기 덮기·Esc, 메모 저장·새로고침 유지, 잘못된 kind 422, 콘솔 오류 0건 확인 — 열기 버튼은 실제로 누르지 않음(요청 내용만 가로채 확인).
 - 2026-12-13: 4-8f [x] — 사용자가 서버 재시작 뒤 버튼 5개가 모두 맞게 열리는 것을 확인. 통합 검증(run_tests --skip-com 44/44, test_jubo_intake 165/165, 관리 화면 콘솔 오류 0) 통과.
+- 2026-12-13: 4-8g 🟢 — 대시보드 알림 박스·아이콘 켜기 버튼·낮/오후예배 문구·바로가기 셀렉트·자체 셀렉트, Snaz 기본 경로, sunday_praise_dashboard.json 삭제. 임시 서버(8773) 843×330 스크롤 없음, 셀렉트 3개 열기·키보드 선택·코드로 값 바꿈 반영, 알림 2.6초 뒤 사라짐, 잘못된 바로가기 404, run_tests --skip-com 46/46 통과 — 바로가기 실제 열기와 Snaz 실행은 교회 PC 확인 필요.

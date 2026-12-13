@@ -28,8 +28,21 @@ def open_path(target: Path) -> None:
     if sys.platform != "win32":
         subprocess.Popen(["xdg-open", str(target)], start_new_session=True)  # noqa: S603, S607
         return
+    _startfile_detached(str(target), "파일")
 
-    command = [sys.executable, "-I", "-c", _RELAY_CODE, str(target)]
+
+def open_url(url: str) -> None:
+    """기본 브라우저로 웹 주소를 연다(서버 프로세스 트리 밖에서 — 서버 재시작에 브라우저가 휩쓸리지 않게)."""
+    if not url.startswith(("http://", "https://")):
+        raise ValueError(f"http(s) 주소만 열 수 있습니다: {url}")
+    if sys.platform != "win32":
+        subprocess.Popen(["xdg-open", url], start_new_session=True)  # noqa: S603, S607
+        return
+    _startfile_detached(url, "주소")
+
+
+def _startfile_detached(target: str, what: str) -> None:
+    command = [sys.executable, "-I", "-c", _RELAY_CODE, target]
     flags = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP
     common: dict[str, object] = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.PIPE}
     try:
@@ -42,10 +55,10 @@ def open_path(target: Path) -> None:
     except subprocess.TimeoutExpired as exc:
         relay.kill()
         relay.communicate()
-        raise OSError(f"파일 열기가 {RELAY_TIMEOUT_SEC}초 안에 끝나지 않았습니다: {target}") from exc
+        raise OSError(f"{what} 열기가 {RELAY_TIMEOUT_SEC}초 안에 끝나지 않았습니다: {target}") from exc
     if relay.returncode != 0:
         detail = (err or b"").decode("utf-8", errors="replace").strip() or f"코드 {relay.returncode}"
-        raise OSError(f"파일을 열지 못했습니다 ({detail}): {target}")
+        raise OSError(f"{what}을(를) 열지 못했습니다 ({detail}): {target}")
 
 
 def reveal_path(target: Path) -> None:

@@ -140,11 +140,11 @@ PATH_DEFINITIONS: dict[str, PathDefinition] = {
     "snaz_exe": {
         "label": "Snaz 실행 파일",
         "kind": "file",
-        # 설치 위치가 PC마다 달라 기본값 없음 — 설정에서 직접 지정
-        "default": "",
+        # 교회 PC 설치 위치. 다른 PC는 설정에서 직접 지정
+        "default": r"C:\Program Files\Snaz\Snaz.exe",
         "env_key": "SNAZ_EXE_PATH",
         "group": "broadcast",
-        "hint": "홈 OBS+Snaz 켜기 · Snaz.exe 위치를 지정하세요",
+        "hint": "홈 OBS+Snaz 켜기 · Snaz.exe",
     },
     "music_dir": {
         "label": "예배 준비 음악 폴더",
