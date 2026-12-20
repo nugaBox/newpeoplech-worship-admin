@@ -1,4 +1,5 @@
-"""예배 대시보드(/dashboard) 전용 API — 이번 주 예배 PPT·설교목차·예배준비폴더 열기, 바로가기 링크, 메모.
+"""예배 대시보드(/dashboard) 전용 API — 이번 주 예배 PPT·설교목차·예배준비폴더 열기, 바로가기 링크,
+버튼 모음(찬양·광고·디자인 폴더, YouTube Music 앱), 메모.
 
 예배 PPT는 예배 PPT 만들기(scripts/build_worship_ppt.py)가 덮어쓰는 작업 덱을 연다
 (worship_ppt.resolve_services — 목차의 R_A_예배명/R_B_예배명에 따라 절기·헌신예배 덱이면 그 덱).
@@ -26,6 +27,7 @@ from app.engines import sermon_files as SF
 from app.engines import worship_ppt as W
 from app.engines.local_runner import open_path, open_url
 from app.engines.obs_scenes import this_sunday
+from app.path_settings import PATH_DEFINITIONS, get_resolved_path, path_exists
 from app.routers import outlines as outlines_router
 
 logger = logging.getLogger(__name__)
@@ -46,6 +48,17 @@ LINKS: dict[str, tuple[str, str]] = {
     "bible": ("성경본문", "https://www.godpia.com/read/reading.asp"),
     "streaming": ("스트리밍", "https://studio.youtube.com/channel/UCcYl3cTLuwQkMkybPaM8R0w/livestreaming"),
     "homepage_admin": ("홈페이지 관리자", "http://www.newpeoplech.com/siiru/"),
+}
+
+# 찬양 섹션(찬양 PPT·찬양 순서·찬양 자료)·오른쪽 버튼 모음(광고 PPT·디자인)·음악줄 'Music' — 경로는 설정(경로 관리 '대시보드 바로가기')에서 정한다.
+# 화면은 key만 보낸다. 폴더는 탐색기로, 실행 파일은 그대로 실행한다.
+SHORTCUTS: dict[str, tuple[str, str]] = {
+    "praise_ppt": ("찬양 PPT", "dash_praise_ppt_dir"),
+    "praise_order": ("찬양 순서", "dash_praise_order_dir"),
+    "praise_root": ("찬양 자료", "dash_praise_root_dir"),
+    "notice_ppt": ("광고 PPT", "dash_notice_ppt_dir"),
+    "design": ("디자인", "dash_design_dir"),
+    "ytmusic": ("YouTube Music", "ytmusic_exe"),
 }
 
 MEMO_FILE = Path(__file__).resolve().parent.parent / "data" / "dashboard-memo.txt"
@@ -228,6 +241,55 @@ async def open_link(body: OpenLinkRequest) -> OpenDeckResult:
         logger.exception("대시보드 바로가기 열기 실패: %s", url)
         raise HTTPException(status_code=500, detail=f"{label}을(를) 열지 못했습니다: {exc}") from exc
     return OpenDeckResult(success=True, message=f"{label}을(를) 브라우저로 열었습니다.", file_name="")
+
+
+# ──────────────────────────────────────────────────────────────
+# 버튼 모음 (찬양 PPT·찬양 순서·광고 PPT·디자인 폴더, YouTube Music 앱)
+# ──────────────────────────────────────────────────────────────
+
+class ShortcutItem(BaseModel):
+    key: str
+    label: str
+    path: str
+    kind: Literal["file", "dir"]
+    exists: bool
+
+
+class OpenShortcutRequest(BaseModel):
+    key: str = Field(max_length=40)
+
+
+def _shortcut(key: str) -> ShortcutItem:
+    label, path_key = SHORTCUTS[key]
+    path = get_resolved_path(path_key)
+    kind = PATH_DEFINITIONS[path_key]["kind"]
+    return ShortcutItem(key=key, label=label, path=str(path), kind=kind, exists=path_exists(path_key, path))
+
+
+@router.get("/shortcuts", response_model=list[ShortcutItem])
+async def list_shortcuts() -> list[ShortcutItem]:
+    """버튼 모음 경로와 있는지 여부 (네트워크 드라이브는 확인이 느릴 수 있어 스레드에서)."""
+    return await run_in_threadpool(lambda: [_shortcut(k) for k in SHORTCUTS])
+
+
+@router.post("/open-shortcut", response_model=OpenDeckResult)
+async def open_shortcut(body: OpenShortcutRequest) -> OpenDeckResult:
+    if body.key not in SHORTCUTS:
+        raise HTTPException(status_code=404, detail=f"알 수 없는 버튼입니다: {body.key}")
+    item = await run_in_threadpool(_shortcut, body.key)
+    what = "폴더" if item.kind == "dir" else "실행 파일"
+    if not item.exists:
+        raise HTTPException(status_code=404, detail=f"{item.label} {what}이(가) 없습니다: {item.path} "
+                                                    f"— 설정 > 경로 관리 '대시보드 바로가기'에서 바꿀 수 있습니다.")
+    try:
+        await run_in_threadpool(open_path, Path(item.path))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=f"{item.label} {what}이(가) 없습니다: {item.path}") from exc
+    except Exception as exc:  # noqa: BLE001 — 실행 오류는 화면에 그대로, 서버는 계속
+        logger.exception("대시보드 버튼 열기 실패: %s", item.path)
+        raise HTTPException(status_code=500, detail=f"{item.label}을(를) 열지 못했습니다: {exc}") from exc
+    verb = "탐색기로 열었습니다" if item.kind == "dir" else "실행했습니다"
+    return OpenDeckResult(success=True, message=f"{item.label}을(를) {verb}.", file_name="")
 
 
 # ──────────────────────────────────────────────────────────────

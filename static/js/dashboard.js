@@ -152,19 +152,17 @@
   }
 
   broadcastBtns.forEach((btn) => {
-    const sub = btn.querySelector(".dash-broadcast-sub");
-    if (sub?.dataset.defaultSub) sub.textContent = sub.dataset.defaultSub.replace("{ymd}", thisSundayYmd());
+    btn.title = `${btn.dataset.defaultTitle || "OBS 실행"}\n장면 모음: 예배 스트리밍 ${thisSundayYmd()}`;
   });
 
-  /** 실행 결과를 누른 버튼의 작은 글씨에 한 줄로 (전체 내용은 툴팁) */
+  /** 실행 결과는 알림 + 버튼 툴팁(전체 내용), 아이콘 색으로 성공/실패 표시 */
   function showBroadcastResult(btn, programs) {
-    const sub = btn.querySelector(".dash-broadcast-sub");
-    if (!sub || !programs.length) return;
+    if (!programs.length) return;
     const failed = programs.filter((p) => p.status === "failed");
-    const shown = failed.length ? failed : programs;
-    sub.textContent = shown.map((p) => p.message).join(" / ");
-    sub.title = programs.map((p) => `${p.label}: ${p.message}`).join("\n");
-    sub.className = `dash-broadcast-sub ${failed.length ? "is-failed" : "is-success"}`;
+    btn.classList.remove("is-success", "is-failed");
+    btn.classList.add(failed.length ? "is-failed" : "is-success");
+    btn.title = `${btn.dataset.defaultTitle || "OBS 실행"}\n\n최근 실행 결과:\n`
+      + programs.map((p) => `${p.label}: ${p.message}`).join("\n");
   }
 
   broadcastBtns.forEach((btn) => btn.addEventListener("click", async () => {
@@ -264,25 +262,26 @@
   let deckLoadSeq = 0;
 
   function setDeck(btn, item) {
-    const sub = btn.querySelector(".dash-deck-sub");
-    const label = btn.querySelector(".dash-deck-label")?.textContent || "";
+    const sub = btn.querySelector(".dash-deck-sub");  // 예배준비폴더만 작은 글씨가 있다 — 나머지는 툴팁
+    const name = btn.dataset.name || btn.querySelector(".dash-deck-label")?.textContent || "";
     btn.classList.remove("is-missing", "is-stale");
     if (!item) {
       btn.disabled = true;
       btn.classList.add("is-missing");
       if (sub) sub.textContent = "확인 실패";
+      btn.title = `${name}: 확인 실패`;
       return;
     }
     btn.disabled = !item.exists;
     if (!item.exists) {
       btn.classList.add("is-missing");
       if (sub) sub.textContent = "없음";
-      btn.title = `${label}: ${item.note || "파일이 없습니다."}`;
+      btn.title = `${name}: ${item.note || "파일이 없습니다."}`;
       return;
     }
     if (item.note) btn.classList.add("is-stale");
     if (sub) sub.textContent = item.file_name;
-    btn.title = `${label} 열기\n${item.path}${item.note ? `\n${item.note}` : ""}`;
+    btn.title = `${item.file_name}\n${item.path}${item.note ? `\n${item.note}` : ""}`;
   }
 
   async function loadDecks() {
@@ -308,7 +307,7 @@
     if (btn.disabled) return;
     btn.disabled = true;
     btn.classList.add("is-busy");
-    const label = btn.querySelector(".dash-deck-label")?.textContent || "파일";
+    const label = btn.dataset.name || btn.querySelector(".dash-deck-label")?.textContent || "파일";
     notify(`${label} 여는 중...`, { type: "info" });
     try {
       const data = await fetchJson("/api/dashboard/open-deck", {
@@ -370,6 +369,43 @@
       notify(err.message, { type: "danger" });
     }
   });
+
+  // ── 버튼 모음(찬양 PPT·찬양 순서·광고 PPT·디자인) + 음악줄 YouTube Music ─────
+  // 경로는 서버가 정한다(설정 > 경로 관리 '대시보드 바로가기') — 화면은 key 만 보낸다.
+  const shortcutBtns = document.querySelectorAll("[data-shortcut]");
+
+  async function loadShortcuts() {
+    try {
+      const items = await fetchJson("/api/dashboard/shortcuts", undefined, "버튼 모음 경로를 확인하지 못했습니다.");
+      const byKey = Object.fromEntries(items.map((i) => [i.key, i]));
+      shortcutBtns.forEach((btn) => {
+        const item = byKey[btn.dataset.shortcut];
+        if (!item) return;
+        const verb = item.kind === "dir" ? "탐색기로 엽니다" : "실행합니다";
+        btn.classList.toggle("is-missing", !item.exists);
+        btn.title = item.exists ? `${item.label} ${verb}\n${item.path}` : `${item.label}: 경로가 없습니다\n${item.path}`;
+      });
+    } catch (err) {
+      notify(err.message, { type: "warning" });
+    }
+  }
+
+  shortcutBtns.forEach((btn) => btn.addEventListener("click", async () => {
+    if (btn.classList.contains("is-busy")) return;
+    btn.classList.add("is-busy");
+    try {
+      const data = await fetchJson("/api/dashboard/open-shortcut", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: btn.dataset.shortcut }),
+      }, "열지 못했습니다.");
+      notify(data.message || "열었습니다.", { type: "success" });
+    } catch (err) {
+      notify(err.message, { type: "danger" });
+    } finally {
+      btn.classList.remove("is-busy");
+    }
+  }));
 
   // ── 메모 (서버 app/data/dashboard-memo.txt 에 자동 저장) ──────────────
   const memoEl = document.getElementById("dash-memo");
@@ -457,6 +493,7 @@
 
   loadOutlines().then(loadDecks);
   loadLinks();
+  loadShortcuts();
   loadMemo();
   document.getElementById("dash-hymn-num")?.focus();
 })();

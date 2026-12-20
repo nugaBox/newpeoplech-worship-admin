@@ -9,11 +9,10 @@
   <title>예배 대시보드 · 예배 준비실</title>
   <link rel="icon" href="/static/images/favicon/favicon.ico" sizes="any">
   <link rel="icon" href="/static/images/favicon/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
-  <link rel="stylesheet" href="/static/admin/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/admin/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <!-- 대시보드는 다크 전용 — 관리자 화면 CSS(admin.css 등)는 쓰지 않고 dashboard.css 하나로 그린다 -->
-  <link rel="stylesheet" href="/static/css/dashboard.css?v=20261213c">
+  <link rel="stylesheet" href="/static/css/dashboard.css?v=20261220d">
 </head>
 <body class="dash-body">
 <div class="dash">
@@ -39,11 +38,13 @@
       </select>
       <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
     </div>
+    <!-- 교회 로고 — 오른쪽 위, 메모 칸 위 -->
+    <img class="dash-logo" src="/static/images/church-logo-white.png" alt="광주새백성교회" draggable="false">
   </header>
   <!-- 알림: 우측 위에 잠깐 떴다가 사라진다 (누르면 바로 닫힘) -->
   <div class="dash-msg" id="dash-msg" role="status" aria-live="polite" hidden></div>
 
-  <!-- 2. 실행줄: 찬송가 / 교독문 / 성경봉독 + OBS -->
+  <!-- 2. 실행줄: 찬송가 / 교독문 / 성경봉독 + 메모 -->
   <section class="dash-runs">
     <form class="dash-card dash-run-card dash-run-num" id="dash-hymn-form" autocomplete="off">
       <div class="dash-card-head">
@@ -84,54 +85,59 @@
       </div>
     </form>
 
-    <div class="dash-obs">
-      <button type="button" class="dash-broadcast" data-broadcast-slot="am" title="이번 주 장면 모음으로 OBS를 켜고 낮예배 자막을 넣습니다(Snaz도 켬). OBS가 켜져 있으면 자막만 바꿉니다.">
-        <i class="fa-solid fa-tower-broadcast dash-broadcast-icon"></i>
-        <span class="dash-broadcast-text">
-          <span class="dash-broadcast-label">낮예배 OBS</span>
-          <span class="dash-broadcast-sub" data-default-sub="낮 자막 · 예배 스트리밍 {ymd}">낮 자막</span>
-        </span>
-        <i class="fa-solid fa-arrow-up-right-from-square dash-broadcast-ext" aria-hidden="true"></i>
-      </button>
-      <button type="button" class="dash-broadcast" data-broadcast-slot="pm" title="이번 주 장면 모음으로 OBS를 켜고 오후예배 자막을 넣습니다(Snaz도 켬). OBS가 켜져 있으면 자막만 바꿉니다.">
-        <i class="fa-solid fa-tower-broadcast dash-broadcast-icon"></i>
-        <span class="dash-broadcast-text">
-          <span class="dash-broadcast-label">오후예배 OBS</span>
-          <span class="dash-broadcast-sub" data-default-sub="오후 자막 · 예배 스트리밍 {ymd}">오후 자막</span>
-        </span>
-        <i class="fa-solid fa-arrow-up-right-from-square dash-broadcast-ext" aria-hidden="true"></i>
-      </button>
+    <!-- 메모 (PTZ 프리셋 등) — 입력하면 자동 저장 -->
+    <div class="dash-card dash-memo">
+      <textarea class="dash-memo-text" id="dash-memo" spellcheck="false" maxlength="10000" placeholder="메모 (PTZ 프리셋 등) — 입력하면 자동 저장됩니다" aria-label="메모"></textarea>
+      <span class="dash-memo-state" id="dash-memo-state" aria-live="polite"></span>
     </div>
   </section>
 
-  <!-- 3. 이번 주 예배 PPT·설교목차 열기 + 메모 (파일 고르기가 뜨면 같은 자리를 덮는다) -->
+  <!-- 3. 주일오전 | 주일오후 (예배 PPT·예배 목차·OBS 실행) | 찬양 | 예배준비폴더 | 광고 PPT·디자인 (파일 고르기가 뜨면 같은 자리를 덮는다) -->
   <section class="dash-stage">
     <div class="dash-week">
-      <div class="dash-decks" id="dash-decks" role="group" aria-label="이번 주 예배 PPT 열기">
-        <button type="button" class="dash-deck" data-deck="day" disabled title="낮예배 PPT를 PowerPoint로 엽니다">
-          <span class="dash-deck-top"><i class="fa-solid fa-file-powerpoint" aria-hidden="true"></i><span class="dash-deck-label">낮예배 PPT</span></span>
-          <span class="dash-deck-sub">확인 중...</span>
+      <div class="dash-decks" id="dash-decks" role="group" aria-label="이번 주 예배 PPT·목차·방송, 찬양 자료">
+        <span class="dash-col-head dash-col-head-am">주일오전</span>
+        <span class="dash-col-head dash-col-head-pm">주일오후</span>
+        <span class="dash-col-head dash-col-head-praise">찬양</span>
+        <button type="button" class="dash-deck dash-deck-row" data-deck="day" data-name="주일오전 예배 PPT" disabled title="주일오전(낮예배) PPT">
+          <i class="fa-solid fa-file-powerpoint" aria-hidden="true"></i><span class="dash-deck-label">예배 PPT</span>
         </button>
-        <button type="button" class="dash-deck" data-deck="day_outline" disabled title="방송용 낮예배 설교목차 PPT를 엽니다">
-          <span class="dash-deck-top"><i class="fa-solid fa-list-ol" aria-hidden="true"></i><span class="dash-deck-label">낮예배 목차</span></span>
-          <span class="dash-deck-sub">확인 중...</span>
+        <button type="button" class="dash-deck dash-deck-row" data-deck="day_outline" data-name="주일오전 예배 목차" disabled title="주일오전 설교목차 PPT">
+          <i class="fa-solid fa-list-ol" aria-hidden="true"></i><span class="dash-deck-label">예배 목차</span>
         </button>
-        <button type="button" class="dash-deck" data-deck="praise" disabled title="오후예배 PPT를 PowerPoint로 엽니다">
-          <span class="dash-deck-top"><i class="fa-solid fa-file-powerpoint" aria-hidden="true"></i><span class="dash-deck-label">오후예배 PPT</span></span>
-          <span class="dash-deck-sub">확인 중...</span>
+        <button type="button" class="dash-deck dash-deck-row dash-broadcast" data-broadcast-slot="am" data-name="주일오전 OBS 실행" data-default-title="이번 주 장면 모음으로 OBS를 켜고 낮예배 자막을 넣습니다(Snaz도 켬). OBS가 켜져 있으면 자막만 바꿉니다." title="">
+          <i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i><span class="dash-deck-label">OBS 실행</span>
         </button>
-        <button type="button" class="dash-deck" data-deck="praise_outline" disabled title="방송용 오후예배 설교목차 PPT를 엽니다">
-          <span class="dash-deck-top"><i class="fa-solid fa-list-ol" aria-hidden="true"></i><span class="dash-deck-label">오후예배 목차</span></span>
-          <span class="dash-deck-sub">확인 중...</span>
+        <button type="button" class="dash-deck dash-deck-row" data-deck="praise" data-name="주일오후 예배 PPT" disabled title="주일오후(찬양예배) PPT">
+          <i class="fa-solid fa-file-powerpoint" aria-hidden="true"></i><span class="dash-deck-label">예배 PPT</span>
         </button>
-        <button type="button" class="dash-deck" data-deck="week_folder" disabled title="이번 주 설교 영상 폴더를 탐색기로 엽니다">
+        <button type="button" class="dash-deck dash-deck-row" data-deck="praise_outline" data-name="주일오후 예배 목차" disabled title="주일오후 설교목차 PPT">
+          <i class="fa-solid fa-list-ol" aria-hidden="true"></i><span class="dash-deck-label">예배 목차</span>
+        </button>
+        <button type="button" class="dash-deck dash-deck-row dash-broadcast" data-broadcast-slot="pm" data-name="주일오후 OBS 실행" data-default-title="이번 주 장면 모음으로 OBS를 켜고 오후예배 자막을 넣습니다(Snaz도 켬). OBS가 켜져 있으면 자막만 바꿉니다." title="">
+          <i class="fa-solid fa-tower-broadcast" aria-hidden="true"></i><span class="dash-deck-label">OBS 실행</span>
+        </button>
+        <button type="button" class="dash-deck dash-deck-row dash-shortcut" data-shortcut="praise_ppt" title="찬양 PPT 폴더를 탐색기로 엽니다">
+          <i class="fa-solid fa-file-powerpoint" aria-hidden="true"></i><span class="dash-deck-label">찬양 PPT</span>
+        </button>
+        <button type="button" class="dash-deck dash-deck-row dash-shortcut" data-shortcut="praise_order" title="찬양 순서 폴더를 탐색기로 엽니다">
+          <i class="fa-solid fa-list-ol" aria-hidden="true"></i><span class="dash-deck-label">찬양 순서</span>
+        </button>
+        <button type="button" class="dash-deck dash-deck-row dash-shortcut" data-shortcut="praise_root" title="찬양 자료 폴더를 탐색기로 엽니다">
+          <i class="fa-solid fa-folder" aria-hidden="true"></i><span class="dash-deck-label">찬양 자료</span>
+        </button>
+        <button type="button" class="dash-deck" data-deck="week_folder" data-name="예배준비폴더" disabled title="이번 주 설교 영상 폴더를 탐색기로 엽니다">
           <span class="dash-deck-top"><i class="fa-solid fa-folder-open" aria-hidden="true"></i><span class="dash-deck-label">예배준비폴더</span></span>
           <span class="dash-deck-sub">확인 중...</span>
         </button>
       </div>
-      <div class="dash-card dash-memo">
-        <textarea class="dash-memo-text" id="dash-memo" spellcheck="false" maxlength="10000" placeholder="메모 (PTZ 프리셋 등) — 입력하면 자동 저장됩니다" aria-label="메모"></textarea>
-        <span class="dash-memo-state" id="dash-memo-state" aria-live="polite"></span>
+      <div class="dash-shortcuts" id="dash-shortcuts" role="group" aria-label="폴더 바로 열기">
+        <button type="button" class="dash-shortcut" data-shortcut="notice_ppt" title="광고 PPT 폴더를 탐색기로 엽니다">
+          <i class="fa-solid fa-bullhorn" aria-hidden="true"></i><span class="dash-deck-label">광고 PPT</span>
+        </button>
+        <button type="button" class="dash-shortcut" data-shortcut="design" title="디자인 폴더를 탐색기로 엽니다">
+          <i class="fa-solid fa-palette" aria-hidden="true"></i><span class="dash-deck-label">디자인</span>
+        </button>
       </div>
     </div>
     <div class="dash-card dash-candidates" id="dash-candidates" hidden></div>
@@ -169,14 +175,23 @@
     <button type="button" class="dash-music-manage" id="music-manage" title="음악 목록 관리 창 열기 — 파일 추가·유튜브 받기·빼기·순서" aria-label="음악 목록 관리">
       <i class="fa-solid fa-list-ul" aria-hidden="true"></i><span>목록</span>
     </button>
+    <button type="button" class="dash-ytmusic" data-shortcut="ytmusic" title="YouTube Music 앱 열기" aria-label="YouTube Music 열기">
+      <svg class="dash-ytmusic-logo" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="12" fill="#FF0000"/>
+        <circle cx="12" cy="12" r="6.6" fill="none" stroke="#fff" stroke-width="1.15"/>
+        <path d="M10 8.9v6.2l5.1-3.1z" fill="#fff"/>
+      </svg>
+      <span class="dash-ytmusic-text">Music</span>
+    </button>
     <audio id="music-audio" preload="metadata"></audio>
   </section>
 </div>
 
+<script src="/static/js/dash-tooltip.js?v=20261220a"></script>
 <script src="/static/js/toast.js?v=20261212b"></script>
 <script src="/static/js/quick-start-core.js"></script>
 <script src="/static/js/dash-select.js?v=20261213b"></script>
-<script src="/static/js/dashboard.js?v=20261213b"></script>
+<script src="/static/js/dashboard.js?v=20261220b"></script>
 <script src="/static/js/dashboard-music.js?v=20261213d"></script>
 </body>
 </html>

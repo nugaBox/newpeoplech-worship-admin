@@ -13,12 +13,13 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 DB_FILE = DATA_DIR / "worship.db"
 
 PathKind = Literal["file", "dir"]
-PathGroup = Literal["document", "quick_start", "broadcast", "photo"]
+PathGroup = Literal["document", "quick_start", "broadcast", "dashboard", "photo"]
 
 PATH_GROUP_LABELS: dict[PathGroup, str] = {
     "document": "문서·생성",
     "quick_start": "빠른 시작",
     "broadcast": "방송 (OBS·Snaz)",
+    "dashboard": "대시보드 바로가기",
     "photo": "교회 사진",
 }
 
@@ -153,6 +154,54 @@ PATH_DEFINITIONS: dict[str, PathDefinition] = {
         "env_key": "MUSIC_DIR",
         "group": "broadcast",
         "hint": "대시보드 음악 플레이어 · 이 폴더의 mp3 등(팟플레이어 '예배준비' 목록과 같은 폴더)",
+    },
+    "dash_praise_ppt_dir": {
+        "label": "찬양 PPT 폴더",
+        "kind": "dir",
+        "default": r"C:\Users\churchCom\Documents\churchCloud\찬양 자료\★찬양팀 자료\PPT",
+        "env_key": "DASH_PRAISE_PPT_DIR",
+        "group": "dashboard",
+        "hint": "대시보드 '찬양 PPT' 버튼 · 탐색기로 연다",
+    },
+    "dash_praise_order_dir": {
+        "label": "찬양 순서 폴더",
+        "kind": "dir",
+        "default": r"C:\Users\churchCom\Documents\churchCloud\찬양 자료\★찬양팀 자료\찬양순서",
+        "env_key": "DASH_PRAISE_ORDER_DIR",
+        "group": "dashboard",
+        "hint": "대시보드 '찬양 순서' 버튼 · 탐색기로 연다",
+    },
+    "dash_praise_root_dir": {
+        "label": "찬양 자료 폴더",
+        "kind": "dir",
+        "default": r"C:\Users\churchCom\Documents\churchCloud\찬양 자료",
+        "env_key": "DASH_PRAISE_ROOT_DIR",
+        "group": "dashboard",
+        "hint": "대시보드 '찬양 자료' 버튼 · 탐색기로 연다",
+    },
+    "dash_notice_ppt_dir": {
+        "label": "광고 PPT 폴더",
+        "kind": "dir",
+        "default": r"C:\Users\churchCom\Documents\churchCloud\교회 문서\05 PPT\광고 PPT",
+        "env_key": "DASH_NOTICE_PPT_DIR",
+        "group": "dashboard",
+        "hint": "대시보드 '광고 PPT' 버튼 · 탐색기로 연다",
+    },
+    "dash_design_dir": {
+        "label": "디자인 폴더",
+        "kind": "dir",
+        "default": r"X:\교회 문서\07 디자인",
+        "env_key": "DASH_DESIGN_DIR",
+        "group": "dashboard",
+        "hint": "대시보드 '디자인' 버튼 · 탐색기로 연다",
+    },
+    "ytmusic_exe": {
+        "label": "YouTube Music 앱",
+        "kind": "file",
+        "default": r"C:\Users\churchCom\AppData\Local\youtube_music_desktop_app\youtube-music-desktop-app.exe",
+        "env_key": "YTMUSIC_EXE_PATH",
+        "group": "dashboard",
+        "hint": "대시보드 음악줄 'Music' 버튼 · youtube-music-desktop-app.exe",
     },
     "photo_library_dir": {
         "label": "사진 라이브러리 폴더",

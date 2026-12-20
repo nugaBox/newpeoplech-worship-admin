@@ -3,6 +3,12 @@
    이 크기에서 세로 스크롤·겹침이 없어야 한다: 위에서부터 머리줄 32 / 실행줄 96 / 예배 PPT+메모(남는 높이) / 음악 54.
    관리자 화면 CSS(admin.css·worship-admin.css)는 불러오지 않는다 — 여기 변수만 쓴다. */
 
+/* Inter (라틴) + Inter Hangul (한글) — static/fonts, 인터넷 없이도 같은 글꼴 */
+@font-face { font-family: "Inter"; src: url("/static/fonts/Inter-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/static/fonts/Inter-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/static/fonts/Inter-Semibold.woff2") format("woff2"); font-weight: 600 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Inter Hangul"; src: url("/static/fonts/InterHangulVariable.woff2") format("woff2-variations"), url("/static/fonts/InterHangulVariable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+
 :root {
   --bg-window: #0B0C0F;
   --bg-card: #15171C;
@@ -19,7 +25,7 @@
 
   --radius-control: 8px;
   --radius-card: 10px;
-  --font: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --font: "Inter", "Inter Hangul", "Pretendard Variable", Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
 
   color-scheme: dark;
 }
@@ -226,7 +232,7 @@ body.dash-body {
 
 .dash-sel-opt.is-selected {
   color: var(--text-primary);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .dash-sel-opt:disabled {
@@ -260,6 +266,16 @@ body.dash-body {
   align-items: center;
   gap: 10px;
   min-width: 0;
+}
+
+.dash-logo {
+  flex-shrink: 0;
+  height: 24px;
+  width: auto;
+  margin-left: auto;
+  margin-right: 2px;
+  user-select: none;
+  pointer-events: none;
 }
 
 .dash-head-label {
@@ -356,12 +372,15 @@ button.dash-admin-link {
   min-height: 30px;
   padding: 6px 12px;
   border-radius: var(--radius-control);
-  background: var(--accent-run);
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(16, 163, 127, .62);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
   color: #fff;
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.35;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
   cursor: pointer;
   opacity: 0;
   transform: translateY(-6px);
@@ -392,9 +411,13 @@ button.dash-admin-link {
   overflow-wrap: anywhere;
 }
 
+.dash-msg.is-info {
+  background: rgba(37, 41, 50, .72);
+}
+
 .dash-msg.is-warning,
 .dash-msg.is-danger {
-  background: var(--danger);
+  background: rgba(224, 82, 82, .66);
 }
 
 /* ── 2. 실행줄 ──────────────────────────────────────────── */
@@ -429,7 +452,7 @@ button.dash-admin-link {
   gap: 7px;
   margin: 0;
   font-size: 14.5px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -482,7 +505,7 @@ button.dash-admin-link {
   background: transparent;
   color: var(--text-primary);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
@@ -523,6 +546,7 @@ button.dash-admin-link {
 }
 
 /* 켜기 — 모니터 아이콘만 (48px 정사각) */
+/* 켜기 버튼 — 음악줄 반복/섞기 켜짐(is-on)과 같은 청록 테두리 버튼 */
 .dash-run {
   flex: 0 0 48px;
   width: 48px;
@@ -530,89 +554,33 @@ button.dash-admin-link {
   display: inline-grid;
   place-items: center;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--accent-run);
   border-radius: var(--radius-control);
-  background: var(--accent-run);
-  color: #fff;
-  transition: background .12s ease;
+  background: var(--bg-field);
+  color: var(--accent-run);
+  transition: background .12s ease, color .12s ease, border-color .12s ease;
 }
 
 .dash-run:hover {
-  background: var(--accent-run-hover);
+  background: var(--bg-hover);
+  color: #2FD3A6;
+  border-color: #2FD3A6;
+}
+
+.dash-run:active {
+  background: rgba(16, 163, 127, .16);
 }
 
 .dash-run i {
   font-size: 17px;
 }
 
-/* OBS 두 개 — 세로로 44px 씩 */
-.dash-obs {
-  display: grid;
-  grid-template-rows: 44px 44px;
-  gap: 8px;
-  align-content: center;
-  min-width: 0;
-}
-
-.dash-broadcast {
-  height: 44px;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 0 12px 0 13px;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-control);
-  background: var(--bg-card);
-  color: var(--text-primary);
-  text-align: left;
-  transition: background .12s ease;
-}
-
-.dash-broadcast:hover {
-  background: var(--bg-hover);
-}
-
+/* 방송(OBS+Snaz) 결과 — 버튼 작은 글씨 색 */
 .dash-broadcast:disabled {
   opacity: .6;
   cursor: progress;
 }
 
-.dash-broadcast-icon {
-  flex-shrink: 0;
-  font-size: 13px;
-}
-
-.dash-broadcast-text {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-}
-
-.dash-broadcast-label {
-  font-size: 14px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.dash-broadcast-sub {
-  font-size: 11px;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dash-broadcast-sub.is-success { color: var(--accent-run); }
-.dash-broadcast-sub.is-failed { color: var(--danger); }
-
-.dash-broadcast-ext {
-  flex-shrink: 0;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
 
 /* ── 3. 이번 주 예배 PPT·설교목차 + 메모 / 파일 고르기 ──────── */
 .dash-stage {
@@ -628,31 +596,137 @@ button.dash-admin-link {
 
 .dash-week {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 128px;
   gap: 10px;
   min-width: 0;
   min-height: 0;
 }
 
-/* 버튼 5개 — 낮(PPT/목차) | 오후(PPT/목차) | 예배준비폴더(두 줄 높이).
-   843×330 에서 줄 높이 94px → 버튼 43px, 843×300 에서는 28px 라 작은 글씨(파일 이름)는 숨긴다 */
+/* 주일오전 | 주일오후 | 찬양 (작은 소제목 + 버튼 세 개) | 예배준비폴더(전체 높이).
+   843×330 에서 줄 높이 94px → 소제목 13px + 한 줄 버튼 약 22px × 3. 파일 이름은 툴팁으로 */
 .dash-decks {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr);
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, .9fr);
+  grid-template-rows: 13px repeat(3, minmax(0, 1fr));
   grid-template-areas:
-    "day praise folder"
-    "day_outline praise_outline folder";
+    "am_head pm_head praise_head folder"
+    "day praise pr_ppt folder"
+    "day_outline praise_outline pr_order folder"
+    "am_bc pm_bc pr_root folder";
+  gap: 5px 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.dash-col-head {
+  min-width: 0;
+  padding-left: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 13px;
+  letter-spacing: .02em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.dash-col-head-am { grid-area: am_head; }
+.dash-col-head-pm { grid-area: pm_head; }
+.dash-col-head-praise { grid-area: praise_head; }
+
+.dash-deck[data-deck="day"] { grid-area: day; }
+.dash-deck[data-deck="day_outline"] { grid-area: day_outline; }
+.dash-deck[data-broadcast-slot="am"] { grid-area: am_bc; }
+.dash-deck[data-deck="praise"] { grid-area: praise; }
+.dash-deck[data-deck="praise_outline"] { grid-area: praise_outline; }
+.dash-deck[data-broadcast-slot="pm"] { grid-area: pm_bc; }
+.dash-deck[data-shortcut="praise_ppt"] { grid-area: pr_ppt; }
+.dash-deck[data-shortcut="praise_order"] { grid-area: pr_order; }
+.dash-deck[data-shortcut="praise_root"] { grid-area: pr_root; }
+.dash-deck[data-deck="week_folder"] { grid-area: folder; }
+
+/* 한 줄 버튼 (아이콘 + 이름) */
+.dash-deck.dash-deck-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0 10px;
+}
+
+.dash-deck-row > i {
+  flex-shrink: 0;
+  width: 14px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--accent-run);
+}
+
+.dash-deck-row[data-deck$="_outline"] > i,
+.dash-deck-row.dash-shortcut > i {
+  color: var(--text-secondary);
+}
+
+.dash-deck-row .dash-deck-label {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.dash-deck.dash-broadcast > i { color: var(--danger); }
+.dash-deck.dash-broadcast.is-success > i { color: var(--accent-run); }
+.dash-deck.dash-broadcast.is-failed { border-color: var(--danger); }
+
+.dash-deck-row.is-missing,
+.dash-deck-row.is-missing > i { color: var(--text-muted); }
+.dash-deck-row.dash-shortcut.is-missing > i { color: var(--danger); }
+
+/* 버튼 모음 — 광고 PPT·디자인 (세로 두 개) */
+.dash-shortcuts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 8px;
   min-width: 0;
   min-height: 0;
 }
 
-.dash-deck[data-deck="day"] { grid-area: day; }
-.dash-deck[data-deck="day_outline"] { grid-area: day_outline; }
-.dash-deck[data-deck="praise"] { grid-area: praise; }
-.dash-deck[data-deck="praise_outline"] { grid-area: praise_outline; }
-.dash-deck[data-deck="week_folder"] { grid-area: folder; }
+.dash-shortcut {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  transition: background .12s ease, border-color .12s ease;
+}
+
+.dash-shortcut span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dash-shortcut i {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.dash-shortcut:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.dash-shortcut.is-busy { opacity: .6; cursor: progress; }
+.dash-shortcut.is-missing { color: var(--text-muted); }
+.dash-shortcut.is-missing i { color: var(--danger); }
 
 .dash-deck {
   min-width: 0;
@@ -707,7 +781,7 @@ button.dash-admin-link {
 .dash-deck-label {
   min-width: 0;
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -822,7 +896,7 @@ button.dash-admin-link {
   min-width: 0;
   margin: 0;
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1080,6 +1154,42 @@ button.dash-admin-link {
   color: var(--text-secondary);
 }
 
+/* YouTube Music 앱 열기 — 로고 + "Music" */
+.dash-ytmusic {
+  flex-shrink: 0;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 11px 0 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--bg-field);
+  color: #fff;
+  transition: background .12s ease, border-color .12s ease;
+}
+
+.dash-ytmusic:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.dash-ytmusic.is-busy { opacity: .6; cursor: progress; }
+
+.dash-ytmusic-logo {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.dash-ytmusic-text {
+  font-family: "YouTube Sans", "Roboto", "Arial Narrow", Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -.045em;
+  line-height: 1;
+}
+
 /* ── 토스트(경고·오류) — toast.js 가 만든다. 머리줄 아래 오른쪽에 작게 ── */
 .dash-body .app-toast-container {
   position: fixed;
@@ -1103,7 +1213,10 @@ button.dash-admin-link {
   padding: 8px 10px;
   border-radius: var(--radius-control);
   color: #fff;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  background-color: rgba(21, 23, 28, .7);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .3);
   opacity: 0;
   transform: translateY(-6px);
   transition: opacity .18s ease, transform .18s ease;
@@ -1168,3 +1281,29 @@ button.dash-admin-link {
     padding: 8px;
   }
 }
+
+/* 자체 툴팁 (dash-tooltip.js) — 창이 비활성이어도, disabled 버튼에서도 뜬다 */
+.dash-tip {
+  position: fixed;
+  z-index: 2000;
+  max-width: min(380px, calc(100vw - 8px));
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 6px;
+  background: rgba(11, 12, 15, .88);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .1s ease;
+}
+
+.dash-tip[hidden] { display: none; }
+.dash-tip.is-show { opacity: 1; }

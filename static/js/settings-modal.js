@@ -75,11 +75,12 @@ async function loadModalPaths() {
   const data = await res.json();
   const el = document.getElementById("modal-paths-list");
 
-  const groupOrder = ["document", "quick_start", "broadcast", "photo"];
+  const groupOrder = ["document", "quick_start", "broadcast", "dashboard", "photo"];
   const groupTitles = {
     document: "문서·생성",
     quick_start: "빠른 시작",
     broadcast: "방송 (OBS·Snaz)",
+    dashboard: "대시보드 바로가기",
     photo: "교회 사진",
   };
 
