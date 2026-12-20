@@ -73,7 +73,8 @@ class ServiceResult(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     deck: str | None = None
-    copy_path: str | None = Field(None, alias="copy")  # RESULT_JSON의 "copy"
+    copy_path: str | None = Field(None, alias="copy")  # 옛 호환 — 이제 이번 주 복사본은 만들지 않아 늘 null
+    archived: list[str] = []  # 이번 실행 전에 보관한 지난주 덱(그 주 설교 영상 폴더/<이름>-YYYYMMDD.pptx)
     outline_file: str | None = None
     obs_text: str | None = None
     title_image: str | None = None  # 만든 설교 영상 타이틀 JPG(낮 예배)  # 쓴 OBS 자막 글자 폴더(06 방송\OBS\오전|오후)  # 바꾼 방송용 설교목차 PPT(06 방송\설교목차)

@@ -91,10 +91,10 @@ class ServicePlan:
     service: str  # "day" | "praise"
     kind: str  # DECK_KINDS
     name: str  # 복사본 이름 앞부분 (예: 주일낮예배, 추수감사절, 청장년회)
-    deck: Path  # 덮어쓸 덱
-    base: Path  # 바꿀 원본(보통 deck과 같다. 새해 첫 주면 지난해 덱)
-    copy: Path  # 복사본
-    in_place: bool  # 절기·헌신: 덱 파일을 제자리에서 덮어쓴다
+    deck: Path  # 이번 주 작업 덱(덮어쓴다) — 예: 주일찬양예배-2026.pptx, 성탄절-2026.pptx
+    base: Path  # 바꿀 원본 — 템플릿(예배 PPT/템플릿/…-템플릿.pptx). 템플릿이 없으면 예전처럼 작업 덱
+    archive: Path  # 다음 주에 이 덱을 보관할 곳 — 그 주 설교 영상 폴더/<이름>-YYYYMMDD.pptx
+    in_place: bool  # 템플릿 없이 작업 덱을 제자리에서 바꾼다(예전 방식)
     warnings: list[str] = field(default_factory=list)
 
 
@@ -114,6 +114,35 @@ def worship_ppt_dir() -> Path:
     from app.config import settings
 
     return Path(settings.hymn_ppt_dir).parent
+
+
+TEMPLATE_FOLDER = "예배 PPT/템플릿"
+DECK_LOG = Path(__file__).resolve().parent.parent / "data" / "worship_deck_log.json"
+
+
+def template_dir() -> Path:
+    """템플릿 폴더 — 05 PPT/예배 PPT/템플릿 (2026-12-13 정리).
+    주일: `주일낮예배-YYYY-템플릿.pptx`·`주일찬양예배-YYYY-템플릿.pptx`, 절기·헌신: `절기예배/<이름>-템플릿.pptx`·`헌신예배/<단체>-템플릿.pptx`."""
+    return worship_ppt_dir() / TEMPLATE_FOLDER
+
+
+def weekly_template(name: str, year: int) -> Path | None:
+    """`<name>-YYYY-템플릿.pptx` 중 year 이하에서 가장 최근 것(없으면 가장 최근 것). 없으면 None."""
+    folder = template_dir()
+    if not folder.is_dir():
+        return None
+    pat = re.compile(re.escape(name) + r"-(\d{4})-템플릿\.pptx")
+    found = sorted(((int(m.group(1)), p) for p in folder.iterdir()
+                    if p.is_file() and (m := pat.fullmatch(p.name))), key=lambda t: t[0])
+    if not found:
+        return None
+    upto = [p for y, p in found if y <= year]
+    return (upto or [found[-1][1]])[-1]
+
+
+def special_template(kind: str, prefix: str) -> Path:
+    cfg = load_config(kind)
+    return template_dir() / Path(cfg["folder"]).name / f"{prefix}-템플릿.pptx"
 
 
 def week_archive_dir(d: date) -> Path:
@@ -303,34 +332,131 @@ def weekly_deck_path(kind: str, year: int) -> tuple[Path, str | None]:
 
 
 def _weekly_plan(service: str, kind: str, sunday: date) -> ServicePlan:
+    """주일 덱: 템플릿(예배 PPT/템플릿/<이름>-YYYY-템플릿.pptx)을 바탕으로 만들어 작업 덱(<이름>-YYYY.pptx)에 쓴다.
+    템플릿이 없으면 예전처럼 작업 덱(새해 첫 주면 지난해 덱)을 바탕으로 한다."""
     cfg = load_config(kind)
     deck, moved = weekly_deck_path(kind, sunday.year)
     warnings = [moved] if moved else []
-    if deck.exists():
+    tpl = weekly_template(cfg["name"], sunday.year)
+    if tpl is not None:
+        base = tpl
+    elif deck.exists():
         base = deck
+        warnings.append(f"템플릿({TEMPLATE_FOLDER}/{cfg['name']}-{sunday.year}-템플릿.pptx)이 없어 지난주 작업 덱을 바탕으로 만듭니다.")
     else:  # 새해 첫 주: 지난해 덱을 바탕으로 올해 덱을 만든다(같은 폴더에 저장)
         prev, prev_moved = weekly_deck_path(kind, sunday.year - 1)
         base = prev
         if prev.exists():
-            deck = prev.parent / deck.name
             if prev_moved:
                 warnings.append(prev_moved)
-    copy = week_archive_dir(sunday) / cfg["archive_name"].format(yyyymmdd=f"{sunday:%Y%m%d}")
-    return ServicePlan(service=service, kind=kind, name=cfg["name"], deck=deck, base=base, copy=copy,
+        warnings.append(f"템플릿({TEMPLATE_FOLDER}/{cfg['name']}-{sunday.year}-템플릿.pptx)이 없어 {prev.name}을 바탕으로 만듭니다.")
+    archive = week_archive_dir(sunday) / cfg["archive_name"].format(yyyymmdd=f"{sunday:%Y%m%d}")
+    return ServicePlan(service=service, kind=kind, name=cfg["name"], deck=deck, base=base, archive=archive,
                        in_place=False, warnings=warnings)
 
 
 def _special_plan(service: str, kind: str, prefix: str, sunday: date, label: str) -> ServicePlan | None:
+    """절기·헌신 덱: 템플릿(예배 PPT/템플릿/<절기예배|헌신예배>/<이름>-템플릿.pptx)으로 그해 덱(<이름>-YYYY.pptx)을 만든다.
+    템플릿이 없으면 예전처럼 그 폴더의 가장 최근 연도 덱을 제자리에서 바꾼다."""
     cfg = load_config(kind)
     folder = worship_ppt_dir() / cfg["folder"]
+    archive = week_archive_dir(sunday) / f"{prefix}-{sunday:%Y%m%d}.pptx"
+    tpl = special_template(kind, prefix)
+    if tpl.is_file():
+        deck = folder / f"{prefix}-{sunday.year}.pptx"
+        plan = ServicePlan(service=service, kind=kind, name=prefix, deck=deck, base=tpl, archive=archive, in_place=False)
+        plan.warnings.append(f"{label}: 템플릿 {tpl.name}으로 {cfg['folder']}/{deck.name}을 만듭니다.")
+        return plan
     decks = _year_decks(folder, prefix)
     if not decks:
         return None
     deck = decks[0]
-    plan = ServicePlan(service=service, kind=kind, name=prefix, deck=deck, base=deck,
-                       copy=week_archive_dir(sunday) / f"{prefix}-{sunday:%Y%m%d}.pptx", in_place=True)
-    plan.warnings.append(f"{label}: {cfg['folder']}/{deck.name} 덱으로 만듭니다.")
+    plan = ServicePlan(service=service, kind=kind, name=prefix, deck=deck, base=deck, archive=archive, in_place=True)
+    plan.warnings.append(f"{label}: 템플릿({TEMPLATE_FOLDER}/{Path(cfg['folder']).name}/{prefix}-템플릿.pptx)이 없어 "
+                         f"{cfg['folder']}/{deck.name} 덱을 제자리에서 바꿉니다.")
     return plan
+
+
+# ──────────────────────────────────────────────────────────────
+# 지난주 덱 보관 — 이번 주 덱을 만들기 전에, 지난번에 만든(사람이 손본) 작업 덱을 그 주 설교 영상 폴더에 남긴다
+# ──────────────────────────────────────────────────────────────
+
+def _load_deck_log() -> dict[str, dict[str, Any]]:
+    try:
+        data = json.loads(DECK_LOG.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_deck_log(log: dict[str, dict[str, Any]]) -> None:
+    DECK_LOG.parent.mkdir(parents=True, exist_ok=True)
+    tmp = DECK_LOG.with_name(DECK_LOG.name + ".tmp")
+    tmp.write_text(json.dumps(log, ensure_ascii=False, indent=1), encoding="utf-8")
+    tmp.replace(DECK_LOG)
+
+
+def record_built_deck(plan: ServicePlan, sunday: date) -> None:
+    """이번 주 덱을 만들었다고 적어 둔다 — 다음 주 실행이 이 덱을 plan.archive로 보관한다."""
+    log = _load_deck_log()
+    log[str(plan.deck)] = {"date": sunday.isoformat(), "archive": str(plan.archive), "archived": False}
+    _save_deck_log(log)
+
+
+def archive_previous_decks(sunday: date, plans: dict[str, ServicePlan]) -> tuple[list[str], list[str]]:
+    """sunday 전 주에 만든 작업 덱을 그 주 설교 영상 폴더로 복사한다(있으면 덮어씀 — 사람이 손본 최종본이 맞다).
+    기록(app/data/worship_deck_log.json)에 없는 주일 덱은 첫 슬라이드 날짜로 판단한다.
+    돌려주는 값: (보관한 경로들, 경고들)."""
+    import shutil
+
+    log = _load_deck_log()
+    done: list[str] = []
+    warns: list[str] = []
+
+    def copy(deck: Path, dest: Path) -> None:
+        if (deck.parent / f"~${deck.name}").exists():
+            warns.append(f"{deck.name}이 PowerPoint에 열려 있습니다 — 마지막으로 저장한 내용으로 보관했습니다: {dest}")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(deck, dest)
+        done.append(str(dest))
+
+    for key, rec in log.items():
+        if rec.get("archived"):
+            continue
+        try:
+            built = date.fromisoformat(rec["date"])
+        except (KeyError, ValueError):
+            continue
+        if built >= sunday:
+            continue
+        deck = Path(key)
+        if deck.is_file():
+            try:
+                copy(deck, Path(rec["archive"]))
+            except OSError as exc:
+                warns.append(f"지난 덱을 보관하지 못했습니다({deck.name} → {rec['archive']}): {exc}")
+                continue
+        rec["archived"] = True
+
+    for plan in plans.values():  # 기록이 없는 주일 덱(이 기능 전에 만든 것) — 첫 슬라이드 날짜로
+        if str(plan.deck) in log or plan.kind not in ("sunday_day", "sunday_praise") or not plan.deck.is_file():
+            continue
+        try:
+            old = deck_date(plan.deck)
+        except Exception:  # noqa: BLE001 — 읽기 실패는 보관만 건너뛴다
+            old = None
+        if not old or date(*old) >= sunday:
+            continue
+        old_day = date(*old)
+        dest = week_archive_dir(old_day) / load_config(plan.kind)["archive_name"].format(yyyymmdd=f"{old_day:%Y%m%d}")
+        try:
+            copy(plan.deck, dest)
+        except OSError as exc:
+            warns.append(f"지난 덱을 보관하지 못했습니다({plan.deck.name} → {dest}): {exc}")
+            continue
+        log[str(plan.deck)] = {"date": old_day.isoformat(), "archive": str(dest), "archived": True}
+    _save_deck_log(log)
+    return done, warns
 
 
 def resolve_services(fields: dict[str, str], sunday: date) -> dict[str, ServicePlan]:

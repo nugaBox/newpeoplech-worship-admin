@@ -110,12 +110,9 @@ def _deck_item(kind: DeckKind, plan: W.ServicePlan | None, error: str, sunday: d
         item.note = error or "예배 PPT 덱을 정하지 못했습니다."
         return item
     deck = plan.deck
-    if not deck.exists() and plan.base.exists():  # 새해 첫 주 — 올해 덱을 아직 안 만들었다
-        item.note = f"{deck.name}을 아직 만들지 않아 {plan.base.name}을 엽니다."
-        deck = plan.base
     item.file_name, item.path = deck.name, str(deck)
-    if not deck.exists():
-        item.note = f"덱 파일이 없습니다: {deck}"
+    if not deck.exists():  # 새해 첫 주·절기/헌신 덱 — 이번 주 덱을 아직 만들지 않았다(템플릿은 열지 않는다)
+        item.note = f"{deck.name}을 아직 만들지 않았습니다 — 예배 PPT 만들기(주보 마무리)를 먼저 하세요."
         return item
     item.exists = True
     try:

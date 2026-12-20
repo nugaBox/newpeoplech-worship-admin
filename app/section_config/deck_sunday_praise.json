@@ -1,7 +1,7 @@
 {
   "kind": "sunday_praise",
   "name": "주일찬양예배",
-  "_comment": "주일찬양예배 작업 덱(05 PPT/예배 PPT/주일예배/주일찬양예배-YYYY.pptx, 2026-12-12 옮김). 2026-11-29 사용자 확정 규칙 + 참조. 실행은 아래 단계부터.",
+  "_comment": "주일찬양예배 작업 덱(05 PPT/예배 PPT/주일예배/주일찬양예배-YYYY.pptx, 2026-12-12 옮김; 2026-12-13부터 예배 PPT/템플릿/<이름>-YYYY-템플릿.pptx로 만들어 이 덱에 쓰고, 다음 주 실행 때 그 주 설교 영상 폴더에 archive_name으로 보관). 2026-11-29 사용자 확정 규칙 + 참조. 실행은 아래 단계부터.",
   "folder": "예배 PPT/주일예배",
   "deck_name": "주일찬양예배-{year}.pptx",
   "archive_name": "주일찬양예배-{yyyymmdd}.pptx",

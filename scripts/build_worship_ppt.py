@@ -116,8 +116,8 @@ def run_service(svc: str, plan: W.ServicePlan, args: argparse.Namespace, fields:
     base_arg = getattr(args, f"base_{svc}")
     base = Path(base_arg) if base_arg else plan.base
     if not base.exists():
-        raise Abort(f"원본 덱이 없습니다: {base} — 05 PPT 안 어디에서도 {plan.deck.name}·전년도 덱을 찾지 못했습니다. "
-                    f"덱 위치를 확인하고 app/section_config/deck_{plan.kind}.json의 folder를 맞춰 주세요.")
+        raise Abort(f"원본 덱이 없습니다: {base} — 템플릿(05 PPT/{W.TEMPLATE_FOLDER})도, 05 PPT 안의 {plan.deck.name}·전년도 덱도 "
+                    f"찾지 못했습니다. 템플릿을 넣거나 app/section_config/deck_{plan.kind}.json의 folder를 맞춰 주세요.")
     if not args.keep_draft:
         root = Path(settings.sermon_video_root)
         if not root.is_dir():
@@ -168,24 +168,15 @@ def run_service(svc: str, plan: W.ServicePlan, args: argparse.Namespace, fields:
     if args.keep_draft:
         r["draft"] = str(draft)
     else:
-        if not plan.in_place and plan.deck.exists():
-            old = W.deck_date(plan.deck)
-            if old and old != (sunday.year, sunday.month, sunday.day):
-                cfg = W.load_config(plan.kind)
-                old_day = date(*old)
-                prev = W.week_archive_dir(old_day) / cfg["archive_name"].format(yyyymmdd=f"{old_day:%Y%m%d}")
-                if not prev.exists():
-                    prev.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(plan.deck, prev)
-                    print(f"  지난 덱 복사본: {prev}")
+        # 지난주 덱은 main()에서 이미 그 주 설교 영상 폴더로 보관했다. 이번 주 덱은 다음 주 실행이 보관한다.
+        plan.deck.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(draft, plan.deck)
-        plan.copy.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(draft, plan.copy)
         draft.unlink()
+        W.record_built_deck(plan, sunday)
         final = plan.deck
-        r["deck"], r["copy"] = str(plan.deck), str(plan.copy)
-        print(f"  저장: {plan.deck}")
-        print(f"  복사본: {plan.copy}")
+        r["deck"] = str(plan.deck)
+        print(f"  저장: {plan.deck} (원본 {base.name})")
+        print(f"  다음 주에 보관: {plan.archive}")
         if inp.outline:
             update_broadcast_outline(svc, inp.outline, r)
         update_obs_text(svc, fields, r)
@@ -332,13 +323,23 @@ def main() -> None:
                                            ensure_ascii=False))
         raise SystemExit(1)
 
+    archived: list[str] = []
+    archive_warnings: list[str] = []
+    if not args.keep_draft:  # 이번 주 덱을 만들기 전에 지난주(손본) 덱을 그 주 설교 영상 폴더로
+        archived, archive_warnings = W.archive_previous_decks(sunday, {s: plans[s] for s in services})
+        for a in archived:
+            print(f"지난 덱 보관: {a}")
+        for w in archive_warnings:
+            print(f"경고: {w}")
+
     results: dict[str, dict[str, Any]] = {}
     day_output: Path | None = None
     stop: str | None = None
     for svc in services:
         plan = plans[svc]
         r: dict[str, Any] = {"kind": plan.kind, "deck": None, "copy": None, "outline_file": None, "obs_text": None, "title_image": None, "draft": None, "preview": None,
-                             "warnings": list(plan.warnings), "ok": False, "error": None}
+                             "warnings": list(plan.warnings) + archive_warnings, "ok": False, "error": None,
+                             "archived": archived}
         results[svc] = r
         if stop is None and slideshow_running():
             stop = "PowerPoint 슬라이드 쇼가 진행 중입니다. 예배가 끝난 뒤 실행하세요."
